@@ -20,19 +20,19 @@
   #paper-controls :focus-visible { outline:2px solid white; outline-offset:-3px; }
   #paper-controls output { padding:0 5px; white-space:nowrap; }
   html.paper-ui [data-paper-enlarged] { touch-action:pinch-zoom; }
-  html.paper-ui body dialog[open] {
+  html.paper-ui body dialog[open]:not(:where(.ako-live-sheet dialog)) {
     position:fixed !important; box-sizing:border-box !important; inset:50% auto auto 50% !important;
     margin:0 !important; transform:translate(-50%,-50%) rotate(var(--reader-angle)) !important; transform-origin:center !important;
     width:calc(var(--reader-wide) - 20px) !important; max-width:none !important;
     max-height:calc(var(--reader-high) - 16px) !important; overflow:auto !important;
   }
   html.paper-ui body :is(#detail-dialog,.ap-chat-dialog)[open] { height:calc(var(--reader-high) - 16px) !important; }
-  html.paper-ui body dialog[open] :is(figure,.detail-scroll) { box-sizing:border-box; }
-  html.paper-ui body dialog[open] :is(figure img,figure video,.detail-image):not([hidden]) {
+  html.paper-ui body dialog[open]:not(:where(.ako-live-sheet dialog)) :is(figure,.detail-scroll) { box-sizing:border-box; }
+  html.paper-ui body dialog[open]:not(:where(.ako-live-sheet dialog)) :is(figure img,figure video,.detail-image):not([hidden]) {
     width:100% !important; max-width:100% !important; height:auto !important;
     max-height:calc(var(--reader-high) - 105px) !important; object-fit:contain !important;
   }
-  html.paper-ui body dialog[open] :is(.profile-stigma-close-v2,.ap-image-dialog-close,.origin-lightbox-close-v86) {
+  html.paper-ui body dialog[open]:not(:where(.ako-live-sheet dialog)) :is(.profile-stigma-close-v2,.ap-image-dialog-close,.origin-lightbox-close-v86) {
     position:sticky !important; display:block; top:0 !important; right:0 !important; margin:0 0 2px auto !important; min-width:44px; min-height:44px;
   }
   html.paper-ui #media-modal-stage:not([data-tool="true"]) { --media-space:calc(var(--reader-high) - 112px) !important; }

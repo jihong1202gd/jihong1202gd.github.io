@@ -336,3 +336,27 @@
 !/assets/portfolio-index/entry.js
 !/assets/portfolio-shared/
 !/assets/portfolio-shared/document.css
+
+# Ako action visualization runtime
+!/ako-visualization/
+!/ako-visualization/assets/
+!/ako-visualization/assets/hud/
+!/ako-visualization/assets/vendor/
+!/ako-visualization.js
+!/ako-visualization/assets/hud/control-attack.png
+!/ako-visualization/assets/hud/control-dodge.png
+!/ako-visualization/assets/hud/control-jump.png
+!/ako-visualization/assets/hud/sanhua-echo.png
+!/ako-visualization/assets/hud/sanhua-liberation.webp
+!/ako-visualization/assets/hud/sanhua-skill.webp
+!/ako-visualization/assets/vendor/THREE-LICENSE.txt
+!/ako-visualization/assets/vendor/three.core.min.js
+!/ako-visualization/assets/vendor/three.module.min.js
+!/ako-visualization/attack-effects.js
+!/ako-visualization/cycles.js
+!/ako-visualization/geometry.js
+!/ako-visualization/pages-data.js
+!/ako-visualization/sheet.css
+!/ako-visualization/sheet.js
+!/ako-visualization/storyboard-view.js
+!/ako-visualization/view3d.js
