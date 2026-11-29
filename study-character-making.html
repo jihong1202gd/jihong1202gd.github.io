@@ -32,18 +32,18 @@
 @layer preview-tokens {
   :root {
     --ap-ink: var(--portfolio-document-ink, #17191e);
-    --ap-text: #373b43;
-    --ap-muted: #5d616b;
-    --ap-accent-structure: #d93025;
-    --ap-accent-interaction: #a85b55;
+    --ap-text: var(--portfolio-document-copy, #373b43);
+    --ap-muted: var(--portfolio-document-muted, #5d616b);
+    --ap-accent-structure: var(--portfolio-structure-red, #d93025);
+    --ap-accent-interaction: var(--portfolio-body-red, #a85b55);
     --ap-paper: #fff;
     --ap-canvas: #e8e9eb;
-    --ap-group: #f4f5f6;
+    --ap-group: var(--portfolio-document-group, #f4f5f6);
     --ap-claim: #f1f3f4;
-    --ap-border: #d9dce1;
-    --ap-classification: #685951;
-    --ap-tag-surface: #eee8e4;
-    --ap-tag-border: #c8bab2;
+    --ap-border: var(--portfolio-document-line, #d9dce1);
+    --ap-classification: var(--portfolio-classification-ink, #685951);
+    --ap-tag-surface: var(--portfolio-classification-surface, #eee8e4);
+    --ap-tag-border: var(--portfolio-classification-line, #c8bab2);
     --ap-divider: #eceef1;
     --ap-chat-surface: #edf2f6;
     --ap-chat-own: #f7edb2;
@@ -343,18 +343,6 @@
     flex-direction: column;
     justify-content: center;
     gap: 6px;
-  }
-
-  .ap-quote {
-    font-size: 18px;
-    font-weight: 550;
-    line-height: 1.6;
-    color: var(--ap-text);
-    word-break: keep-all;
-  }
-
-  .ap-quote+.ap-quote {
-    margin-top: 10px;
   }
 
   .ap-speaker {
@@ -916,10 +904,6 @@
     color: var(--ap-text);
   }
 
-  .ap-choice-notice p+p {
-    margin-top: 0;
-  }
-
   .ap-choice-notice .ap-label {
     margin-bottom: 12px;
   }
@@ -1033,10 +1017,6 @@
     mask-image: radial-gradient(ellipse 65% 75% at 50% 50%,#000 38%,rgba(0,0,0,.65) 74%,transparent 100%);
   }
 
-  #first-thought .ap-copy {
-    font-weight: 550;
-  }
-
   .ap-declaration {
     --ap-footer-size: 13px;
     --ap-footer-ink: #888;
@@ -1131,15 +1111,19 @@
     color: var(--ap-paper);
   }
 
-  .ap-chat-dialog {
-    width: min(1000px,88vw);
+  .ap-chat-dialog,
+  .ap-image-dialog {
     max-width: none;
-    max-height: 86vh;
-    padding: 24px;
-    overflow: auto;
     border: 0;
     background: var(--ap-paper);
     box-shadow: 0 25px 90px rgba(0,0,0,.45);
+  }
+
+  .ap-chat-dialog {
+    width: min(1000px,88vw);
+    max-height: 86vh;
+    padding: 24px;
+    overflow: auto;
   }
 
   .ap-chat-dialog-header {
@@ -1212,12 +1196,16 @@
     background: var(--ap-paper);
   }
 
-  .ap-hover-preview img {
+  .ap-hover-preview img,
+  .ap-image-dialog img {
     display: block;
     width: 100%;
-    max-height: 60vh;
     object-fit: contain;
     background: var(--ap-paper);
+  }
+
+  .ap-hover-preview img {
+    max-height: 60vh;
     padding-bottom: 28px;
   }
 
@@ -1247,13 +1235,9 @@
 
   .ap-image-dialog {
     width: min(1500px,88vw);
-    max-width: none;
     max-height: 90vh;
     padding: 12px;
     overflow: visible;
-    border: 0;
-    background: var(--ap-paper);
-    box-shadow: 0 25px 90px rgba(0,0,0,.45);
   }
 
   .ap-image-dialog::backdrop,.ap-chat-dialog::backdrop {
@@ -1261,11 +1245,7 @@
   }
 
   .ap-image-dialog img {
-    display: block;
-    width: 100%;
     max-height: 74vh;
-    object-fit: contain;
-    background: var(--ap-paper);
     padding-bottom: 36px;
   }
 
@@ -1318,15 +1298,12 @@
       break-after: auto;
     }
 
-    [data-print-hide] {
-      display: none;
-    }
-
-    button.ap-image-link::after {
-      display: none;
-    }
-
-    .ap-hover-preview,.ap-image-dialog,.ap-chat-dialog {
+    [data-print-hide],
+    button.ap-image-link::after,
+    .ap-hover-preview,
+    .ap-image-dialog,
+    .ap-chat-dialog,
+    .ap-paper-reader .ap-paper-navigation {
       display: none;
     }
   }
@@ -1373,14 +1350,9 @@ html.ap-paper-reader #portfolio-reader-tools { display: none; }
   .ap-paper-navigation output { min-width: 42px; color: var(--ap-text); text-align: center; font-size: 13px; }
 }
 }
-@media print {
-  @layer preview-print {
-    .ap-paper-reader .ap-paper-navigation { display: none; }
-  }
-}
 
 </style>
-<link rel="stylesheet" href="assets/portfolio-shared/document.css?v=20261127-1">
+<link rel="stylesheet" href="assets/portfolio-shared/document.css?v=20261127-2">
 <script src="assets/image-protect.js" defer></script><link rel="stylesheet" href="assets/paper-controls.css"><script defer src="assets/paper-controls.js"></script><script src="assets/paper-swipe.js"></script>
 </head>
 <body>
