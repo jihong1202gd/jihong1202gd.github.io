@@ -79,9 +79,43 @@
     reveal();
   });
   const interactive = 'a,button,input,textarea,select,summary,video,iframe,[role="button"],[contenteditable="true"],[data-image],[data-detail],[data-chat-detail],[data-media-kind],[data-profile-image]';
-  document.addEventListener('click',event=>{
-    if (!active() || modal() || event.target.closest('#paper-opening,#paper-controls,dialog,'+interactive)) return;
+  let menuTap, lastPointerType;
+  const pointerOptions = {capture:true, passive:true};
+  function isMenuSurface(target) {
+    return active() && !modal() && target &&
+      !target.closest('#paper-opening,#portfolio-transition,#paper-controls,dialog,label,audio,'+interactive);
+  }
+  function toggleMenu() {
     if (panel.hidden) reveal(); else hide();
+  }
+  function movedTooFar(event) {
+    return Math.hypot(event.clientX-menuTap.x,event.clientY-menuTap.y)>12;
+  }
+  document.addEventListener('pointerdown', event => {
+    lastPointerType = event.pointerType;
+    menuTap = null;
+    if (event.pointerType !== 'touch' || !event.isPrimary || !isMenuSurface(event.target)) return;
+    if ((window.visualViewport?.scale ?? 1)>1.01) return;
+    menuTap = {id:event.pointerId, x:event.clientX, y:event.clientY, time:event.timeStamp, page:current()};
+  }, pointerOptions);
+  document.addEventListener('pointermove', event => {
+    if (event.pointerId === menuTap?.id && movedTooFar(event)) menuTap = null;
+  }, pointerOptions);
+  document.addEventListener('pointercancel', event => {
+    if (event.pointerId === menuTap?.id) menuTap = null;
+  }, pointerOptions);
+  document.addEventListener('pointerup', event => {
+    if (event.pointerId !== menuTap?.id) return;
+    const moved = movedTooFar(event);
+    const tap = menuTap;
+    menuTap = null;
+    if (moved || event.timeStamp-tap.time>450 || tap.page !== current() || (window.visualViewport?.scale ?? 1)>1.01) return;
+    if (isMenuSurface(document.elementFromPoint(event.clientX,event.clientY))) toggleMenu();
+  }, pointerOptions);
+  document.addEventListener('click', event => {
+    // WebKit may omit the compatibility click on paper, while other engines send it after pointerup.
+    if (event.detail && (event.pointerType === 'touch' || lastPointerType === 'touch')) return;
+    if (isMenuSurface(event.target)) toggleMenu();
   });
   // Zoomed sheets pan in their own reading direction even under portrait orientation lock.
   document.addEventListener('touchstart', event=>{
