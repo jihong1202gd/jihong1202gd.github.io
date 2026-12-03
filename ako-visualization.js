@@ -1,4 +1,4 @@
-import { mountStoryboard } from './ako-visualization/sheet.js?v=01a226c1';
+import { mountStoryboard } from './ako-visualization/sheet.js?v=20261203-part4-numbering';
 const slots=[...document.querySelectorAll('.slide > .ako-live-sheet')];
 const slotsByPage=new Map(slots.map(el=>[Number(el.dataset.page),el]));
 const live=new Map(), active=new Set();

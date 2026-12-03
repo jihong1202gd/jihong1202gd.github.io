@@ -6,31 +6,31 @@ export const pages = {
       {
         "title": "등장 연출",
         "image": "assets/conti/page-18/page-18-cut-01.png",
-        "alt": "18페이지 콘티 01",
+        "alt": "17페이지 콘티 01",
         "caption": "적 캡슐 콜라이더 상단 1m 좌표에 강제 동기화되어 등장."
       },
       {
         "title": "타격 판정 25f 타격",
         "image": "assets/conti/page-18/page-18-cut-02.png",
-        "alt": "18페이지 콘티 02",
+        "alt": "17페이지 콘티 02",
         "caption": "적의 머리를 구두로 강하게 밟음."
       },
       {
         "title": "시각 효과 발생",
         "image": "assets/conti/page-18/page-18-cut-03.png",
-        "alt": "18페이지 콘티 03",
+        "alt": "17페이지 콘티 03",
         "caption": "핏빛 이펙트가 주변으로 비산."
       },
       {
         "title": "물리 연출",
         "image": "assets/conti/page-18/page-18-cut-04.png",
-        "alt": "18페이지 콘티 04",
+        "alt": "17페이지 콘티 04",
         "caption": "뒤로 턴하며 하강 (스커트 펄럭임 처리)."
       },
       {
         "title": "표정 복귀",
         "image": "assets/conti/page-18/page-18-cut-05.png",
-        "alt": "18페이지 콘티 05",
+        "alt": "17페이지 콘티 05",
         "caption": "영업용 미소로 빠르게 전환하고 유지."
       }
     ],
@@ -134,22 +134,22 @@ export const pages = {
       {
         "title": "하트 형성",
         "image": "assets/conti/page-19/page-19-cut-01.png",
-        "alt": "19페이지 콘티 01"
+        "alt": "18페이지 콘티 01"
       },
       {
         "title": "응축",
         "image": "assets/conti/page-19/page-19-cut-02.png",
-        "alt": "19페이지 콘티 02"
+        "alt": "18페이지 콘티 02"
       },
       {
         "title": "빔 살포 26f 타격",
         "image": "assets/conti/page-19/page-19-cut-03.png",
-        "alt": "19페이지 콘티 03"
+        "alt": "18페이지 콘티 03"
       },
       {
         "title": "후반 연출",
         "image": "assets/conti/page-19/page-19-cut-04.png",
-        "alt": "19페이지 콘티 04"
+        "alt": "18페이지 콘티 04"
       }
     ],
     "contiGroups": [
@@ -249,19 +249,19 @@ export const pages = {
       {
         "title": "선동작",
         "image": "assets/conti/page-20/page-20-cut-01.png",
-        "alt": "20페이지 콘티 01",
+        "alt": "19페이지 콘티 01",
         "caption": "손하트를 만들며 영업용 미소를 거두고 경멸하는 표정으로 전환."
       },
       {
         "title": "혈액 연성",
         "image": "assets/conti/page-20/page-20-cut-02.png",
-        "alt": "20페이지 콘티 02",
+        "alt": "19페이지 콘티 02",
         "caption": "손하트 사이로 체외의 혈액을 끌어모아 핏빛 하트로 압축."
       },
       {
         "title": "종료 및 복귀",
         "image": "assets/conti/page-20/page-20-cut-03.png",
-        "alt": "20페이지 콘티 03",
+        "alt": "19페이지 콘티 03",
         "caption": "결합된 무기와 함께 변경된 태세의 대기 모션으로 전환."
       }
     ],
@@ -366,31 +366,31 @@ export const pages = {
       {
         "title": "혈검 형성",
         "image": "assets/conti/page-21/page-21-cut-01-bloodsword-forming-square-v1.png",
-        "alt": "21페이지 콘티 01",
+        "alt": "20페이지 콘티 01",
         "caption": "머리 위 양손에 핏빛 기운을 모아 혈검을 형성함."
       },
       {
         "title": "내려치기·반동 20f 타격",
         "image": "assets/conti/page-21/page-21-cut-02-recoil-effects-square-v2.png",
-        "alt": "21페이지 콘티 02",
+        "alt": "20페이지 콘티 02",
         "caption": "검 제어 실패. 체중이 쏠리며 오른다리가 허공으로 들림."
       },
       {
         "title": "시각 효과",
         "image": "assets/conti/page-21/page-21-cut-03.png",
-        "alt": "21페이지 콘티 03",
+        "alt": "20페이지 콘티 03",
         "caption": "묵직한 역경직과 함께 바닥의 붉은 얼음 파편이 비산."
       },
       {
         "title": "기상",
         "image": "assets/conti/page-21/page-21-cut-04.png",
-        "alt": "21페이지 콘티 04",
+        "alt": "20페이지 콘티 04",
         "caption": "바닥에 박힌 혈검을 지팡이처럼 짚으며 일어섬."
       },
       {
         "title": "복귀",
         "image": "assets/conti/page-21/page-21-cut-05.png",
-        "alt": "21페이지 콘티 05",
+        "alt": "20페이지 콘티 05",
         "caption": "목깃을 끌어올려 정돈하고 메이드 자세로 복귀."
       }
     ],
@@ -489,31 +489,31 @@ export const pages = {
       {
         "title": "회전축",
         "image": "assets/conti/page-22/page-22-cut-01.png",
-        "alt": "22페이지 콘티 01",
+        "alt": "21페이지 콘티 01",
         "caption": "1타에서 들린 다리를 강하게 차며 몸의 회전축을 생성."
       },
       {
         "title": "대회전 21f 타격",
         "image": "assets/conti/page-22/page-22-cut-02-sword-gathering-v4.png",
-        "alt": "22페이지 콘티 02",
+        "alt": "21페이지 콘티 02",
         "caption": "원심력을 이용해 팽이처럼 한 바퀴 크게 돌며 수평 베기."
       },
       {
         "title": "시각 효과",
         "image": "assets/conti/page-22/page-22-cut-03.png",
-        "alt": "22페이지 콘티 03",
+        "alt": "21페이지 콘티 03",
         "caption": "궤적을 따르는 진한 핏빛 모션 블러와 스커트의 물리 펄럭임."
       },
       {
         "title": "관성",
         "image": "assets/conti/page-22/page-22-cut-04.png",
-        "alt": "22페이지 콘티 04",
+        "alt": "21페이지 콘티 04",
         "caption": "회전의 관성을 이기지 못해 어지러운 듯 짧게 고개를 흔듦."
       },
       {
         "title": "복귀",
         "image": "assets/conti/page-22/page-22-cut-05.png",
-        "alt": "22페이지 콘티 05",
+        "alt": "21페이지 콘티 05",
         "caption": "회전의 관성을 턴으로 이어 커트시 자세로 마무리."
       }
     ],
@@ -616,31 +616,31 @@ export const pages = {
       {
         "title": "채찍 연성",
         "image": "assets/conti/page-24/page-24-cut-01.png",
-        "alt": "24페이지 콘티 01",
+        "alt": "23페이지 콘티 01",
         "caption": "혈압에 의해 응결된 혈검을 채찍처럼 길고 가늘게 늘림."
       },
       {
         "title": "타격 A 21f 타격 시작",
         "image": "assets/conti/page-24/page-24-cut-02.png",
-        "alt": "24페이지 콘티 02",
+        "alt": "23페이지 콘티 02",
         "caption": "왼쪽에서 오른쪽으로 빠르게 휘두르며 장밋빛 가시가 비산."
       },
       {
         "title": "타격 B",
         "image": "assets/conti/page-24/page-24-cut-03.png",
-        "alt": "24페이지 콘티 03",
+        "alt": "23페이지 콘티 03",
         "caption": "다시 우에서 좌로 연속 휘두르며 빠른 엇박자 타격 발생."
       },
       {
         "title": "피 털기",
         "image": "assets/conti/page-24/page-24-cut-04.png",
-        "alt": "24페이지 콘티 04",
+        "alt": "23페이지 콘티 04",
         "caption": "사무라이의 치부리처럼 손목을 크게 꺾어 피를 털어냄."
       },
       {
         "title": "한계 임박",
         "image": "assets/conti/page-24/page-24-cut-05.png",
-        "alt": "24페이지 콘티 05",
+        "alt": "23페이지 콘티 05",
         "caption": "영업용 미소를 짓지만 핏대(💢) 표시가 셋으로 늘어남."
       }
     ],
@@ -754,25 +754,25 @@ export const pages = {
       {
         "title": "오른손 발사 20f 1타 타격",
         "image": "assets/conti/page-26/page-26-cut-01.png",
-        "alt": "26페이지 콘티 01",
+        "alt": "25페이지 콘티 01",
         "caption": "오른손의 총 모양 손짓으로 혈액구를 압축해 원거리 빔을 발사."
       },
       {
         "title": "공중 왼손 발사 50f 2타 타격",
         "image": "assets/conti/page-26/page-26-cut-02.png",
-        "alt": "26페이지 콘티 02",
+        "alt": "25페이지 콘티 02",
         "caption": "깡총 뛰어 축을 반 바퀴 돌리고, 왼무릎을 살짝 접은 채 왼손으로 연속 발사."
       },
       {
         "title": "총구 연기 불기",
         "image": "assets/conti/page-26/page-26-cut-03.png",
-        "alt": "26페이지 콘티 03",
+        "alt": "25페이지 콘티 03",
         "caption": "총 모양의 손을 세워 검지 끝을 입술 앞으로 가져오고 연기를 붊."
       },
       {
         "title": "영업용 윙크",
         "image": "assets/conti/page-26/page-26-cut-04.png",
-        "alt": "26페이지 콘티 04",
+        "alt": "25페이지 콘티 04",
         "caption": "양발을 모으고 한쪽 뒤꿈치를 들며 윙크. 뒤의 혈액 하트 테두리에서 피가 바닥으로 떨어짐."
       }
     ],
@@ -912,37 +912,37 @@ export const pages = {
       {
         "title": "응집 준비",
         "image": "assets/conti/page-27/page-27-cut-01.png",
-        "alt": "27페이지 콘티 01",
+        "alt": "26페이지 콘티 01",
         "caption": "오른손에 혈액구를 쥐고, 주변의 혈액을 구체로 끌어 모으며 투척 준비."
       },
       {
         "title": "고속 발사 39f / 87f 타격",
         "image": "assets/conti/page-27/page-27-cut-02.png",
-        "alt": "27페이지 콘티 02",
+        "alt": "26페이지 콘티 02",
         "caption": "오른손을 스트레이트처럼 내질러 구체를 발사. 큰 붉은 소닉붐이 여러 겹 퍼짐."
       },
       {
         "title": "관성 수습",
         "image": "assets/conti/page-27/page-27-cut-03.png",
-        "alt": "27페이지 콘티 03",
+        "alt": "26페이지 콘티 03",
         "caption": "허리를 깊게 숙이고 양팔을 축 늘어뜨림. 거친 숨과 아지랑이로 반동을 수습."
       },
       {
         "title": "스커트 정돈",
         "image": "assets/conti/page-27/page-27-cut-04.png",
-        "alt": "27페이지 콘티 04",
+        "alt": "26페이지 콘티 04",
         "caption": "양손을 좌우로 벌려 치맛자락을 털고 정돈."
       },
       {
         "title": "복장 점검",
         "image": "assets/conti/page-27/page-27-cut-05.png",
-        "alt": "27페이지 콘티 05",
+        "alt": "26페이지 콘티 05",
         "caption": "헤드드레스를 양손으로 곱게 고정하며 흐트러진 복장을 점검."
       },
       {
         "title": "톤 리셋",
         "image": "assets/conti/page-27/page-27-cut-06.png",
-        "alt": "27페이지 콘티 06",
+        "alt": "26페이지 콘티 06",
         "caption": "왼손 주먹을 입가에 가볍게 대고 헛기침. 붉은 혈액 비눗방울이 떠오름."
       }
     ],
@@ -1109,37 +1109,37 @@ export const pages = {
       {
         "title": "응축",
         "image": "assets/conti/page-28/page-28-cut-01.png",
-        "alt": "28페이지 콘티 01",
+        "alt": "27페이지 콘티 01",
         "caption": "공중에 떠 양손을 들고 지름 3.5m의 혈액구를 응축. 주변 혈액이 꼬리를 남기며 흘러듦."
       },
       {
         "title": "뒤젖힘",
         "image": "assets/conti/page-28/page-28-cut-02.png",
-        "alt": "28페이지 콘티 02",
+        "alt": "27페이지 콘티 02",
         "caption": "몸을 뒤로 깊게 젖혀 투척 준비. 혈액구가 여러 방향으로 소용돌이침."
       },
       {
         "title": "투척·착지 66f 타격",
         "image": "assets/conti/page-28/page-28-cut-03.png",
-        "alt": "28페이지 콘티 03",
+        "alt": "27페이지 콘티 03",
         "caption": "양손으로 구체를 바닥에 내던짐. 밑동이 닿은 구체 주변에 왕관 넘침과 간헐천이 발생."
       },
       {
         "title": "혐오 자각",
         "image": "assets/conti/page-28/page-28-cut-04.png",
-        "alt": "28페이지 콘티 04",
+        "alt": "27페이지 콘티 04",
         "caption": "피 묻은 왼손을 보고 얼굴을 찌푸림. 오른손은 힘을 빼고 내려둠."
       },
       {
         "title": "표정 수습",
         "image": "assets/conti/page-28/page-28-cut-05.png",
-        "alt": "28페이지 콘티 05",
+        "alt": "27페이지 콘티 05",
         "caption": "짜증이 남은 채 양손으로 머리를 정돈하며 거친 모습을 수습."
       },
       {
         "title": "데헷페로",
         "image": "assets/conti/page-28/page-28-cut-06.png",
-        "alt": "28페이지 콘티 06",
+        "alt": "27페이지 콘티 06",
         "caption": "정면을 보며 오른손으로 머리 콩, 윙크와 혀 빼꼼. 왼손은 허리춤에 가볍게 얹음."
       }
     ],
@@ -1260,25 +1260,25 @@ export const pages = {
       {
         "title": "강화 1타 발톱 전개 28f 타격 전",
         "image": "assets/conti/page-30/page30-cut01-v-claw-feline-aura-effects-v5.png",
-        "alt": "30페이지 콘티 01",
+        "alt": "29페이지 콘티 01",
         "caption": "양팔을 높이 들어 발톱을 전개. 핏빛 안개가 캐릭터 위에 겹쳐 거대한 고양이 기운을 이룹니다."
       },
       {
         "title": "1타 · 내려치기 28f 1타 타격",
         "image": "assets/conti/page-30/page30-cut02-claw-swipes-v30.png",
-        "alt": "30페이지 콘티 02",
+        "alt": "29페이지 콘티 02",
         "caption": "양팔을 다리 사이로 내려치며 안개 발톱이 전방을 할큽니다. 세 줄씩의 궤적이 양쪽 발톱 끝까지 이어집니다."
       },
       {
         "title": "강화 2타 바위 구속 68f 타격 전",
         "image": "assets/conti/page-30/page30-cut03-sleeve-thorn-vines-binding-boulder-v19.png",
-        "alt": "30페이지 콘티 03",
+        "alt": "29페이지 콘티 03",
         "caption": "2m 물러서며 왼손 소매에서 뻗은 가시 돋친 혈액 줄기로 지면의 큰 바위를 옭아맵니다."
       },
       {
         "title": "2타 · 바위 투척 68f 2타 타격",
         "image": "assets/conti/page-30/page30-cut04-ground-surrounding-effects-v65.png",
-        "alt": "30페이지 콘티 04",
+        "alt": "29페이지 콘티 04",
         "caption": "전진하며 왼팔을 크게 휘둘러 바위를 우하단 전방으로 던집니다. 혈액 덩굴과 기류가 바위의 진행 방향을 따라갑니다."
       }
     ],
@@ -1436,25 +1436,25 @@ export const pages = {
       {
         "title": "강화 3타 드릴 응축 30f 타격 전",
         "image": "assets/conti/page-31/page31-cut01-spiral-intake-noise-clean-v13.png",
-        "alt": "31페이지 콘티 01",
+        "alt": "30페이지 콘티 01",
         "caption": "오른팔을 뒤로 뻗고 어깨 위에 회전하는 혈액 원뿔을 응축. 주변 안개가 나선 기류를 타고 전방위에서 빨려듭니다."
       },
       {
         "title": "3타 · 관통 타격 30f 3타 타격",
         "image": "assets/conti/page-31/page31-cut02-character-crimson-mist-under-existing-attack-v9.png",
-        "alt": "31페이지 콘티 02",
+        "alt": "30페이지 콘티 02",
         "caption": "오른손 손바닥을 세워 앞으로 밀며 원뿔을 좌상단에서 우하단으로 발사. 소닉붐과 제트 기류로 관통감을 강조합니다."
       },
       {
         "title": "강화 4타 오만한 처형 73f 타격 전",
         "image": "assets/conti/page-31/page31-cut03-creeping-blood-pool-selected-v4.png",
-        "alt": "31페이지 콘티 03",
+        "alt": "30페이지 콘티 03",
         "caption": "양팔을 늘어뜨리고 적을 내려다봄. 이글거리는 기운과 발밑 혈액 웅덩이가 전방으로 뻗어갑니다."
       },
       {
         "title": "4타 · 연속 베기 73f 4타 타격",
         "image": "assets/conti/page-31/page31-cut04-thicker-floor-link-v4.png",
-        "alt": "31페이지 콘티 04",
+        "alt": "30페이지 콘티 04",
         "caption": "캐릭터에서 떨어진 전방에 혈액이 솟아 X자로 연속 베기. 바닥의 두꺼운 혈액 띠가 시전자와 공격 지점을 잇습니다."
       }
     ],
@@ -1640,19 +1640,19 @@ export const pages = {
       {
         "title": "개화 33f 타격 전",
         "image": "assets/conti/page-32/page32-cut01-even-crimson-mist-v5.png",
-        "alt": "32페이지 콘티 01",
+        "alt": "31페이지 콘티 01",
         "caption": "한쪽 다리에 체중을 싣고 허리에 손을 얹음. 성긴 가시 덤불 위에 장미가 피고, 옅은 안개가 주변에 고르게 퍼집니다."
       },
       {
         "title": "폭발 (타격 발생) 33f 타격",
         "image": "assets/conti/page-32/page32-cut02-light-crimson-mist-v7.png",
-        "alt": "32페이지 콘티 02",
+        "alt": "31페이지 콘티 02",
         "caption": "장미와 덤불이 파편으로 흩어지며 폭발. >_< 표정으로 양손을 치마 가운데에 눌러 폭풍을 버팁니다."
       },
       {
         "title": "마무리 포즈 폭발 후 · 66f 복귀 전",
         "image": "assets/conti/page-32/page32-cut03-single-blood-rose-selected-v5.png",
-        "alt": "32페이지 콘티 03",
+        "alt": "31페이지 콘티 03",
         "caption": "발레의 레베랑스를 변형한 우아한 인사로 마무리. 장미 한 송이와 옅은 핏빛 기운으로 귀여운 여운을 남깁니다."
       },
       {
@@ -1751,31 +1751,31 @@ export const pages = {
       {
         "title": "목인사",
         "image": "assets/conti/page-33/page33-cut01-diffuse-mist-selected-v5.png",
-        "alt": "33페이지 콘티 01",
+        "alt": "32페이지 콘티 01",
         "caption": "앞치마 앞에 두 손을 모아 목인사. 가벼운 핏빛 안개가 캐릭터 앞뒤로 흩어집니다."
       },
       {
         "title": "커트시",
         "image": "assets/conti/page-33/page33-cut02-light-mist-selected-v4.png",
-        "alt": "33페이지 콘티 02",
+        "alt": "32페이지 콘티 02",
         "caption": "양손으로 치맛자락을 들고 커트시. 발밑에서 핏빛 가시 덩굴과 장미가 자라납니다."
       },
       {
         "title": "회전 타격 45f 타격",
         "image": "assets/conti/page-33/page33-cut03-body-overlap-tornado-selected-v8.png",
-        "alt": "33페이지 콘티 03",
+        "alt": "32페이지 콘티 03",
         "caption": "반시계방향으로 회전하며 덩굴로 주변을 타격. 덩굴과 토네이도 같은 안개가 몸 앞뒤를 가로지릅니다."
       },
       {
         "title": "장미 산란",
         "image": "assets/conti/page-33/page33-cut04-irregular-pool-selected-v5.png",
-        "alt": "33페이지 콘티 04",
+        "alt": "32페이지 콘티 04",
         "caption": "허리를 숙여 인사하며 회전을 마무리. 덩굴이 꽃잎으로 흩어지고 발밑에는 비정형 혈액 웅덩이가 남습니다."
       },
       {
         "title": "소멸 퇴장 100f 퇴장",
         "image": "assets/conti/page-33/page33-cut05-deep-bow-light-fade-v4.png",
-        "alt": "33페이지 콘티 05",
+        "alt": "32페이지 콘티 05",
         "caption": "허리와 팔꿈치를 깊게 접어 정중히 인사. 꽃잎 사이로 몸이 옅어지며 100f에 퇴장합니다."
       }
     ],
@@ -2066,25 +2066,25 @@ export const pages = {
       {
         "title": "가짜 애교 0~40f",
         "image": "assets/conti/page-29/page-29-cut-01-wink-heart-v5.png",
-        "alt": "29페이지 콘티 01",
+        "alt": "28페이지 콘티 01",
         "caption": "정면에서 얼굴과 어깨를 담는 클로즈업"
       },
       {
         "title": "장비 탈환 40~70f",
         "image": "assets/conti/page-29/page-29-cut-02-grab-effects-v2.png",
-        "alt": "29페이지 콘티 02",
+        "alt": "28페이지 콘티 02",
         "caption": "상반신과 촛대를 함께 담도록 빠르게 줌아웃"
       },
       {
         "title": "우아한 턴 70~110f",
         "image": "assets/conti/page-29/page-29-cut-03-spin-overflow-v6.png",
-        "alt": "29페이지 콘티 03",
+        "alt": "28페이지 콘티 03",
         "caption": "턴을 따라 우측으로 이동하며 전신과 바닥을 담음"
       },
       {
         "title": "본성 발현 110~150f",
         "image": "assets/conti/page-29/page-29-cut-04-transformation-aura-v2.png",
-        "alt": "29페이지 콘티 04",
+        "alt": "28페이지 콘티 04",
         "caption": "후면 사선 전신 샷. 아우라를 담고 기본 시점으로 복귀"
       }
     ],
@@ -2149,31 +2149,31 @@ export const pages = {
       {
         "title": "끌기",
         "image": "assets/conti/page-23/page-23-cut-01.png",
-        "alt": "23페이지 콘티 01",
+        "alt": "22페이지 콘티 01",
         "caption": "무거운 칼자루를 양손으로 잡은 채 바닥에 질질 끎."
       },
       {
         "title": "올려베기 27f 타격",
         "image": "assets/conti/page-23/page-23-cut-02.png",
-        "alt": "23페이지 콘티 02",
+        "alt": "22페이지 콘티 02",
         "caption": "소폭 전진하며 좌하단에서 우상단으로 크게 올려 벰."
       },
       {
         "title": "시각 효과",
         "image": "assets/conti/page-23/page-23-cut-03.png",
-        "alt": "23페이지 콘티 03",
+        "alt": "22페이지 콘티 03",
         "caption": "마찰음과 함께 붉은 얼음 결정이 튐."
       },
       {
         "title": "어깨 풀기",
         "image": "assets/conti/page-23/page-23-cut-04.png",
-        "alt": "23페이지 콘티 04",
+        "alt": "22페이지 콘티 04",
         "caption": "반동을 감당하지 못해 무기를 놓치고 오른쪽 어깨를 거칠게 돌려 품."
       },
       {
         "title": "불완전한 위장",
         "image": "assets/conti/page-23/page-23-cut-05.png",
-        "alt": "23페이지 콘티 05",
+        "alt": "22페이지 콘티 05",
         "caption": "황급히 손을 모으고 눈웃음. 관자놀이에 핏대(💢) 표시."
       }
     ],
@@ -2279,37 +2279,37 @@ export const pages = {
       {
         "title": "혈검 준비",
         "image": "assets/conti/page-25/page-25-cut-01.png",
-        "alt": "25페이지 콘티 01",
+        "alt": "24페이지 콘티 01",
         "caption": "오른손에 큰 혈검을 들고 짜증을 드러내며 내려찍기를 준비."
       },
       {
         "title": "빠른 2연격",
         "image": "assets/conti/page-25/page-25-cut-02.png",
-        "alt": "25페이지 콘티 02",
+        "alt": "24페이지 콘티 02",
         "caption": "같은 사분원 궤적을 빠르게 왕복하며 두 번 내려찍음. 잔여 효과는 약하게 유지."
       },
       {
         "title": "강한 막타",
         "image": "assets/conti/page-25/page-25-cut-03.png",
-        "alt": "25페이지 콘티 03",
+        "alt": "24페이지 콘티 03",
         "caption": "머리 뒤에서 내려오는 큰 호와 함께 강하게 찍음. 주변 혈액이 간헐천처럼 솟구침."
       },
       {
         "title": "혐오 자각",
         "image": "assets/conti/page-25/page-25-cut-04.png",
-        "alt": "25페이지 콘티 04",
+        "alt": "24페이지 콘티 04",
         "caption": "피 묻은 손을 보고 얼굴을 찌푸림."
       },
       {
         "title": "강제 정돈",
         "image": "assets/conti/page-25/page-25-cut-05.png",
-        "alt": "25페이지 콘티 05",
+        "alt": "24페이지 콘티 05",
         "caption": "흐트러진 머리를 양손으로 빠르게 빗어 넘겨 정돈."
       },
       {
         "title": "큰 가짜 미소",
         "image": "assets/conti/page-25/page-25-cut-06.png",
-        "alt": "25페이지 콘티 06",
+        "alt": "24페이지 콘티 06",
         "caption": "동공이 흔들리는 채 입꼬리를 크게 올려 가짜 미소로 복귀."
       }
     ],

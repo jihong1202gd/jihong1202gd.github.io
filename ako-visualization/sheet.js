@@ -1,4 +1,4 @@
-import { pages as sourcePages, portfolioCopy } from './pages-data.js?v=01a21ca5';
+import { pages as sourcePages, portfolioCopy } from './pages-data.js?v=20261203-part4-numbering';
 import { actorRadius, boulderFlightFrames, clamp, ease, mix, frameState, modesFor, segmentsFor, ringPoints, drillEnvelope, drillSpiral, visibleHitEnemies, blinkAttackPreview, blinkShotFrame } from './geometry.js?v=01a2253f';
 import { StoryboardView } from './storyboard-view.js?v=01a2253f';
 import { impactEvents, heldImpacts, impactMarks, impactStyle } from './attack-effects.js?v=01a2253f';
@@ -1614,7 +1614,8 @@ function setPage(page,record=false,preferredMode){
   plotX=({8:165,18:234,19:141,20:340,22:278,28:280,32:386,33:312})[page]??250;
   $('storyboard').dataset.page=page;
   $('storyboard').dataset.part=page===8?'2':page<17?'3':'4';
-  query('.doc-header span').textContent=(page===8?'PART 02':page<17?'PART 03':'PART 04')+' · '+page;
+  const displayPage=page>=18?page-1:page;
+  query('.doc-header span').textContent=(page===8?'PART 02':page<17?'PART 03':'PART 04')+' · '+displayPage;
   query('.kicker').textContent=page===8?
     '한 번의 출전 사이클 · '+cycleKinds.find(kind=>kind.id===cycleKind).title+' 모드':
     page<17?'블러드 블링크':'액션 연속성 명세';
@@ -1638,7 +1639,7 @@ function setPage(page,record=false,preferredMode){
   let frozen=$('frozenLegend');
   if(!frozen){frozen=make('span','','전투 시간 정지 · 무적');identify(frozen,'frozenLegend');query('.legend').append(frozen);}
   frozen.hidden=page!==29;
-  query('.doc-footer span').textContent=page+' / 33 · ACTION SPECIFICATION';
+  query('.doc-footer span').textContent=displayPage+' / 32 · ACTION SPECIFICATION';
   query('h1').textContent=ui.p.title;
   $('storyboard').setAttribute('aria-label',ui.p.title);
   let bombLegend=$('bombLegend');
