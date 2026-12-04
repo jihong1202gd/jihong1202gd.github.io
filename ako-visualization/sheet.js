@@ -1431,7 +1431,13 @@ function specRows(){
       }
       const condensed=kind==='frame'?text.split(/(?<=f) (?=미입력|\d+f 연계 예시의)/):[text];
       if(kind==='hit'){
-        const frames=p.attacks.slice(0,ui.mode?.n||p.attacks.length).map(a=>a.count?a.frame+'f 동시 '+a.count+'회':(a.ticks??[]).map(n=>n+'f').join(' / '));
+        const frames=p.attacks.slice(0,ui.mode?.n||p.attacks.length).map(a=>{
+          if(a.count)return a.frame+'f 동시 '+a.count+'회';
+          return (a.ticks??[]).map(frame=>{
+            const hit=p.page===28&&p.events.find(event=>event.frame===frame&&event.kind==='hit');
+            return hit?hit.label.replace(' · ',' '):frame+'f';
+          }).join(' / ');
+        });
         if(multiple){if(frames[rowIndex])condensed.push(frames[rowIndex]);}
         else if(frames.some(Boolean))condensed.push(frames.filter(Boolean).join(' · '));
       }
