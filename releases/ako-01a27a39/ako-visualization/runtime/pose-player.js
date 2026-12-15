@@ -1,0 +1,29 @@
+import {AnimationMixer,LoopOnce} from '../assets/vendor/three.module.min.js';
+
+// One local action clock per body. The timeline owns time, including reverse seeks.
+export class PosePlayer {
+  constructor(root,clips,mixer=new AnimationMixer(root)){
+    Object.assign(this,{root,clips,mixer});
+  }
+  sample(slot,seconds){
+    const clip=this.clips.get(slot);
+    if(!clip)throw Error('Motion not prepared for slot '+slot);
+    if(this.action?.getClip()!==clip){
+      this.stop();
+      this.action=this.mixer.clipAction(clip).reset().setLoop(LoopOnce,1).play();
+      this.action.clampWhenFinished=true;
+    }
+    this.action.enabled=true;
+    this.action.paused=false;
+    this.action.time=Math.min(seconds,clip.duration);
+    this.mixer.update(0);
+  }
+  stop(){
+    if(this.action)this.mixer.stopAllAction();
+    this.action=null;
+  }
+  dispose(){
+    this.stop();
+    this.mixer.uncacheRoot(this.root);
+  }
+}
