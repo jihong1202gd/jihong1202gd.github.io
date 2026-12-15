@@ -45,6 +45,7 @@
 !/assets/fonts/NotoSansKR-VF.ttf
 !/assets/fonts/OFL.txt
 !/assets/game-posters/black-myth-wukong.png
+!/assets/game-posters/crimson-desert.png
 !/assets/game-posters/blue-archive-vertical.jpg
 !/assets/game-posters/dmc5.jpg
 !/assets/game-posters/fgo.jpg
@@ -360,3 +361,7 @@
 !/ako-visualization/sheet.js
 !/ako-visualization/storyboard-view.js
 !/ako-visualization/view3d.js
+
+# Self PR document runtime
+!/assets/self-pr/
+!/assets/self-pr/profile-runtime.js
