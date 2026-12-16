@@ -1,0 +1,98 @@
+html.mobile-paper {
+  background: #e9ebee;
+  scroll-behavior: auto;
+}
+html.mobile-paper body {
+  display: block;
+  width: 100%;
+  min-height: 100dvh;
+  padding: 0;
+  margin: 0;
+  background: #e9ebee;
+}
+html.mobile-paper #portfolio-reader-tools,
+html.mobile-paper body > .slide:not(.paper-current):not(.paper-buffer) {
+  display: none;
+}
+html.mobile-paper body > .slide:is(.paper-current, .paper-buffer) {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  margin: 0;
+  transform-origin: center;
+  transform: translate(-50%, -50%) rotate(var(--paper-angle)) scale(var(--paper-scale));
+  box-shadow: none;
+}
+/* Keep only a neighbor's original layer, behind the opaque current sheet. */
+html.mobile-paper body > .slide.paper-buffer {
+  z-index: -1;
+  pointer-events: none;
+  will-change: transform;
+}
+html.mobile-paper body > .slide.paper-current { z-index: 0; }
+html.mobile-paper body:has(> .paper-current[data-paper-enlarged]) > .slide.paper-buffer {
+  display: none;
+}
+html.mobile-paper :is(.paper-current, .paper-buffer) :is(.p1v6-ref-media, .p1v6-concept-art img, .p2a-r2-join, .p2d-r2-arrow, .p2d-r2-loop) {
+  will-change: transform;
+}
+/* Keep the actual muted video as the source and the existing button as the hit target. */
+html.mobile-paper .p3r3-p10-reference video[data-paper-preview] { opacity: 0; }
+html.mobile-paper .p3r3-p10-reference .paper-video-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  object-fit: contain;
+}
+.paper-navigation {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  color: #17191e;
+}
+.paper-navigation button {
+  pointer-events: auto;
+  padding: 0 6px;
+  min-width: 44px;
+  min-height: 44px;
+  color: #17191e;
+  background: #fff;
+  border: 1px solid #aeb3ba;
+  font: 800 14px "Noto Sans KR", sans-serif;
+}
+.paper-navigation button:disabled { opacity: .43; }
+.paper-navigation .paper-strip {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.paper-navigation output { font: 750 13px "Noto Sans KR", sans-serif; }
+html.paper-sideways .paper-top { inset: 0 0 auto; height: var(--paper-gap); }
+html.paper-sideways .paper-bottom { inset: auto 0 0; height: var(--paper-gap); }
+html.mobile-paper:not(.paper-sideways) .paper-top { inset: 0 auto 0 0; width: var(--paper-gap); flex-direction: column; }
+html.mobile-paper:not(.paper-sideways) .paper-bottom { inset: 0 0 0 auto; width: var(--paper-gap); flex-direction: column; }
+.paper-navigation[hidden] { display: none; }
+html.paper-sideways .paper-navigation.paper-fallback .paper-strip {
+  height: auto;
+  padding: 6px 0;
+}
+html.mobile-paper:not(.paper-sideways) .paper-navigation.paper-fallback .paper-strip {
+  width: auto;
+  padding: 0 6px;
+}
+.paper-navigation.paper-fallback output {
+  padding: 2px 6px;
+  background: #fff;
+  border: 1px solid #aeb3ba;
+}
+@media print {
+  .paper-navigation, html.mobile-paper body > .slide.paper-buffer { display: none; }
+}
+
+
+
