@@ -1,6 +1,8 @@
+import {counterCue,waitingFog,threatProgress} from './ako-blink-cues.js';
+import {launchPractice,allowsWorker} from './ako-blink-surface.js';
 import {gateFeedback} from './gate-feedback.js';
 import { input as inputRouter } from '../../ako-01a27a39/ako-visualization/runtime/input.js';
-import { ControllerLife, bindScene, requireFrame, preparation, loadingText } from '../../ako-01a27a39/assets/ako-blink-controllers.js';
+import { ControllerLife, preparation, loadingText } from '../../ako-01a27a39/assets/ako-blink-controllers.js';
 import { PracticeSession,PracticeInput,AttemptStore } from '../../ako-01a27a39/assets/ako-blink-session.js';
 import { createPractice, arena, fogRadius, practiceFps, maxDodgeStacks } from '../../ako-01a27a39/assets/ako-blink-practice-state.js?v=recharge1';
 import { actorRadius, clamp, ease } from '../../ako-01a27a39/ako-visualization/geometry.js?v=01a2253f';
@@ -17,213 +19,6 @@ const actionHints = {evade:'Shift · 우클릭',attack:'좌클릭',jump:'Space',
 const phaseNames = { idle:'기본 대기', dodge:'일반 회피', backstep:'백스텝', mist:'안개화',
   pursuit:'마지막 좌표 추적', waiting:'안개화 · 반격 대기', success:'블러드 블링크 성공', expiry:'대기 만료', return:'시작 위치 복귀 대기', air:'공중' };
 const enemyNames = {idle:'적 공격 대기', aiming:'적 조준 중', flying:'투사체 발사', miss:'투사체 빗나감', contact:'투사체 접촉'};
-
-function waitingFog(now) {
-  if(now.phase!=='waiting')return null;
-  return {point:now.actor,kind:'mist',opacity:.57,size:2.15,phase:0};
-}
-
-function threatProgress(now) {
-  return (now.tick-now.shot.start)/(now.shot.release-now.shot.start);
-}
-
-function makeAimMarker(view,THREE) {
-  const ring=new THREE.Mesh(new THREE.RingGeometry(.82,1,48),
-    new THREE.MeshBasicMaterial({color:0xe9942c,side:THREE.DoubleSide,transparent:true,depthWrite:false}));
-  ring.rotation.x=-Math.PI/2;
-  const guide=new THREE.Mesh(new THREE.PlaneGeometry(1,1),
-    new THREE.MeshBasicMaterial({color:0xc66821,side:THREE.DoubleSide,transparent:true,depthWrite:false}));
-  guide.rotation.order='YXZ';
-  guide.rotation.x=-Math.PI/2;
-  view.scene.add(ring,guide);
-  return (now)=>{
-    ring.visible=guide.visible=Boolean(now.shot);
-    if(!now.shot)return;
-    const {enemy,shot}=now;
-    const progress=threatProgress(now);
-    const size=enemy.r+.40+.30*progress;
-    ring.position.set(enemy.x,.04,enemy.z);
-    ring.scale.set(size,size,1);
-    ring.material.opacity=.60+.36*progress;
-    guide.position.set((enemy.x+shot.target.x)/2,.036,(enemy.z+shot.target.z)/2);
-    guide.rotation.y=shot.aim;
-    guide.scale.set(.12+.12*progress,Math.hypot(shot.target.x-enemy.x,shot.target.z-enemy.z),1);
-    guide.material.opacity=.48+.39*progress;
-  };
-}
-
-function counterCue(sample) {
-  const now=sample.practice;
-  if(now.action!=='success')return null;
-  const hit=sample.p.attacks[0].frame;
-  const capture=clamp(sample.f/hit);
-  const age=sample.f-hit;
-  return {capture, burst:age>=0&&age<13?age/13:null, squeeze:sample.f>=8&&age<3};
-}
-
-function counterPainter3d(view,THREE) {
-  const color=0xb21843;
-  const shell=new THREE.Group();
-  const shellMaterial=new THREE.MeshBasicMaterial({color,transparent:true,depthWrite:false,opacity:.55});
-  for(const axes of [[0,0,0],[Math.PI/3,.45,0],[-Math.PI/3,.45,0]]){
-    const band=new THREE.Mesh(new THREE.TorusGeometry(1,.028,8,64),shellMaterial);
-    band.rotation.set(...axes);
-    shell.add(band);
-  }
-  const burst=new THREE.Group();
-  const shockMaterial=new THREE.MeshBasicMaterial({color,transparent:true,depthWrite:false});
-  const ring=new THREE.Mesh(new THREE.RingGeometry(.79,1,56),shockMaterial);
-  ring.rotation.x=-Math.PI/2;
-  const sparks=new THREE.BufferGeometry();
-  const rays=[];
-  for(let i=0;i<12;i++){
-    const angle=i*Math.PI/6;
-    const height=.2+.2*Math.sin(i*11);
-    for(const r of [.67,1]){
-      rays.push(Math.cos(angle)*r,height*r,Math.sin(angle)*r);
-    }
-  }
-  sparks.setAttribute('position',new THREE.Float32BufferAttribute(rays,3));
-  const streaks=new THREE.LineSegments(sparks,new THREE.LineBasicMaterial({color,transparent:true,depthWrite:false}));
-  burst.add(ring,streaks);
-  streaks.position.y=1.15;
-  const strands=new THREE.BufferGeometry();
-  const points=new THREE.BufferAttribute(new Float32Array(18),3);
-  strands.setAttribute('position',points);
-  const lines=new THREE.LineSegments(strands,new THREE.LineBasicMaterial({color,transparent:true,depthWrite:false}));
-  lines.frustumCulled=false;
-  const fogRing=new THREE.Mesh(new THREE.RingGeometry(fogRadius-.055,fogRadius,48),
-    new THREE.MeshBasicMaterial({color,transparent:true,opacity:.54,depthWrite:false,side:THREE.DoubleSide}));
-  fogRing.rotation.x=-Math.PI/2;
-  view.scene.add(shell,burst,lines,fogRing);
-  return (sample)=>{
-    const now=sample.practice;
-    const cue=counterCue(sample);
-    shell.visible=Boolean(cue&&cue.capture<1);
-    burst.visible=Boolean(cue&&cue.burst!==null);
-    const hand=view.akoRig?.hands[0];
-    lines.visible=Boolean(cue?.squeeze&&hand);
-    fogRing.visible=now.phase==='waiting';
-    fogRing.position.set(now.actor.x,.035,now.actor.z);
-    const enemy=now.retainedEnemy&&!now.following?now.retainedEnemy:now.enemy;
-    const dummy=view.dummies.get(enemy.id);
-    if(dummy){
-      const strike=now.directAge!==null&&now.directAge<9;
-      dummy.root.rotation.z=(burst.visible&&!now.retainedEnemy) ? .16*Math.sin((1-cue.burst)*Math.PI):0;
-      dummy.root.rotation.x=strike ? .27*(1-now.directAge/9) : 0;
-    }
-    view.canvas.dataset.counterWrist=cue&&hand?[hand.x,hand.y,hand.z].map(v=>v.toFixed(3)).join(','):'';
-    if(!cue)return;
-    if(lines.visible){
-      const dx=enemy.x-hand.x, dz=enemy.z-hand.z;
-      const length=Math.hypot(dx,dz);
-      const sideX=dz/length, sideZ=-dx/length;
-      for(let i=0;i<3;i++){
-        const spread=(i-1)*.30*(1-cue.capture);
-        points.setXYZ(i*2,hand.x+dx*.08,hand.y,hand.z+dz*.08);
-        points.setXYZ(i*2+1,enemy.x-dx*.26+sideX*spread,enemy.h*.50+spread,enemy.z-dz*.26+sideZ*spread);
-      }
-      points.needsUpdate=true;
-      lines.material.opacity=.18+.54*cue.capture;
-    }
-    if(shell.visible){
-      shell.position.set(enemy.x,enemy.h*.49,enemy.z);
-      const radius=enemy.r+.74*(1-ease(cue.capture));
-      shell.scale.set(radius,enemy.h*.54+.60*(1-cue.capture),radius);
-      shell.rotation.y=cue.capture*.8;
-    }
-    if(burst.visible){
-      burst.position.set(enemy.x,.08,enemy.z);
-      burst.scale.setScalar(enemy.r*(1.0+1.15*ease(cue.burst)));
-      shockMaterial.opacity=.82*(1-cue.burst);
-      streaks.material.opacity=1-cue.burst;
-    }
-  };
-}
-
-function makeWalls(view,THREE) {
-  // The exercise can extend past the original grid's last row at z=36.
-  // Repeat one tile section without duplicating geometry or its materials.
-  const extension=[];
-  for(const surface of [...view.scene.children]){
-    const grid=surface.isGridHelper||surface.type==='GridHelper';
-    const floor=surface.geometry?.type==='PlaneGeometry'&&surface.geometry.parameters.width===60;
-    if(!grid&&!floor)continue;
-    const extra=surface.clone(false);
-    extra.position.z+=grid?48:60;
-    extra.visible=false;
-    view.scene.add(extra);
-    extension.push(extra);
-  }
-  const material=new THREE.MeshStandardMaterial({color:0x545d68});
-  const walls=Array.from({length:4},()=>{
-    const mesh=new THREE.Mesh(new THREE.CylinderGeometry(1,1,2.4,12),material);
-    view.scene.add(mesh);
-    return mesh;
-  });
-  return (now)=>{
-    for(const part of extension)part.visible=now.bounds.far>36;
-    walls.forEach((mesh,i)=>{
-      const wall=now.walls[i];
-      mesh.visible=Boolean(wall);
-      if(wall){
-        mesh.position.set(wall.x,1.2,wall.z);
-        mesh.scale.set(wall.r,1,wall.r);
-      }
-    });
-  };
-}
-
-function makeDamageTint(rig) {
-  const materials=new Map();
-  rig.root.traverse(node=>{
-    if(!node.isMesh)return;
-    for(const material of Array.isArray(node.material)?node.material:[node.material]){
-      if(material?.color && !materials.has(material)){
-        materials.set(material,{color:material.color.clone(),emissive:material.emissive?.clone()});
-      }
-    }
-  });
-  let tinted=false;
-  return (flash)=>{
-    if(flash===tinted)return;
-    tinted=flash;
-    for(const [material,original] of materials){
-      if(flash){
-        material.color.setHex(0xff543c);
-        material.emissive?.setHex(0xef200b);
-      }else{
-        material.color.copy(original.color);
-        if(original.emissive)material.emissive.copy(original.emissive);
-      }
-    }
-  };
-}
-
-function counterCamera(view,sample){
-  const now=sample?.practice;
-  const reach=(now?.bounds.far??arena.far)-arena.far;
-  const lift=now?.enemy.y??0;
-  const stagingEye=[-9-reach*.32,13.2+reach*.43+lift*.92,-9-reach*.32];
-  const stagingFocus=[.15,.85+lift*.42,6+reach*.43];
-  const blend=now?.action==='success'?ease((sample.f+2)/10)*(1-ease((sample.f-sample.mode.end+15)/15)):0;
-  if(blend>0){
-    const {actor,enemy}=now;
-    const gap=Math.hypot(actor.x-enemy.x,actor.z-enemy.z);
-    const rearX=gap?(actor.x-enemy.x)/gap:0;
-    const rearZ=gap?(actor.z-enemy.z)/gap:1;
-    const distance=Math.max(9,Math.hypot(actor.x-enemy.x,actor.z-enemy.z)*1.15);
-    const middle=[(actor.x+enemy.x)/2,1.35,(actor.z+enemy.z)/2];
-    const eye=[middle[0]-distance*rearZ+2.2*rearX,5.4+distance*.12,middle[2]+distance*rearX+2.2*rearZ];
-    view.camera.position.set(...stagingEye.map((v,i)=>v+(eye[i]-v)*blend));
-    view.camera.lookAt(...stagingFocus.map((v,i)=>v+(middle[i]-v)*blend));
-  }else{
-    view.camera.position.set(...stagingEye);
-    view.camera.lookAt(...stagingFocus);
-  }
-  view.camera.updateMatrixWorld();
-  view.canvas.dataset.practiceCamera=blend>.8?'rear-counter':blend>0?'transition':'field';
-}
 
 function makeTopPainter(canvas) {
   const ctx = canvas.getContext('2d');
@@ -425,7 +220,7 @@ function mount(root) {
   const {keyboard,pointers,actions:pressed}=controls;
   const session=new PracticeSession(createPractice(),controls,attempts,practiceFps);
   let frameId=0, visible=false, dirty=true;
-  let view, rendering, viewport, aimMarker, touch, review, film, display='loading', prefer3d=true;
+  let view, rendering, viewport, touch, review, film, display='loading', prefer3d=true;
   let running=false;
   const start=document.createElement('button');
   start.type='button';
@@ -456,11 +251,9 @@ function mount(root) {
     const sample=session.present();
     try{
       if(display==='3d'){
-        aimMarker(sample.practice);
         view.paint(sample);
-        view.enemyLabels.hidden=true;
       }else drawTop(sample);
-      requireFrame(view);
+      view.check();
     }catch{gate.invalidate();return;}
     const now=sample.practice;
     Object.assign(root.dataset,{phase:now.phase,result:now.outcome,frame:String(now.blinkFrame??now.actionFrame),
@@ -498,7 +291,7 @@ function mount(root) {
 
   function available(){
     if(!gate.ready||!view)return false;
-    try{requireFrame(view);return true;}catch{gate.invalidate();return false;}
+    try{view.check();return true;}catch{gate.invalidate();return false;}
   }
   function stop(){
     running=false;
@@ -520,101 +313,46 @@ function mount(root) {
     wake();
     return true;
   }
-  function lost(event){event.preventDefault();gate.invalidate();}
+  const early=allowsWorker()&&!navigator.connection?.saveData&&
+    (navigator.deviceMemory??8)>=4&&(navigator.hardwareConcurrency??4)>=4;
+  let inline=false;
   const gate=preparation(life,root,{
+    offThread:allowsWorker(),
     async prepare(current){
-      const [{StoryboardView},THREE]=await Promise.all([
-        import('../../ako-01a27a39/ako-visualization/storyboard-view.js?v=01a2253f'),
-        import('../../ako-01a27a39/ako-visualization/assets/vendor/three.module.min.js'),
-      ]);
-      if(!current())return;
-      let warming=true;
-      let paintCounter,paintDamage,paintWalls;
-      const candidate=rendering=new StoryboardView(canvas3d,{
-        camera:counterCamera,
-        fog(view,staging,state){
-          const mist=state?.practice&&waitingFog(state.practice);
-          return mist?{...staging,fog:[...staging?.fog??[],mist]}:staging;
+      const phase=name=>{if(current())root.dataset.warmPhase=name};
+      const scene=rendering=launchPractice(canvas3d,{
+        threaded:!inline&&allowsWorker(),current,phase,
+        activateFallback(){
+          inline=true;
+          if(!visible&&!opened())queueMicrotask(()=>{if(current()&&!visible&&!opened()){primed=false;gate.pause()}});
         },
-        beforeRender(view,scene,camera,sample){
-          if(!sample?.practice||!paintCounter)return;
-          const now=sample.practice;
-          if(!warming&&!film?.open)orbit.apply(camera,now);
-          if(scene.fog){
-            const m=camera.matrixWorld.elements;
-            const depth=p=>(m[12]-p.x)*m[8]+(m[13]-p.y)*m[9]+(m[14]-p.z)*m[10];
-            const reach=Math.max(depth(now.actor),depth(now.enemy),now.ally?depth(now.ally):0);
-            scene.fog.near=Math.max(18,reach-6);
-            scene.fog.far=scene.fog.near+24;
-          }
-          paintCounter(sample);
-          paintDamage(now.damageFlash);
-          paintWalls(now);
-        }
+        invalidate(){if(current())gate.invalidate()},
+        apply(camera,now){if(!film?.open)orbit.apply(camera,now)}
       });
-      candidate.renderer.setPixelRatio(1);
-      // The overview and an orbit on the long-range exercise can place the
-      // opponent beyond the storyboard camera's 80 m clipping plane.
-      candidate.camera.far=200;
-      candidate.camera.updateProjectionMatrix();
+      await Promise.all([scene.load(),touch?.prepare(current)]);
+      if(!current())return;
       const resize=()=>{
         if(!current())return;
-        const {clientWidth,clientHeight}=field;
-        if(clientWidth&&clientHeight&&!film?.open){
-          candidate.resize(clientWidth,clientHeight);
-          candidate.camera.zoom=(touch?.isOpen()||orbit?.expanded())?Math.min(1,Math.max(.54,clientWidth/clientHeight)):1;
-          candidate.camera.updateProjectionMatrix();
-        }
+        const {clientWidth:w,clientHeight:h}=field;
+        if(w&&h&&!film?.open)scene.resize(w,h,touch?.isOpen()||orbit?.expanded());
         dirty=true;wake();
       };
-      candidate.resize(160,90);
-      canvas3d.addEventListener('webglcontextlost',lost);
-      const prepared=await Promise.allSettled([bindScene(candidate,current,'practice',15),touch?.prepare(current)]);
-      if(!current())return;
-      for(const item of prepared)if(item.status==='rejected')throw item.reason;
-      aimMarker=makeAimMarker(candidate,THREE);
-      paintCounter=counterPainter3d(candidate,THREE);
-      paintDamage=makeDamageTint(candidate.akoRig);
-      paintWalls=makeWalls(candidate,THREE);
-      // Isolated deterministic encounters warm both follow-ups. Never advance
-      // the live world, its RNG, attempt history, or camera during preparation.
-      for(const mode of ['melee','ranged']){
-        const test=createPractice(()=>mode==='melee'?0:.9);
-        test.setMode(mode);
-        const seen=new Set();
-        for(let i=0;i<310;i++){
-          const state=test.snapshot();
-          const cue=state.followHitAt!==null?'impact':state.followReleasedAt!==null?'release':
-            state.following?'follow':state.hitAt!==null?'counter':state.phase;
-          if(!seen.has(cue)&&(mode==='melee'||state.following)){
-            seen.add(cue);
-            await new Promise(resolve=>setTimeout(resolve,0));
-            if(!current())return;
-            aimMarker(state);
-            candidate.paint(test.visualState(state));
-            requireFrame(candidate);
-          }
-          if(state.phase==='return')break;
-          test.advance({evade:i===97,attack:state.canFollow});
-        }
-      }
-      warming=false;
       resize();
       const sample=session.present();
-      aimMarker(sample.practice);
-      candidate.paint(sample);
-      candidate.enemyLabels.hidden=true;
-      requireFrame(candidate);
+      await scene.first(sample);
+      if(!current())return;
+      scene.check();
+      phase('ready');
       drawTop(sample);
       viewport=new ResizeObserver(resize);
       viewport.observe(field);
     },
     retire(){
+      root.dataset.warmPhase='away';
       viewport?.disconnect();
       viewport=null;
       view=null;
       if(rendering){
-        canvas3d.removeEventListener('webglcontextlost',lost);
         const replacement=template.cloneNode(false);
         canvas3d.replaceWith(replacement);
         canvas3d=replacement;
@@ -716,7 +454,7 @@ function mount(root) {
   life.on(document,'reader:cancel-gesture',clearKeys);
   life.on(root,'pointercancel',clearKeys,true);
   life.on(document,'visibilitychange',()=>{
-    syncVisibility();
+    syncVisibility();if(!document.hidden)schedule();
   });
   life.on(root,'focusout',event=>{if(!root.contains(event.relatedTarget))clearKeys();});
   life.on(field,'pointerdown',event=>{
@@ -782,17 +520,55 @@ function mount(root) {
     }
   }
 
+  // Preparation must never make an off-screen exercise take inputs or advance time.
+  let primed=false,visited=false,release,startTimer,idleTicket;
+  const opened=()=>touch?.isOpen()||orbit?.expanded()||film?.open;
   function syncVisibility(){
-    if(document.hidden||(!visible&&!touch?.isOpen()&&!orbit?.expanded()&&!film?.open)){
-      gate.pause();
-    }else gate.resume();
+    clearTimeout(release);
+    if(document.hidden||life.disposed){primed=false;gate.pause();return}
+    if(visible||opened()){visited=true;gate.resume();return}
+    if(running||frameId)stop();
+    if(primed&&!visited){gate.resume();return}
+    if(visited)release=setTimeout(()=>{
+      if(!visible&&!opened()&&!life.disposed){primed=false;gate.pause()}
+    },15000);
+  }
+  function prime(){
+    if(!early||inline||life.disposed||document.hidden||!root.isConnected)return;
+    primed=true;clearTimeout(startTimer);clearTimeout(release);gate.resume();
+  }
+  function schedule(){
+    clearTimeout(startTimer);
+    if(idleTicket!=null)window.cancelIdleCallback?.(idleTicket);
+    if(!early||document.hidden||life.disposed)return;
+    // Let the reader's existing previews finish their GPU work first.
+    // A direct visit or approach always bypasses the background deadline.
+    const by=performance.now()+5000;
+    function next(){
+      if(primed||visited||life.disposed||document.hidden)return;
+      const combat=document.querySelector('.lab-game');
+      const cycle=document.querySelector('#slide-p2-c .ako-live-sheet');
+      if(performance.now()<by&&((combat&&combat.dataset.ready!=='true')||
+          (cycle&&cycle.dataset.preparation==='loading'))){
+        startTimer=setTimeout(next,120);
+        return;
+      }
+      if(window.requestIdleCallback)idleTicket=requestIdleCallback(prime,{timeout:600});
+      else prime();
+    }
+    startTimer=setTimeout(next,350);
   }
   life.observe(new IntersectionObserver(entries=>{
     visible=entries.at(-1).intersectionRatio>=.2;
     syncVisibility();
   },{threshold:[0,.2]}),root);
-  life.on(window,'pagehide',event=>{if(event.persisted)gate.pause();});
-  life.on(window,'pageshow',event=>{if(event.persisted)syncVisibility();});
+  life.observe(new IntersectionObserver(entries=>{
+    if(entries.at(-1).isIntersecting)prime();
+    else if(visited&&!visible)syncVisibility();
+  },{rootMargin:'300%'}),root);
+  life.on(window,'pagehide',event=>{if(event.persisted){clearTimeout(release);primed=false;gate.pause()}});
+  life.on(window,'pageshow',event=>{if(event.persisted){syncVisibility();schedule()}});
+  life.add(()=>{clearTimeout(release);clearTimeout(startTimer);if(idleTicket!=null)window.cancelIdleCallback?.(idleTicket)});
   touch=mountTouchPractice({life,root,field,command,onInput:begin,
     onOpen(){
       clearKeys();
@@ -824,10 +600,7 @@ function mount(root) {
         const w=canvas.clientWidth,h=canvas.clientHeight;
         if(w&&h){
           if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
-          if(canvas3d.width!==w||canvas3d.height!==h)view.resize(w,h);
-          aimMarker(state);
-          view.paint(sample);
-          canvas.getContext('2d').drawImage(canvas3d,0,0,w,h);
+          view.replay(sample,canvas,w,h);
         }
       }else{
         replayTop??=makeTopPainter(canvas);
@@ -845,7 +618,7 @@ function mount(root) {
     release(){
       clearKeys();
       if(view&&field.clientWidth&&field.clientHeight){
-        view.resize(field.clientWidth,field.clientHeight);
+        view.resize(field.clientWidth,field.clientHeight,touch?.isOpen()||orbit?.expanded());
         if(display==='3d')render();
       }
       session.suspend();dirty=true;syncVisibility();wake();
@@ -860,7 +633,7 @@ function mount(root) {
   life.add(gate.pause);
   Object.assign(root.dataset,{simulationTick:'0',attackCount:'0',frame:'0',scenario:scenarioSelect.value,phase:'idle'});
   review.sync(session.snapshot());
-  gate.pause();
+  gate.pause();schedule();
 }
 
 const prototype=document.getElementById('slide-blink-practice');
