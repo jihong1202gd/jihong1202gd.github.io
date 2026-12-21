@@ -1,0 +1,4534 @@
+{
+  "schema": 1,
+  "source": {
+    "ako-visualization/pages-data.js": "d2a7c8c1e36ef5932e33f4174f386a9782722049cbcd6947a27f32a9edcc2674",
+    "ako-visualization/runtime/motion-plan.js": "68ef681e1de8ca7473860d7b4dea6cac7a1cb4c288ad26719a069d6c532c7732",
+    "assets/ako-balance/character-ui/skills-ui.js": "08252c3bf3182bef664a60b2d1930f1d1837d454d84ae8233ee3ab160d5f9b29",
+    "assets/ako-blink-practice-state.js": "3020ff65c6727c7e888c477c47683c391b8699398f0ffa8a258573e452c3321d",
+    "design.md": "18f60c68530eb3005af7bb1f1269d5e020269ddfe279e3c2430687dc380b7bcb",
+    "ako-visualization/geometry.js": "e1a73757a156aaaafb1849017c891cf49d3f5f584871d35d2767e0443f9fb57b",
+    "ako-visualization/body-motion-map.js": "df7d19e45668643da0218afe4f47530d6032404aa224b511409f66c96631e3b3",
+    "ako-visualization/integrated-effects.js": "487f2a89e512f43cfd3bce4c3d47bb2b2ec67cc6b531d0aa3a1037d1e66c7810",
+    "ako-visualization/effect-catalog.js": "c86d9047fedbbb9d72de72c9060fd10e64b7f13a98457715c42b7fba111eb084",
+    "simulator.html": "aad33a955a4f53c391ba4dc7c7023dc86acddac1632f804f18773eb6f5c044ae",
+    "routes.json": "d0622ec741dabdbd6a5dc0a19ea460d3904f4245da2389fd57c4afbf2a04859b",
+    "ako-visualization/cycles.js": "0265ec36ca8c37b57024d74b3683ab0986ef92c86a02f91943d5729a24c036c0",
+    "ako-visualization/motion-files.js": "4b2f79f2a45c4822d9b2b1848496def83b0e64340eaf224012c9f930ac59e13a",
+    "ako-visualization/frame-source.js": "685ad85a0a774c6e2067f7ac95ef37b9313969f0fab395a865d0b28c53ea3883",
+    "ako-visualization/blink-chain.js": "cd01410646d8dd34b33e2104a112623fdd652568937e34b1f163fb137f84210d",
+    "ako-visualization/impact-model.js": "dd3ddc7800507a7b067ee6f54101a7f6a98d11308a599990a96177d7bf3becf7"
+  },
+  "practice": {
+    "walkStep": 0.085,
+    "ordinaryDodgeFrames": 12,
+    "jumpFrames": 36,
+    "jumpHeight": 1.25,
+    "maxDodgeStacks": 2,
+    "dodgeRechargeMs": 1000,
+    "openingDelay": 90,
+    "windup": 21,
+    "attackPause": 132,
+    "hitFlashDuration": 24,
+    "fogRadius": 0.78,
+    "projectileSpeed": 0.16,
+    "practiceFps": 60,
+    "actorRadius": 0.36
+  },
+  "actions": {
+    "intro": {
+      "id": "intro",
+      "page": 17,
+      "internal": 18,
+      "family": "intro",
+      "step": null,
+      "next": null,
+      "end": 84,
+      "actionEnd": 54,
+      "swap": 25,
+      "cancel": 31,
+      "motion": {
+        "primary": {
+          "id": "intro",
+          "offset": 0
+        }
+      },
+      "movement": {
+        "kind": "stomp",
+        "advance": 0,
+        "lockRadius": null,
+        "target": "selected",
+        "turnAt": 54,
+        "landAt": 69,
+        "retreat": 1.4,
+        "facing": "enemy-group"
+      },
+      "contacts": [
+        {
+          "at": 25,
+          "kind": "strike",
+          "shape": {
+            "type": "circle",
+            "radius": 2.5,
+            "height": 4,
+            "center": "target"
+          }
+        }
+      ],
+      "resources": {
+        "firstHit": {
+          "drops": 1,
+          "concerto": 10,
+          "energy": 10
+        }
+      },
+      "flags": [],
+      "activation": {
+        "via": "switch-in",
+        "previousConcerto": 100
+      },
+      "events": [],
+      "effects": [
+        "SwapEntry",
+        "BloodStepImpact",
+        "AkoParasol"
+      ]
+    },
+    "skill": {
+      "id": "skill",
+      "page": 18,
+      "internal": 19,
+      "family": "skill",
+      "step": null,
+      "next": null,
+      "end": 48,
+      "actionEnd": 41,
+      "swap": 18,
+      "cancel": 33,
+      "motion": {
+        "primary": {
+          "id": "resonance",
+          "offset": 0
+        }
+      },
+      "movement": {
+        "kind": "beam",
+        "advance": 0,
+        "lockRadius": null,
+        "recoil": 3,
+        "trackUntil": 18,
+        "lift": 0.34,
+        "liftBy": 11,
+        "recoilFrom": 26,
+        "recoilFullAt": 33,
+        "recoilFadeAt": 37,
+        "recoilEnd": 41
+      },
+      "contacts": [
+        {
+          "at": 26,
+          "kind": "pulse",
+          "shape": {
+            "type": "capsule",
+            "radius": 0.75,
+            "depth": 14,
+            "heightOffset": 1.42,
+            "initialDepth": 0.75
+          },
+          "index": 0,
+          "emission": [
+            26,
+            41
+          ],
+          "fullAt": 33
+        },
+        {
+          "at": 28,
+          "kind": "pulse",
+          "shape": {
+            "type": "capsule",
+            "radius": 0.75,
+            "depth": 14,
+            "heightOffset": 1.42,
+            "initialDepth": 0.75
+          },
+          "index": 1,
+          "emission": [
+            26,
+            41
+          ],
+          "fullAt": 33
+        },
+        {
+          "at": 30,
+          "kind": "pulse",
+          "shape": {
+            "type": "capsule",
+            "radius": 0.75,
+            "depth": 14,
+            "heightOffset": 1.42,
+            "initialDepth": 0.75
+          },
+          "index": 2,
+          "emission": [
+            26,
+            41
+          ],
+          "fullAt": 33
+        },
+        {
+          "at": 32,
+          "kind": "pulse",
+          "shape": {
+            "type": "capsule",
+            "radius": 0.75,
+            "depth": 14,
+            "heightOffset": 1.42,
+            "initialDepth": 0.75
+          },
+          "index": 3,
+          "emission": [
+            26,
+            41
+          ],
+          "fullAt": 33
+        }
+      ],
+      "resources": {
+        "firstHit": {
+          "drops": 1,
+          "concerto": 20,
+          "energy": 20
+        },
+        "cooldown": 480
+      },
+      "flags": [],
+      "activation": {
+        "via": "skill",
+        "cooldownReady": true
+      },
+      "events": [],
+      "effects": [
+        "BloodHeart",
+        "BloodOrbPressure",
+        "BloodBeam",
+        "BloodGather",
+        "BloodMuzzleFlash",
+        "BloodDroplet",
+        "BloodLiquidTrail",
+        "BloodFingerSmoke"
+      ]
+    },
+    "heavy": {
+      "id": "heavy",
+      "page": 19,
+      "internal": 20,
+      "family": "heavy",
+      "step": null,
+      "next": null,
+      "end": 48,
+      "actionEnd": 38,
+      "swap": 20,
+      "cancel": 34,
+      "motion": {
+        "primary": {
+          "id": "stance",
+          "offset": 0
+        }
+      },
+      "movement": {
+        "kind": "fixed",
+        "advance": 0,
+        "lockRadius": null
+      },
+      "contacts": [
+        {
+          "at": 30,
+          "kind": "strike",
+          "shape": {
+            "type": "circle",
+            "radius": 3
+          }
+        }
+      ],
+      "resources": {
+        "switchModeAt": 20,
+        "stamina": 20
+      },
+      "flags": [],
+      "activation": {
+        "via": "hold",
+        "grounded": true
+      },
+      "events": [],
+      "effects": [
+        "BloodHeart",
+        "BloodGather",
+        "BloodRupture",
+        "BloodSword",
+        "BloodOrbIdle"
+      ]
+    },
+    "melee.1": {
+      "id": "melee.1",
+      "page": 20,
+      "internal": 21,
+      "family": "melee",
+      "step": 1,
+      "next": "melee.2",
+      "end": 120,
+      "actionEnd": 30,
+      "swap": 20,
+      "cancel": 30,
+      "motion": {
+        "primary": {
+          "id": "melee-1-finish",
+          "offset": 0
+        },
+        "linked": {
+          "id": "melee-1-chain",
+          "offset": 0
+        }
+      },
+      "movement": {
+        "kind": "approach",
+        "advance": 1.2,
+        "lockRadius": 3.5,
+        "advanceStart": 11,
+        "advanceEnd": 20,
+        "limit": "enemy-capsules"
+      },
+      "contacts": [
+        {
+          "at": 20,
+          "kind": "strike",
+          "shape": {
+            "type": "box",
+            "depth": 4.5,
+            "width": 1.5
+          }
+        }
+      ],
+      "resources": {
+        "firstHit": {
+          "concerto": 6,
+          "energy": 5
+        }
+      },
+      "flags": [],
+      "activation": {
+        "via": "attack",
+        "grounded": true,
+        "step": 1,
+        "stance": "melee",
+        "enhanced": false,
+        "predecessor": null,
+        "afterDodgeSuccess": false,
+        "afterCounter": false
+      },
+      "events": [],
+      "effects": [
+        "BloodSword",
+        "BloodSlash",
+        "BloodCrystals",
+        "BloodGather"
+      ]
+    },
+    "melee.2": {
+      "id": "melee.2",
+      "page": 21,
+      "internal": 22,
+      "family": "melee",
+      "step": 2,
+      "next": "melee.3",
+      "end": 126,
+      "actionEnd": 36,
+      "swap": 21,
+      "cancel": 30,
+      "motion": {
+        "primary": {
+          "id": "melee-2",
+          "offset": 0
+        }
+      },
+      "movement": {
+        "kind": "heading",
+        "advance": 0,
+        "lockRadius": null
+      },
+      "contacts": [
+        {
+          "at": 21,
+          "kind": "strike",
+          "shape": {
+            "type": "fan",
+            "radius": 2.5,
+            "angle": 180
+          }
+        }
+      ],
+      "resources": {
+        "firstHit": {
+          "concerto": 6,
+          "energy": 5
+        }
+      },
+      "flags": [],
+      "activation": {
+        "via": "attack",
+        "grounded": true,
+        "step": 2,
+        "stance": "melee",
+        "enhanced": false,
+        "predecessor": "melee.1",
+        "afterDodgeSuccess": false,
+        "afterCounter": false
+      },
+      "events": [],
+      "effects": [
+        "BloodSword",
+        "BloodSlash"
+      ]
+    },
+    "melee.3": {
+      "id": "melee.3",
+      "page": 22,
+      "internal": 23,
+      "family": "melee",
+      "step": 3,
+      "next": "melee.4",
+      "end": 132,
+      "actionEnd": 42,
+      "swap": 27,
+      "cancel": 36,
+      "motion": {
+        "primary": {
+          "id": "melee-3",
+          "offset": 0
+        }
+      },
+      "movement": {
+        "kind": "rising",
+        "advance": 0.34,
+        "lockRadius": 1.5,
+        "advanceStart": 19,
+        "advanceEnd": 27,
+        "limit": "enemy-capsules"
+      },
+      "contacts": [
+        {
+          "at": 27,
+          "kind": "strike",
+          "shape": {
+            "type": "box",
+            "depth": 3,
+            "width": 3,
+            "height": 2
+          }
+        }
+      ],
+      "resources": {
+        "firstHit": {
+          "concerto": 6,
+          "energy": 5
+        }
+      },
+      "flags": [],
+      "activation": {
+        "via": "attack",
+        "grounded": true,
+        "step": 3,
+        "stance": "melee",
+        "enhanced": false,
+        "predecessor": "melee.2",
+        "afterDodgeSuccess": true,
+        "afterCounter": false
+      },
+      "events": [],
+      "effects": [
+        "BloodSword",
+        "BloodSlash",
+        "BloodCrystals"
+      ]
+    },
+    "melee.4": {
+      "id": "melee.4",
+      "page": 23,
+      "internal": 24,
+      "family": "melee",
+      "step": 4,
+      "next": "melee.5",
+      "end": 132,
+      "actionEnd": 42,
+      "swap": 21,
+      "cancel": 30,
+      "motion": {
+        "primary": {
+          "id": "melee-4",
+          "offset": 0
+        }
+      },
+      "movement": {
+        "kind": "whip",
+        "advance": 0,
+        "lockRadius": null
+      },
+      "contacts": [
+        {
+          "at": 21,
+          "kind": "strike",
+          "shape": {
+            "type": "fan",
+            "radius": 4,
+            "angle": 120
+          }
+        },
+        {
+          "at": 26,
+          "kind": "strike",
+          "shape": {
+            "type": "fan",
+            "radius": 4,
+            "angle": 120
+          }
+        }
+      ],
+      "resources": {
+        "firstHit": {
+          "concerto": 6,
+          "energy": 5
+        }
+      },
+      "flags": [],
+      "activation": {
+        "via": "attack",
+        "grounded": true,
+        "step": 4,
+        "stance": "melee",
+        "enhanced": false,
+        "predecessor": "melee.3",
+        "afterDodgeSuccess": false,
+        "afterCounter": true
+      },
+      "events": [],
+      "effects": [
+        "BloodSword",
+        "BloodWhip",
+        "BloodSlash",
+        "BloodCrystals",
+        "BloodLiquidTrail",
+        "BloodGather"
+      ]
+    },
+    "melee.5": {
+      "id": "melee.5",
+      "page": 24,
+      "internal": 25,
+      "family": "melee",
+      "step": 5,
+      "next": null,
+      "end": 180,
+      "actionEnd": 60,
+      "swap": 21,
+      "cancel": 60,
+      "motion": {
+        "primary": {
+          "id": "melee-5",
+          "offset": 0
+        }
+      },
+      "movement": {
+        "kind": "triple",
+        "advance": 0.1,
+        "lockRadius": 1,
+        "advanceStart": 24,
+        "advanceEnd": 27,
+        "limit": "enemy-capsules"
+      },
+      "contacts": [
+        {
+          "at": 27,
+          "kind": "strike",
+          "shape": {
+            "type": "box",
+            "depth": 2,
+            "width": 3
+          }
+        },
+        {
+          "at": 33,
+          "kind": "strike",
+          "shape": {
+            "type": "box",
+            "depth": 2,
+            "width": 3
+          }
+        },
+        {
+          "at": 51,
+          "kind": "strike",
+          "shape": {
+            "type": "box",
+            "depth": 5,
+            "width": 3
+          }
+        }
+      ],
+      "resources": {
+        "firstHit": {
+          "concerto": 6,
+          "energy": 5,
+          "drops": 1
+        }
+      },
+      "flags": [],
+      "activation": {
+        "via": "attack",
+        "grounded": true,
+        "step": 5,
+        "stance": "melee",
+        "enhanced": false,
+        "predecessor": "melee.4",
+        "afterDodgeSuccess": false,
+        "afterCounter": false
+      },
+      "events": [],
+      "effects": [
+        "BloodSword",
+        "BloodSlash",
+        "BloodImpact",
+        "BloodGeyser",
+        "BloodGather"
+      ]
+    },
+    "ranged.1": {
+      "id": "ranged.1",
+      "page": 25,
+      "internal": 26,
+      "family": "ranged",
+      "step": 1,
+      "next": "ranged.2",
+      "end": 115,
+      "actionEnd": 35,
+      "swap": 20,
+      "cancel": 30,
+      "motion": {
+        "primary": {
+          "id": "ranged-1",
+          "offset": 0
+        },
+        "linked": {
+          "id": "ranged-1-2",
+          "offset": 0
+        }
+      },
+      "movement": {
+        "kind": "shot",
+        "advance": 0,
+        "lockRadius": null,
+        "hand": "right"
+      },
+      "contacts": [
+        {
+          "at": 20,
+          "kind": "launch",
+          "shape": {
+            "type": "sphere",
+            "radius": 1
+          },
+          "sampleContact": null
+        }
+      ],
+      "resources": {
+        "firstHit": {
+          "concerto": 6,
+          "energy": 5
+        }
+      },
+      "flags": [],
+      "activation": {
+        "via": "attack",
+        "grounded": true,
+        "step": 1,
+        "stance": "ranged",
+        "enhanced": false,
+        "predecessor": null,
+        "afterDodgeSuccess": false,
+        "afterCounter": false
+      },
+      "events": [],
+      "effects": [
+        "BloodOrbIdle",
+        "BloodOrbPressure",
+        "BloodBeam",
+        "BloodHeart",
+        "BloodMuzzleFlash",
+        "BloodDroplet",
+        "BloodLiquidTrail",
+        "BloodSonicRing",
+        "BloodFingerSmoke"
+      ],
+      "projectile": {
+        "origin": [
+          -0.2,
+          1.46,
+          0.76
+        ],
+        "launch": 20,
+        "flightFrames": 10,
+        "aimHeightRatio": 0.74,
+        "overshoot": 0.5,
+        "lock": "at-release",
+        "hand": "right",
+        "referenceContactOnly": true
+      }
+    },
+    "ranged.2": {
+      "id": "ranged.2",
+      "page": 25,
+      "internal": 26,
+      "family": "ranged",
+      "step": 2,
+      "next": "ranged.3",
+      "end": 115,
+      "actionEnd": 35,
+      "swap": 20,
+      "cancel": 30,
+      "motion": {
+        "primary": {
+          "id": "ranged-1-2",
+          "offset": 30
+        }
+      },
+      "movement": {
+        "kind": "shot",
+        "advance": 0,
+        "lockRadius": null,
+        "hand": "left",
+        "lift": 0.55,
+        "liftFrames": 30
+      },
+      "contacts": [
+        {
+          "at": 20,
+          "kind": "launch",
+          "shape": {
+            "type": "sphere",
+            "radius": 1
+          },
+          "sampleContact": null
+        }
+      ],
+      "resources": {
+        "firstHit": {
+          "concerto": 6,
+          "energy": 5
+        }
+      },
+      "flags": [],
+      "activation": {
+        "via": "attack",
+        "grounded": true,
+        "step": 2,
+        "stance": "ranged",
+        "enhanced": false,
+        "predecessor": "ranged.1",
+        "afterDodgeSuccess": false,
+        "afterCounter": false
+      },
+      "events": [],
+      "effects": [
+        "BloodOrbIdle",
+        "BloodOrbPressure",
+        "BloodBeam",
+        "BloodHeart",
+        "BloodMuzzleFlash",
+        "BloodDroplet",
+        "BloodLiquidTrail",
+        "BloodSonicRing",
+        "BloodFingerSmoke"
+      ],
+      "projectile": {
+        "origin": [
+          0.2,
+          1.46,
+          0.76
+        ],
+        "launch": 20,
+        "flightFrames": 10,
+        "aimHeightRatio": 0.74,
+        "overshoot": 0.5,
+        "lock": "at-release",
+        "hand": "left",
+        "referenceContactOnly": true
+      }
+    },
+    "ranged.3": {
+      "id": "ranged.3",
+      "page": 26,
+      "internal": 27,
+      "family": "ranged",
+      "step": 3,
+      "next": "ranged.4",
+      "end": 165,
+      "actionEnd": 69,
+      "swap": 39,
+      "cancel": 48,
+      "motion": {
+        "primary": {
+          "id": "ranged-3",
+          "offset": 0
+        },
+        "linked": {
+          "id": "ranged-3-4",
+          "offset": 0
+        }
+      },
+      "movement": {
+        "kind": "pitch",
+        "advance": 0.5,
+        "lockRadius": null,
+        "hand": "right",
+        "advanceStart": 27,
+        "advanceEnd": 39,
+        "limit": "enemy-capsules"
+      },
+      "contacts": [
+        {
+          "at": 39,
+          "kind": "launch",
+          "shape": {
+            "type": "sphere",
+            "radius": 2
+          },
+          "sampleContact": 43
+        }
+      ],
+      "resources": {
+        "firstHit": {
+          "concerto": 6,
+          "energy": 5
+        }
+      },
+      "flags": [],
+      "activation": {
+        "via": "attack",
+        "grounded": true,
+        "step": 3,
+        "stance": "ranged",
+        "enhanced": false,
+        "predecessor": "ranged.2",
+        "afterDodgeSuccess": true,
+        "afterCounter": false
+      },
+      "events": [],
+      "effects": [
+        "BloodOrbIdle",
+        "BloodOrbThrown",
+        "BloodGather",
+        "BloodLiquidTrail",
+        "BloodDroplet",
+        "BloodSonicRing"
+      ],
+      "projectile": {
+        "origin": [
+          -0.23,
+          1.35,
+          0.79
+        ],
+        "launch": 39,
+        "flightFrames": 9,
+        "aimHeightRatio": 0.74,
+        "overshoot": 0.5,
+        "lock": "at-release",
+        "hand": "right",
+        "referenceContactOnly": true
+      }
+    },
+    "ranged.4": {
+      "id": "ranged.4",
+      "page": 26,
+      "internal": 27,
+      "family": "ranged",
+      "step": 4,
+      "next": "ranged.5",
+      "end": 165,
+      "actionEnd": 69,
+      "swap": 39,
+      "cancel": 48,
+      "motion": {
+        "primary": {
+          "id": "ranged-3-4",
+          "offset": 48
+        }
+      },
+      "movement": {
+        "kind": "pitch",
+        "advance": 0.5,
+        "lockRadius": null,
+        "hand": "left",
+        "advanceStart": 27,
+        "advanceEnd": 39,
+        "limit": "enemy-capsules"
+      },
+      "contacts": [
+        {
+          "at": 39,
+          "kind": "launch",
+          "shape": {
+            "type": "sphere",
+            "radius": 2
+          },
+          "sampleContact": 43
+        }
+      ],
+      "resources": {
+        "firstHit": {
+          "concerto": 6,
+          "energy": 5
+        }
+      },
+      "flags": [],
+      "activation": {
+        "via": "attack",
+        "grounded": true,
+        "step": 4,
+        "stance": "ranged",
+        "enhanced": false,
+        "predecessor": "ranged.3",
+        "afterDodgeSuccess": false,
+        "afterCounter": true
+      },
+      "events": [],
+      "effects": [
+        "BloodOrbIdle",
+        "BloodOrbThrown",
+        "BloodGather",
+        "BloodLiquidTrail",
+        "BloodDroplet",
+        "BloodSonicRing"
+      ],
+      "projectile": {
+        "origin": [
+          0.23,
+          1.35,
+          0.79
+        ],
+        "launch": 39,
+        "flightFrames": 9,
+        "aimHeightRatio": 0.74,
+        "overshoot": 0.5,
+        "lock": "at-release",
+        "hand": "left",
+        "referenceContactOnly": true
+      }
+    },
+    "ranged.5": {
+      "id": "ranged.5",
+      "page": 27,
+      "internal": 28,
+      "family": "ranged",
+      "step": 5,
+      "next": null,
+      "end": 165,
+      "actionEnd": 75,
+      "swap": 15,
+      "cancel": 72,
+      "motion": {
+        "primary": {
+          "id": "ranged-5",
+          "offset": 0
+        }
+      },
+      "movement": {
+        "kind": "bomb",
+        "advance": 0,
+        "lockRadius": null,
+        "recoil": 2,
+        "recoilFrom": 59,
+        "recoilEnd": 72
+      },
+      "contacts": [
+        {
+          "at": 66,
+          "kind": "direct",
+          "shape": {
+            "type": "sphere",
+            "radius": 1.75
+          }
+        },
+        {
+          "at": 70,
+          "kind": "explosion",
+          "shape": {
+            "type": "sphere",
+            "radius": 4
+          }
+        }
+      ],
+      "resources": {
+        "firstHit": {
+          "concerto": 6,
+          "energy": 5,
+          "drops": 1
+        }
+      },
+      "flags": [],
+      "activation": {
+        "via": "attack",
+        "grounded": true,
+        "step": 5,
+        "stance": "ranged",
+        "enhanced": false,
+        "predecessor": "ranged.4",
+        "afterDodgeSuccess": false,
+        "afterCounter": false
+      },
+      "events": [
+        {
+          "at": 56,
+          "kind": "launch"
+        }
+      ],
+      "effects": [
+        "BloodOrbIdle",
+        "BloodOrbBomb",
+        "BloodGather",
+        "BloodLiquidTrail",
+        "BloodDroplet",
+        "BloodImpact",
+        "BloodGeyser",
+        "BloodRupture"
+      ],
+      "projectile": {
+        "formedAt": 15,
+        "launch": 56,
+        "flightFrames": 10,
+        "origin": [
+          0,
+          3.32,
+          -0.43
+        ],
+        "endHeight": 1.75,
+        "fallPower": 1.45,
+        "lock": "at-release"
+      }
+    },
+    "liberation": {
+      "id": "liberation",
+      "page": 28,
+      "internal": 29,
+      "family": "liberation",
+      "step": null,
+      "next": null,
+      "end": 150,
+      "actionEnd": 150,
+      "swap": null,
+      "cancel": null,
+      "motion": {
+        "primary": {
+          "id": "liberation",
+          "offset": 0
+        }
+      },
+      "movement": {
+        "kind": "liberation",
+        "advance": 0,
+        "lockRadius": null
+      },
+      "contacts": [],
+      "resources": {
+        "spend": "all-drops",
+        "energyCost": 100,
+        "cooldown": 900
+      },
+      "flags": [
+        "stop-world",
+        "invulnerable"
+      ],
+      "activation": {
+        "via": "liberation",
+        "energy": 100,
+        "cooldownReady": true
+      },
+      "events": [],
+      "effects": [
+        "Candelabrum",
+        "CandleFlame",
+        "BloodHeart",
+        "BloodAura",
+        "BloodGather",
+        "BloodRupture",
+        "BloodPool"
+      ]
+    },
+    "enhanced.1": {
+      "id": "enhanced.1",
+      "page": 29,
+      "internal": 30,
+      "family": "enhanced",
+      "step": 1,
+      "next": "enhanced.2",
+      "end": 42,
+      "actionEnd": 42,
+      "swap": 28,
+      "cancel": 36,
+      "motion": {
+        "primary": {
+          "id": "enhanced-1",
+          "offset": 0
+        },
+        "linked": {
+          "id": "enhanced-1-2",
+          "offset": 0
+        }
+      },
+      "movement": {
+        "kind": "claw",
+        "advance": 0,
+        "lockRadius": null
+      },
+      "contacts": [
+        {
+          "at": 28,
+          "kind": "strike",
+          "shape": {
+            "type": "v",
+            "depth": 7,
+            "width": 5,
+            "count": 2
+          }
+        }
+      ],
+      "resources": {
+        "firstHit": {
+          "concerto": 12,
+          "energy": 7
+        }
+      },
+      "flags": [],
+      "activation": {
+        "via": "attack",
+        "grounded": true,
+        "step": 1,
+        "stance": null,
+        "enhanced": true,
+        "predecessor": null,
+        "afterDodgeSuccess": false,
+        "afterCounter": false
+      },
+      "events": [],
+      "effects": [
+        "BloodClaws",
+        "FelineAura",
+        "BloodImpact"
+      ]
+    },
+    "enhanced.2": {
+      "id": "enhanced.2",
+      "page": 29,
+      "internal": 30,
+      "family": "enhanced",
+      "step": 2,
+      "next": "enhanced.3",
+      "end": 51,
+      "actionEnd": 51,
+      "swap": 32,
+      "cancel": 42,
+      "motion": {
+        "primary": {
+          "id": "enhanced-1-2",
+          "offset": 36
+        }
+      },
+      "movement": {
+        "kind": "boulder",
+        "advance": 1,
+        "lockRadius": null,
+        "retreat": 2,
+        "advanceStart": 20,
+        "advanceEnd": 32,
+        "limit": "enemy-capsules"
+      },
+      "contacts": [
+        {
+          "at": 32,
+          "kind": "direct",
+          "shape": {
+            "type": "cube",
+            "side": 4
+          }
+        },
+        {
+          "at": 38,
+          "kind": "explosion",
+          "shape": {
+            "type": "sphere",
+            "radius": 3
+          }
+        }
+      ],
+      "resources": {
+        "firstHit": {
+          "concerto": 12,
+          "energy": 7
+        }
+      },
+      "flags": [],
+      "activation": {
+        "via": "attack",
+        "grounded": true,
+        "step": 2,
+        "stance": null,
+        "enhanced": true,
+        "predecessor": "enhanced.1",
+        "afterDodgeSuccess": false,
+        "afterCounter": false
+      },
+      "events": [
+        {
+          "at": 10,
+          "kind": "lift"
+        },
+        {
+          "at": 20,
+          "kind": "launch"
+        }
+      ],
+      "effects": [
+        "ThornTether",
+        "Boulder",
+        "BloodCrystals"
+      ],
+      "projectile": {
+        "launch": 20,
+        "flightFrames": 12,
+        "liftFrom": 10,
+        "origin": [
+          1.7,
+          0.95,
+          1.34
+        ],
+        "trajectory": "cycloid",
+        "lift": 1.68,
+        "reach": [
+          1.2,
+          5.1
+        ],
+        "side": -1.15
+      }
+    },
+    "enhanced.3": {
+      "id": "enhanced.3",
+      "page": 30,
+      "internal": 31,
+      "family": "enhanced",
+      "step": 3,
+      "next": "enhanced.4",
+      "end": 51,
+      "actionEnd": 51,
+      "swap": 30,
+      "cancel": 40,
+      "motion": {
+        "primary": {
+          "id": "enhanced-3",
+          "offset": 0
+        },
+        "linked": {
+          "id": "enhanced-3-4",
+          "offset": 0
+        }
+      },
+      "movement": {
+        "kind": "drill",
+        "advance": 0.7,
+        "lockRadius": 2,
+        "advanceStart": 21,
+        "advanceEnd": 30,
+        "limit": "enemy-capsules"
+      },
+      "contacts": [
+        {
+          "at": 30,
+          "kind": "pulse",
+          "shape": {
+            "type": "cone",
+            "radius": 1.1800000000000002,
+            "depth": 4.34,
+            "centerOffset": -0.55,
+            "includesSpiral": true
+          }
+        },
+        {
+          "at": 33,
+          "kind": "pulse",
+          "shape": {
+            "type": "cone",
+            "radius": 1.1800000000000002,
+            "depth": 4.34,
+            "centerOffset": -0.55,
+            "includesSpiral": true
+          }
+        },
+        {
+          "at": 36,
+          "kind": "pulse",
+          "shape": {
+            "type": "cone",
+            "radius": 1.1800000000000002,
+            "depth": 4.34,
+            "centerOffset": -0.55,
+            "includesSpiral": true
+          }
+        },
+        {
+          "at": 39,
+          "kind": "pulse",
+          "shape": {
+            "type": "cone",
+            "radius": 1.1800000000000002,
+            "depth": 4.34,
+            "centerOffset": -0.55,
+            "includesSpiral": true
+          }
+        }
+      ],
+      "resources": {
+        "firstHit": {
+          "concerto": 12,
+          "energy": 7
+        }
+      },
+      "flags": [],
+      "activation": {
+        "via": "attack",
+        "grounded": true,
+        "step": 3,
+        "stance": null,
+        "enhanced": true,
+        "predecessor": "enhanced.2",
+        "afterDodgeSuccess": true,
+        "afterCounter": false
+      },
+      "events": [],
+      "effects": [
+        "BloodDrill",
+        "DrillSpiral",
+        "BloodGather",
+        "BloodSonicRing"
+      ],
+      "trajectory": {
+        "from": [
+          0.36,
+          2.1,
+          0.88
+        ],
+        "to": [
+          -0.66,
+          0.91,
+          6.08
+        ],
+        "axis": [
+          -0.18780836355584538,
+          -0.2191097574818196,
+          0.9574544024415648
+        ],
+        "startAt": 30,
+        "travelFrames": 10
+      }
+    },
+    "enhanced.4": {
+      "id": "enhanced.4",
+      "page": 30,
+      "internal": 31,
+      "family": "enhanced",
+      "step": 4,
+      "next": "enhanced.5",
+      "end": 63,
+      "actionEnd": 63,
+      "swap": 33,
+      "cancel": 54,
+      "motion": {
+        "primary": {
+          "id": "enhanced-3-4",
+          "offset": 40
+        }
+      },
+      "movement": {
+        "kind": "strike",
+        "advance": 0,
+        "lockRadius": null
+      },
+      "contacts": [
+        {
+          "at": 33,
+          "kind": "strike",
+          "shape": {
+            "type": "box",
+            "depth": 6,
+            "width": 6,
+            "height": 1.5,
+            "forwardOffset": 1
+          }
+        },
+        {
+          "at": 43,
+          "kind": "strike",
+          "shape": {
+            "type": "box",
+            "depth": 6,
+            "width": 6,
+            "height": 1.5,
+            "forwardOffset": 1
+          }
+        }
+      ],
+      "resources": {
+        "firstHit": {
+          "concerto": 12,
+          "energy": 7
+        }
+      },
+      "flags": [],
+      "activation": {
+        "via": "attack",
+        "grounded": true,
+        "step": 4,
+        "stance": null,
+        "enhanced": true,
+        "predecessor": "enhanced.3",
+        "afterDodgeSuccess": false,
+        "afterCounter": true
+      },
+      "events": [],
+      "effects": [
+        "BloodFloorLink",
+        "BloodPool"
+      ]
+    },
+    "enhanced.5": {
+      "id": "enhanced.5",
+      "page": 31,
+      "internal": 32,
+      "family": "enhanced",
+      "step": 5,
+      "next": null,
+      "end": 66,
+      "actionEnd": 66,
+      "swap": 20,
+      "cancel": 56,
+      "motion": {
+        "primary": {
+          "id": "enhanced-5",
+          "offset": 0
+        }
+      },
+      "movement": {
+        "kind": "fixed",
+        "advance": 0,
+        "lockRadius": null
+      },
+      "contacts": [
+        {
+          "at": 33,
+          "kind": "strike",
+          "shape": {
+            "type": "hemisphere",
+            "radius": 6
+          }
+        }
+      ],
+      "resources": {
+        "firstHit": {
+          "concerto": 12,
+          "energy": 7
+        },
+        "atFrame": {
+          "frame": 56,
+          "drops": 1
+        }
+      },
+      "flags": [],
+      "activation": {
+        "via": "attack",
+        "grounded": true,
+        "step": 5,
+        "stance": null,
+        "enhanced": true,
+        "predecessor": "enhanced.4",
+        "afterDodgeSuccess": false,
+        "afterCounter": false
+      },
+      "events": [],
+      "effects": [
+        "BloodRose",
+        "RoseThornSpiral",
+        "BloodAura",
+        "BloodBloom",
+        "BloodPetalBurst"
+      ]
+    },
+    "outro": {
+      "id": "outro",
+      "page": 32,
+      "internal": 33,
+      "family": "outro",
+      "step": null,
+      "next": null,
+      "end": 100,
+      "actionEnd": 100,
+      "swap": null,
+      "cancel": null,
+      "motion": {
+        "primary": {
+          "id": "outro",
+          "offset": 0
+        }
+      },
+      "movement": {
+        "kind": "outro",
+        "advance": 0,
+        "lockRadius": null
+      },
+      "contacts": [
+        {
+          "at": 45,
+          "kind": "strike",
+          "shape": {
+            "type": "circle",
+            "radius": 2,
+            "height": 2
+          }
+        },
+        {
+          "at": 51,
+          "kind": "strike",
+          "shape": {
+            "type": "circle",
+            "radius": 2,
+            "height": 2
+          }
+        },
+        {
+          "at": 57,
+          "kind": "strike",
+          "shape": {
+            "type": "circle",
+            "radius": 2,
+            "height": 2
+          }
+        }
+      ],
+      "resources": {},
+      "flags": [
+        "residual",
+        "uncancellable"
+      ],
+      "activation": {
+        "via": "switch-out",
+        "concertoAtSwap": 100,
+        "after": "required-residual"
+      },
+      "events": [],
+      "effects": [
+        "BloodRose",
+        "RoseThornSpiral",
+        "BloodAura",
+        "BloodPetalBurst",
+        "BloodPool",
+        "BloodFade"
+      ]
+    },
+    "blink": {
+      "id": "blink",
+      "page": 14,
+      "internal": 14,
+      "end": 72,
+      "actionEnd": 72,
+      "swap": 10,
+      "silhouetteAt": 30,
+      "cancel": null,
+      "window": [
+        10,
+        72
+      ],
+      "motion": {
+        "primary": {
+          "id": "blink-entry",
+          "offset": 0
+        }
+      },
+      "contacts": [],
+      "branches": {
+        "contact": "blink.success",
+        "timeout": "blink.expiry",
+        "direction": "idle",
+        "refresh": "blink",
+        "hit": "hit",
+        "swap": "swap"
+      },
+      "activation": {
+        "via": "evade",
+        "grounded": true,
+        "neutral": true,
+        "charges": 1
+      },
+      "events": [],
+      "effects": [
+        "BloodBlinkVeil"
+      ],
+      "movement": {
+        "kind": "blinkWait",
+        "retreat": 0.65,
+        "retreatEnd": 10
+      },
+      "blockAttack": true
+    },
+    "blink.success": {
+      "id": "blink.success",
+      "page": 15,
+      "internal": 15,
+      "end": 124,
+      "actionEnd": 39,
+      "swap": null,
+      "cancel": 24,
+      "window": [
+        18,
+        39
+      ],
+      "motion": {
+        "primary": {
+          "id": "blink-counter",
+          "offset": 0
+        },
+        "recoveryMap": [
+          [
+            39,
+            39
+          ],
+          [
+            124,
+            107
+          ]
+        ]
+      },
+      "contacts": [
+        {
+          "at": 18,
+          "kind": "strike",
+          "shape": {
+            "type": "target"
+          }
+        }
+      ],
+      "branches": {
+        "melee": "counter.melee",
+        "ranged": "counter.ranged",
+        "enhanced": "counter.enhanced"
+      },
+      "activation": {
+        "via": "incoming-contact",
+        "during": "blink",
+        "shape": "fog"
+      },
+      "events": [],
+      "effects": [
+        "BloodBlinkVeil",
+        "BloodGather",
+        "BloodRupture"
+      ],
+      "movement": {
+        "kind": "rear-of-attacker",
+        "fallback": "in-place",
+        "face": "attacker"
+      },
+      "reservation": [
+        18,
+        24
+      ]
+    },
+    "blink.expiry": {
+      "id": "blink.expiry",
+      "page": 16,
+      "internal": 16,
+      "end": 90,
+      "actionEnd": 35,
+      "swap": null,
+      "cancel": 15,
+      "contacts": [],
+      "motion": {
+        "primary": {
+          "id": "blink-recovery",
+          "offset": 0
+        }
+      },
+      "activation": {
+        "via": "timeout",
+        "during": "blink"
+      },
+      "events": [],
+      "effects": [
+        "BloodSword",
+        "BloodBlinkVeil",
+        "BloodGather"
+      ],
+      "movement": {
+        "kind": "recovery"
+      }
+    },
+    "counter.melee": {
+      "id": "counter.melee",
+      "page": 15,
+      "internal": 15,
+      "end": 42,
+      "actionEnd": 42,
+      "swap": null,
+      "cancel": 36,
+      "motion": {
+        "primary": {
+          "id": "melee-3",
+          "offset": 0
+        }
+      },
+      "next": "melee.4",
+      "origin": "melee.3",
+      "contacts": [
+        {
+          "at": 27,
+          "kind": "strike",
+          "shape": {
+            "type": "counter-range",
+            "reach": 3,
+            "maxY": 2.22
+          }
+        }
+      ],
+      "policy": "dedicated-counter",
+      "resources": null,
+      "activation": {
+        "via": "counter-input",
+        "grounded": true,
+        "step": 3,
+        "stance": "melee",
+        "enhanced": false,
+        "predecessor": "blink.success",
+        "afterDodgeSuccess": true,
+        "afterCounter": false
+      },
+      "events": [],
+      "effects": [
+        "BloodSword",
+        "BloodSlash"
+      ],
+      "movement": {
+        "kind": "counter",
+        "face": "attacker",
+        "advance": 0.3,
+        "advanceStart": 20,
+        "advanceEnd": 27,
+        "curve": "smoothstep",
+        "limit": "enemy-capsules"
+      },
+      "display": {
+        "active": [
+          27,
+          33
+        ]
+      }
+    },
+    "counter.ranged": {
+      "id": "counter.ranged",
+      "page": 15,
+      "internal": 15,
+      "end": 69,
+      "actionEnd": 69,
+      "swap": null,
+      "cancel": 48,
+      "motion": {
+        "primary": {
+          "id": "ranged-3-4",
+          "offset": 48
+        }
+      },
+      "next": "ranged.4",
+      "origin": "ranged.3",
+      "contacts": [
+        {
+          "at": 39,
+          "kind": "launch",
+          "shape": {
+            "type": "sphere",
+            "radius": 0.36,
+            "speed": 0.34
+          }
+        }
+      ],
+      "policy": "dedicated-counter",
+      "resources": null,
+      "activation": {
+        "via": "counter-input",
+        "grounded": true,
+        "step": 3,
+        "stance": "ranged",
+        "enhanced": false,
+        "predecessor": "blink.success",
+        "afterDodgeSuccess": true,
+        "afterCounter": false
+      },
+      "events": [],
+      "effects": [
+        "BloodOrbThrown",
+        "BloodLiquidTrail",
+        "BloodSonicRing"
+      ],
+      "movement": {
+        "kind": "counter",
+        "face": "attacker"
+      },
+      "projectile": {
+        "origin": [
+          0,
+          1.4,
+          0.58
+        ],
+        "launch": 39,
+        "aimHeightRatio": 0.8,
+        "aimHeightCap": 1.4,
+        "lock": "at-release",
+        "duration": "ceil-distance-over-speed",
+        "minFlightFrames": 1
+      },
+      "display": {
+        "hand": "left",
+        "socket": "palm.L",
+        "origin": [
+          0.23,
+          1.35,
+          0.79
+        ],
+        "castOffset": 0.18,
+        "blendFrames": 5,
+        "reference": {
+          "flightFrames": 12
+        }
+      }
+    },
+    "counter.enhanced": {
+      "id": "counter.enhanced",
+      "page": 15,
+      "internal": 15,
+      "end": 51,
+      "actionEnd": 51,
+      "swap": null,
+      "cancel": 40,
+      "motion": {
+        "primary": {
+          "id": "enhanced-3",
+          "offset": 0
+        },
+        "linked": {
+          "id": "enhanced-3-4",
+          "offset": 0
+        }
+      },
+      "next": "enhanced.4",
+      "origin": "enhanced.3",
+      "contacts": [
+        {
+          "at": 30,
+          "kind": "pulse",
+          "shape": {
+            "type": "cone",
+            "radius": 1.1800000000000002,
+            "depth": 4.34,
+            "centerOffset": -0.55,
+            "includesSpiral": true
+          }
+        },
+        {
+          "at": 33,
+          "kind": "pulse",
+          "shape": {
+            "type": "cone",
+            "radius": 1.1800000000000002,
+            "depth": 4.34,
+            "centerOffset": -0.55,
+            "includesSpiral": true
+          }
+        },
+        {
+          "at": 36,
+          "kind": "pulse",
+          "shape": {
+            "type": "cone",
+            "radius": 1.1800000000000002,
+            "depth": 4.34,
+            "centerOffset": -0.55,
+            "includesSpiral": true
+          }
+        },
+        {
+          "at": 39,
+          "kind": "pulse",
+          "shape": {
+            "type": "cone",
+            "radius": 1.1800000000000002,
+            "depth": 4.34,
+            "centerOffset": -0.55,
+            "includesSpiral": true
+          }
+        }
+      ],
+      "policy": "use-enhanced-third",
+      "resources": null,
+      "activation": {
+        "via": "counter-input",
+        "grounded": true,
+        "step": 3,
+        "stance": null,
+        "enhanced": true,
+        "predecessor": "blink.success",
+        "afterDodgeSuccess": true,
+        "afterCounter": false
+      },
+      "events": [],
+      "effects": [
+        "BloodDrill",
+        "DrillSpiral",
+        "BloodGather",
+        "BloodSonicRing"
+      ],
+      "movement": {
+        "kind": "drill",
+        "advance": 0.7,
+        "lockRadius": 2,
+        "advanceStart": 21,
+        "advanceEnd": 30,
+        "limit": "enemy-capsules"
+      },
+      "trajectory": {
+        "from": [
+          0.36,
+          2.1,
+          0.88
+        ],
+        "to": [
+          -0.66,
+          0.91,
+          6.08
+        ],
+        "axis": [
+          -0.18780836355584538,
+          -0.2191097574818196,
+          0.9574544024415648
+        ],
+        "startAt": 30,
+        "travelFrames": 10
+      }
+    }
+  },
+  "routes": {
+    "14": {
+      "branchA": {
+        "variant": 0,
+        "clipOffset": 0,
+        "sequence": [
+          "blink"
+        ],
+        "end": 72,
+        "referenceOnly": true
+      },
+      "branchB": {
+        "variant": 1,
+        "clipOffset": 72,
+        "sequence": [
+          "blink"
+        ],
+        "end": 72,
+        "referenceOnly": true
+      },
+      "swapbranchA": {
+        "variant": 0,
+        "clipOffset": 0,
+        "sequence": [
+          "blink"
+        ],
+        "end": 72,
+        "referenceOnly": true
+      },
+      "swapbranchB": {
+        "variant": 1,
+        "clipOffset": 72,
+        "sequence": [
+          "blink"
+        ],
+        "end": 72,
+        "referenceOnly": true
+      }
+    },
+    "15": {
+      "normal": {
+        "variant": null,
+        "clipOffset": 0,
+        "sequence": [
+          "blink.success"
+        ],
+        "end": 124,
+        "referenceOnly": true
+      },
+      "melee": {
+        "variant": null,
+        "clipOffset": 0,
+        "sequence": [
+          "blink.success",
+          "counter.melee"
+        ],
+        "end": 66,
+        "referenceOnly": true
+      },
+      "ranged": {
+        "variant": null,
+        "clipOffset": 0,
+        "sequence": [
+          "blink.success",
+          "counter.ranged"
+        ],
+        "end": 93,
+        "referenceOnly": true
+      }
+    },
+    "16": {
+      "branchA": {
+        "variant": 0,
+        "clipOffset": 0,
+        "sequence": [
+          "blink.expiry"
+        ],
+        "end": 90,
+        "referenceOnly": true
+      },
+      "branchB": {
+        "variant": 1,
+        "clipOffset": 90,
+        "sequence": [
+          "blink.expiry"
+        ],
+        "end": 90,
+        "referenceOnly": true
+      }
+    },
+    "18": {
+      "normal": {
+        "sequence": [
+          "intro"
+        ],
+        "end": 84,
+        "referenceOnly": true
+      },
+      "swap1": {
+        "sequence": [
+          "intro"
+        ],
+        "end": 84,
+        "referenceOnly": true
+      }
+    },
+    "19": {
+      "normal": {
+        "sequence": [
+          "skill"
+        ],
+        "end": 48,
+        "referenceOnly": true
+      },
+      "swap1": {
+        "sequence": [
+          "skill"
+        ],
+        "end": 48,
+        "referenceOnly": true
+      }
+    },
+    "20": {
+      "normal": {
+        "sequence": [
+          "heavy"
+        ],
+        "end": 48,
+        "referenceOnly": true
+      },
+      "swap1": {
+        "sequence": [
+          "heavy"
+        ],
+        "end": 48,
+        "referenceOnly": true
+      }
+    },
+    "21": {
+      "normal": {
+        "sequence": [
+          "melee.1"
+        ],
+        "end": 120,
+        "referenceOnly": true
+      },
+      "swap1": {
+        "sequence": [
+          "melee.1"
+        ],
+        "end": 120,
+        "referenceOnly": true
+      }
+    },
+    "22": {
+      "normal": {
+        "sequence": [
+          "melee.2"
+        ],
+        "end": 126,
+        "referenceOnly": true
+      },
+      "swap1": {
+        "sequence": [
+          "melee.2"
+        ],
+        "end": 126,
+        "referenceOnly": true
+      }
+    },
+    "23": {
+      "normal": {
+        "sequence": [
+          "melee.3"
+        ],
+        "end": 132,
+        "referenceOnly": true
+      },
+      "swap1": {
+        "sequence": [
+          "melee.3"
+        ],
+        "end": 132,
+        "referenceOnly": true
+      }
+    },
+    "24": {
+      "normal": {
+        "sequence": [
+          "melee.4"
+        ],
+        "end": 132,
+        "referenceOnly": true
+      },
+      "swap1": {
+        "sequence": [
+          "melee.4"
+        ],
+        "end": 132,
+        "referenceOnly": true
+      }
+    },
+    "25": {
+      "normal": {
+        "sequence": [
+          "melee.5"
+        ],
+        "end": 180,
+        "referenceOnly": true
+      },
+      "swap1": {
+        "sequence": [
+          "melee.5"
+        ],
+        "end": 180,
+        "referenceOnly": true
+      }
+    },
+    "26": {
+      "normal": {
+        "sequence": [
+          "ranged.1",
+          "ranged.2"
+        ],
+        "end": 145,
+        "referenceOnly": true
+      },
+      "solo": {
+        "sequence": [
+          "ranged.1"
+        ],
+        "end": 115,
+        "referenceOnly": true
+      },
+      "swap1": {
+        "sequence": [
+          "ranged.1"
+        ],
+        "end": 115,
+        "referenceOnly": true
+      },
+      "swap2": {
+        "sequence": [
+          "ranged.1",
+          "ranged.2"
+        ],
+        "end": 145,
+        "referenceOnly": true
+      }
+    },
+    "27": {
+      "normal": {
+        "sequence": [
+          "ranged.3",
+          "ranged.4"
+        ],
+        "end": 213,
+        "referenceOnly": true
+      },
+      "solo": {
+        "sequence": [
+          "ranged.3"
+        ],
+        "end": 165,
+        "referenceOnly": true
+      },
+      "swap1": {
+        "sequence": [
+          "ranged.3"
+        ],
+        "end": 165,
+        "referenceOnly": true
+      },
+      "swap2": {
+        "sequence": [
+          "ranged.3",
+          "ranged.4"
+        ],
+        "end": 213,
+        "referenceOnly": true
+      }
+    },
+    "28": {
+      "normal": {
+        "sequence": [
+          "ranged.5"
+        ],
+        "end": 165,
+        "referenceOnly": true
+      },
+      "swap1": {
+        "sequence": [
+          "ranged.5"
+        ],
+        "end": 165,
+        "referenceOnly": true
+      }
+    },
+    "29": {
+      "normal": {
+        "sequence": [
+          "liberation"
+        ],
+        "end": 150,
+        "referenceOnly": true
+      }
+    },
+    "30": {
+      "normal": {
+        "sequence": [
+          "enhanced.1",
+          "enhanced.2"
+        ],
+        "end": 87,
+        "referenceOnly": true
+      },
+      "solo": {
+        "sequence": [
+          "enhanced.1"
+        ],
+        "end": 42,
+        "referenceOnly": true
+      },
+      "swap1": {
+        "sequence": [
+          "enhanced.1"
+        ],
+        "end": 42,
+        "referenceOnly": true
+      },
+      "swap2": {
+        "sequence": [
+          "enhanced.1",
+          "enhanced.2"
+        ],
+        "end": 87,
+        "referenceOnly": true
+      }
+    },
+    "31": {
+      "normal": {
+        "sequence": [
+          "enhanced.3",
+          "enhanced.4"
+        ],
+        "end": 103,
+        "referenceOnly": true
+      },
+      "solo": {
+        "sequence": [
+          "enhanced.3"
+        ],
+        "end": 51,
+        "referenceOnly": true
+      },
+      "swap1": {
+        "sequence": [
+          "enhanced.3"
+        ],
+        "end": 51,
+        "referenceOnly": true
+      },
+      "swap2": {
+        "sequence": [
+          "enhanced.3",
+          "enhanced.4"
+        ],
+        "end": 103,
+        "referenceOnly": true
+      }
+    },
+    "32": {
+      "normal": {
+        "sequence": [
+          "enhanced.5"
+        ],
+        "end": 66,
+        "referenceOnly": true
+      },
+      "swap1": {
+        "sequence": [
+          "enhanced.5"
+        ],
+        "end": 66,
+        "referenceOnly": true
+      }
+    },
+    "33": {
+      "outro": {
+        "sequence": [
+          "outro"
+        ],
+        "end": 100,
+        "referenceOnly": true
+      }
+    },
+    "idle": {
+      "near": {
+        "id": "idle-near",
+        "offset": 0
+      },
+      "nearActing": {
+        "id": "idle-near-acting",
+        "offset": 0
+      },
+      "farActing": {
+        "id": "idle-far-acting",
+        "offset": 0
+      }
+    },
+    "cycle": {
+      "melee": {
+        "id": "cycle-melee",
+        "offset": 0
+      },
+      "ranged": {
+        "id": "cycle-ranged",
+        "offset": 0
+      },
+      "referenceOnly": true
+    }
+  },
+  "tuning": {
+    "leadFrames": 6,
+    "holdMs": 300
+  },
+  "resources": {
+    "dropCap": 4,
+    "noncombatDropsIfEmpty": 1,
+    "concertoCap": 100,
+    "liberationCost": 100,
+    "enhancedTicks": 360,
+    "enhancedEnd": "fifth-complete-or-expire-after-active-strike"
+  },
+  "flow": {
+    "chainReset": "performance-or-end",
+    "counterNext": 4,
+    "swap": "retain-original-owner",
+    "outro": "after-residual-if-ready-at-swap",
+    "dodgeSuccess": 3,
+    "dodgeFailure": 1,
+    "reentry": 1,
+    "afterSkill": 1
+  },
+  "sourcesByRule": {
+    "localFrames": "pages-data.js",
+    "linkedPoses": "body-motion-map.js",
+    "resourceTiming": "skills-ui.js + design.md §6",
+    "window": "ako-blink-practice-state.js",
+    "inputs": "simulator.html + design.md §3",
+    "motionNames": "runtime/motion-plan.js",
+    "counterCollision": "ako-blink-practice-state.js",
+    "counterDisplay": "body-motion-map.js + integrated-effects.js",
+    "counterReference": "geometry.js",
+    "effects": "effect-catalog.js",
+    "kinematics": "geometry.js",
+    "activation": "design.md §§3–7"
+  },
+  "movement": {
+    "idle": "idle",
+    "move": "translate",
+    "jump": "height-curve",
+    "dodge": "directional",
+    "hit": "flash",
+    "neutral": "blink",
+    "swap": "party-request"
+  },
+  "clips": [
+    "idle-near",
+    "idle-near-acting",
+    "idle-far-acting",
+    "blink-entry",
+    "blink-counter",
+    "blink-recovery",
+    "intro",
+    "resonance",
+    "stance",
+    "melee-1-chain",
+    "melee-1-finish",
+    "melee-2",
+    "melee-3",
+    "melee-4",
+    "melee-5",
+    "ranged-1",
+    "ranged-1-2",
+    "ranged-3",
+    "ranged-3-4",
+    "ranged-5",
+    "liberation",
+    "enhanced-1-2",
+    "enhanced-1",
+    "enhanced-3-4",
+    "enhanced-3",
+    "enhanced-5",
+    "outro",
+    "cycle-melee",
+    "cycle-ranged"
+  ],
+  "reference": {
+    "RT01": {
+      "dom": "slide-p2-c",
+      "slot": 8,
+      "group": "rotation",
+      "variant": "melee",
+      "mode": "chain1",
+      "branch": 0,
+      "first": 0,
+      "last": 120,
+      "clipEnd": null,
+      "sequence": [
+        "melee.1"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 120,
+          "action": "melee.1",
+          "page": 21,
+          "id": "normal"
+        }
+      ],
+      "frameSha256": "470b2e7421ff2973a987370ced729b046e5cf81ca8c67b2cca4017546f6fbb45"
+    },
+    "RT02": {
+      "dom": "slide-p2-c",
+      "slot": 8,
+      "group": "rotation",
+      "variant": "melee",
+      "mode": "chain2",
+      "branch": 0,
+      "first": 0,
+      "last": 156,
+      "clipEnd": null,
+      "sequence": [
+        "melee.1",
+        "melee.2"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 30,
+          "action": "melee.1",
+          "page": 21,
+          "id": "normal"
+        },
+        {
+          "from": 30,
+          "until": 156,
+          "action": "melee.2",
+          "page": 22,
+          "id": "normal"
+        }
+      ],
+      "frameSha256": "8c192b1b83edc08878d7ed77b1bbdcc26301ec4e87cb248e5ccddaef2673dd6f"
+    },
+    "RT03": {
+      "dom": "slide-p2-c",
+      "slot": 8,
+      "group": "rotation",
+      "variant": "melee",
+      "mode": "chain3",
+      "branch": 0,
+      "first": 0,
+      "last": 192,
+      "clipEnd": null,
+      "sequence": [
+        "melee.1",
+        "melee.2",
+        "melee.3"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 30,
+          "action": "melee.1",
+          "page": 21,
+          "id": "normal"
+        },
+        {
+          "from": 30,
+          "until": 60,
+          "action": "melee.2",
+          "page": 22,
+          "id": "normal"
+        },
+        {
+          "from": 60,
+          "until": 192,
+          "action": "melee.3",
+          "page": 23,
+          "id": "normal"
+        }
+      ],
+      "frameSha256": "f04b204c08264c56449d7b75c3e0248f60c3b24851a363da5e8957f7fd36c820"
+    },
+    "RT04": {
+      "dom": "slide-p2-c",
+      "slot": 8,
+      "group": "rotation",
+      "variant": "melee",
+      "mode": "chain4",
+      "branch": 0,
+      "first": 0,
+      "last": 228,
+      "clipEnd": null,
+      "sequence": [
+        "melee.1",
+        "melee.2",
+        "melee.3",
+        "melee.4"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 30,
+          "action": "melee.1",
+          "page": 21,
+          "id": "normal"
+        },
+        {
+          "from": 30,
+          "until": 60,
+          "action": "melee.2",
+          "page": 22,
+          "id": "normal"
+        },
+        {
+          "from": 60,
+          "until": 96,
+          "action": "melee.3",
+          "page": 23,
+          "id": "normal"
+        },
+        {
+          "from": 96,
+          "until": 228,
+          "action": "melee.4",
+          "page": 24,
+          "id": "normal"
+        }
+      ],
+      "frameSha256": "c28710fdc865861583f37e1cfabc08d2a0451dfba8a30d43b87573522f28c5e2"
+    },
+    "RT05": {
+      "dom": "slide-p2-c",
+      "slot": 8,
+      "group": "rotation",
+      "variant": "melee",
+      "mode": "chain5",
+      "branch": 0,
+      "first": 0,
+      "last": 306,
+      "clipEnd": null,
+      "sequence": [
+        "melee.1",
+        "melee.2",
+        "melee.3",
+        "melee.4",
+        "melee.5"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 30,
+          "action": "melee.1",
+          "page": 21,
+          "id": "normal"
+        },
+        {
+          "from": 30,
+          "until": 60,
+          "action": "melee.2",
+          "page": 22,
+          "id": "normal"
+        },
+        {
+          "from": 60,
+          "until": 96,
+          "action": "melee.3",
+          "page": 23,
+          "id": "normal"
+        },
+        {
+          "from": 96,
+          "until": 126,
+          "action": "melee.4",
+          "page": 24,
+          "id": "normal"
+        },
+        {
+          "from": 126,
+          "until": 306,
+          "action": "melee.5",
+          "page": 25,
+          "id": "normal"
+        }
+      ],
+      "frameSha256": "9e5ef83bc23b27a789fd627092183262b539c981d8d2860fd0ce3947937f21d1"
+    },
+    "RT06": {
+      "dom": "slide-p2-c",
+      "slot": 8,
+      "group": "rotation",
+      "variant": "melee",
+      "mode": "rotation",
+      "branch": 0,
+      "first": 0,
+      "last": 776,
+      "clipEnd": 845,
+      "sequence": [
+        "intro",
+        "skill",
+        "melee.1",
+        "melee.2",
+        "melee.3",
+        "melee.4",
+        "melee.5",
+        "liberation",
+        "enhanced.1",
+        "enhanced.2",
+        "enhanced.3",
+        "enhanced.4",
+        "enhanced.5",
+        "outro"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 69,
+          "action": "intro",
+          "page": 18,
+          "id": "normal"
+        },
+        {
+          "from": 69,
+          "until": 102,
+          "action": "skill",
+          "page": 19,
+          "id": "normal"
+        },
+        {
+          "from": 102,
+          "until": 132,
+          "action": "melee.1",
+          "page": 21,
+          "id": "normal"
+        },
+        {
+          "from": 132,
+          "until": 162,
+          "action": "melee.2",
+          "page": 22,
+          "id": "normal"
+        },
+        {
+          "from": 162,
+          "until": 198,
+          "action": "melee.3",
+          "page": 23,
+          "id": "normal"
+        },
+        {
+          "from": 198,
+          "until": 228,
+          "action": "melee.4",
+          "page": 24,
+          "id": "normal"
+        },
+        {
+          "from": 228,
+          "until": 288,
+          "action": "melee.5",
+          "page": 25,
+          "id": "normal"
+        },
+        {
+          "from": 288,
+          "until": 438,
+          "action": "liberation",
+          "page": 29,
+          "id": "normal"
+        },
+        {
+          "from": 438,
+          "until": 474,
+          "action": "enhanced.1",
+          "page": 30,
+          "id": "normal"
+        },
+        {
+          "from": 474,
+          "until": 516,
+          "action": "enhanced.2",
+          "page": 30,
+          "id": "normal"
+        },
+        {
+          "from": 516,
+          "until": 556,
+          "action": "enhanced.3",
+          "page": 31,
+          "id": "normal"
+        },
+        {
+          "from": 556,
+          "until": 610,
+          "action": "enhanced.4",
+          "page": 31,
+          "id": "normal"
+        },
+        {
+          "from": 610,
+          "until": 676,
+          "action": "enhanced.5",
+          "page": 32,
+          "id": "normal"
+        },
+        {
+          "from": 676,
+          "until": 776,
+          "action": "outro",
+          "page": 33,
+          "id": "outro"
+        }
+      ],
+      "frameSha256": "da963cfcb3f4454e74a51b70ed526a1dc9a3a34963c7e932350f6756ae10019b"
+    },
+    "RT07": {
+      "dom": "slide-p2-c",
+      "slot": 8,
+      "group": "rotation",
+      "variant": "ranged",
+      "mode": "chain1",
+      "branch": 0,
+      "first": 0,
+      "last": 115,
+      "clipEnd": null,
+      "sequence": [
+        "ranged.1"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 115,
+          "action": "ranged.1",
+          "page": 26,
+          "id": "solo"
+        }
+      ],
+      "frameSha256": "3714e015b1efcb0c6ca98433330258d3454406bf6acb367ef3d3254111983e32"
+    },
+    "RT08": {
+      "dom": "slide-p2-c",
+      "slot": 8,
+      "group": "rotation",
+      "variant": "ranged",
+      "mode": "chain2",
+      "branch": 0,
+      "first": 0,
+      "last": 145,
+      "clipEnd": null,
+      "sequence": [
+        "ranged.1",
+        "ranged.2"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 30,
+          "action": "ranged.1",
+          "page": 26,
+          "id": "normal"
+        },
+        {
+          "from": 30,
+          "until": 145,
+          "action": "ranged.2",
+          "page": 26,
+          "id": "normal"
+        }
+      ],
+      "frameSha256": "19991043ca893e3f50d3ba1e30240d4aa0bdb8815dfd93eff465f85cfceb382e"
+    },
+    "RT09": {
+      "dom": "slide-p2-c",
+      "slot": 8,
+      "group": "rotation",
+      "variant": "ranged",
+      "mode": "chain3",
+      "branch": 0,
+      "first": 0,
+      "last": 225,
+      "clipEnd": null,
+      "sequence": [
+        "ranged.1",
+        "ranged.2",
+        "ranged.3"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 30,
+          "action": "ranged.1",
+          "page": 26,
+          "id": "normal"
+        },
+        {
+          "from": 30,
+          "until": 60,
+          "action": "ranged.2",
+          "page": 26,
+          "id": "normal"
+        },
+        {
+          "from": 60,
+          "until": 225,
+          "action": "ranged.3",
+          "page": 27,
+          "id": "solo"
+        }
+      ],
+      "frameSha256": "6b1f1798c8d2063215c49c04f15888bb8ba17908c05a7a349a5f2c61c644860d"
+    },
+    "RT10": {
+      "dom": "slide-p2-c",
+      "slot": 8,
+      "group": "rotation",
+      "variant": "ranged",
+      "mode": "chain4",
+      "branch": 0,
+      "first": 0,
+      "last": 273,
+      "clipEnd": null,
+      "sequence": [
+        "ranged.1",
+        "ranged.2",
+        "ranged.3",
+        "ranged.4"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 30,
+          "action": "ranged.1",
+          "page": 26,
+          "id": "normal"
+        },
+        {
+          "from": 30,
+          "until": 60,
+          "action": "ranged.2",
+          "page": 26,
+          "id": "normal"
+        },
+        {
+          "from": 60,
+          "until": 108,
+          "action": "ranged.3",
+          "page": 27,
+          "id": "normal"
+        },
+        {
+          "from": 108,
+          "until": 273,
+          "action": "ranged.4",
+          "page": 27,
+          "id": "normal"
+        }
+      ],
+      "frameSha256": "0ae70bb021c4c00a637dba5976c49534ab5423c664e1cd3bd6116969ac088629"
+    },
+    "RT11": {
+      "dom": "slide-p2-c",
+      "slot": 8,
+      "group": "rotation",
+      "variant": "ranged",
+      "mode": "chain5",
+      "branch": 0,
+      "first": 0,
+      "last": 321,
+      "clipEnd": null,
+      "sequence": [
+        "ranged.1",
+        "ranged.2",
+        "ranged.3",
+        "ranged.4",
+        "ranged.5"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 30,
+          "action": "ranged.1",
+          "page": 26,
+          "id": "normal"
+        },
+        {
+          "from": 30,
+          "until": 60,
+          "action": "ranged.2",
+          "page": 26,
+          "id": "normal"
+        },
+        {
+          "from": 60,
+          "until": 108,
+          "action": "ranged.3",
+          "page": 27,
+          "id": "normal"
+        },
+        {
+          "from": 108,
+          "until": 156,
+          "action": "ranged.4",
+          "page": 27,
+          "id": "normal"
+        },
+        {
+          "from": 156,
+          "until": 321,
+          "action": "ranged.5",
+          "page": 28,
+          "id": "normal"
+        }
+      ],
+      "frameSha256": "4dd803432e1e90905b72ba553a4e0e202cb9680e12253ff20c1229c52779c292"
+    },
+    "RT12": {
+      "dom": "slide-p2-c",
+      "slot": 8,
+      "group": "rotation",
+      "variant": "ranged",
+      "mode": "rotation",
+      "branch": 0,
+      "first": 0,
+      "last": 818,
+      "clipEnd": 903,
+      "sequence": [
+        "intro",
+        "skill",
+        "ranged.1",
+        "ranged.2",
+        "ranged.3",
+        "ranged.4",
+        "ranged.5",
+        "liberation",
+        "enhanced.1",
+        "enhanced.2",
+        "enhanced.3",
+        "enhanced.4",
+        "enhanced.5",
+        "outro"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 69,
+          "action": "intro",
+          "page": 18,
+          "id": "normal"
+        },
+        {
+          "from": 69,
+          "until": 102,
+          "action": "skill",
+          "page": 19,
+          "id": "normal"
+        },
+        {
+          "from": 102,
+          "until": 132,
+          "action": "ranged.1",
+          "page": 26,
+          "id": "normal"
+        },
+        {
+          "from": 132,
+          "until": 162,
+          "action": "ranged.2",
+          "page": 26,
+          "id": "normal"
+        },
+        {
+          "from": 162,
+          "until": 210,
+          "action": "ranged.3",
+          "page": 27,
+          "id": "normal"
+        },
+        {
+          "from": 210,
+          "until": 258,
+          "action": "ranged.4",
+          "page": 27,
+          "id": "normal"
+        },
+        {
+          "from": 258,
+          "until": 330,
+          "action": "ranged.5",
+          "page": 28,
+          "id": "normal"
+        },
+        {
+          "from": 330,
+          "until": 480,
+          "action": "liberation",
+          "page": 29,
+          "id": "normal"
+        },
+        {
+          "from": 480,
+          "until": 516,
+          "action": "enhanced.1",
+          "page": 30,
+          "id": "normal"
+        },
+        {
+          "from": 516,
+          "until": 558,
+          "action": "enhanced.2",
+          "page": 30,
+          "id": "normal"
+        },
+        {
+          "from": 558,
+          "until": 598,
+          "action": "enhanced.3",
+          "page": 31,
+          "id": "normal"
+        },
+        {
+          "from": 598,
+          "until": 652,
+          "action": "enhanced.4",
+          "page": 31,
+          "id": "normal"
+        },
+        {
+          "from": 652,
+          "until": 718,
+          "action": "enhanced.5",
+          "page": 32,
+          "id": "normal"
+        },
+        {
+          "from": 718,
+          "until": 818,
+          "action": "outro",
+          "page": 33,
+          "id": "outro"
+        }
+      ],
+      "frameSha256": "d3d0a277d93691831c71fa5c49a142418958e35902ed585d0d7997abd2a5c036"
+    },
+    "RT13": {
+      "dom": "slide-13",
+      "slot": 14,
+      "group": "wait",
+      "variant": "toward",
+      "mode": "branchA",
+      "branch": 0,
+      "first": 0,
+      "last": 72,
+      "clipEnd": null,
+      "sequence": [
+        "blink"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 72,
+          "action": "blink",
+          "page": 14,
+          "id": "branchA"
+        }
+      ],
+      "frameSha256": "0f061b49b938761fe9ab0bbe4e9549cf90e6494450cba66d0b17745ee51f80d8"
+    },
+    "RT14": {
+      "dom": "slide-13",
+      "slot": 14,
+      "group": "wait",
+      "variant": "toward",
+      "mode": "branchB",
+      "branch": 1,
+      "first": 0,
+      "last": 72,
+      "clipEnd": null,
+      "sequence": [
+        "blink"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 72,
+          "action": "blink",
+          "page": 14,
+          "id": "branchB"
+        }
+      ],
+      "frameSha256": "9413d34da520c3a101679a197708567760cc3b0f70d7ebe0927791b50ae83e9c"
+    },
+    "RT15": {
+      "dom": "slide-13",
+      "slot": 14,
+      "group": "wait",
+      "variant": "toward",
+      "mode": "swapbranchA",
+      "branch": 0,
+      "first": 0,
+      "last": 72,
+      "clipEnd": null,
+      "sequence": [
+        "blink"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 72,
+          "action": "blink",
+          "page": 14,
+          "id": "swapbranchA"
+        }
+      ],
+      "frameSha256": "cd14516c263ac0470311ac83db06477c26285bef8b1ff799e87b388e81f4fd81"
+    },
+    "RT16": {
+      "dom": "slide-13",
+      "slot": 14,
+      "group": "wait",
+      "variant": "toward",
+      "mode": "swapbranchB",
+      "branch": 1,
+      "first": 0,
+      "last": 72,
+      "clipEnd": null,
+      "sequence": [
+        "blink"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 72,
+          "action": "blink",
+          "page": 14,
+          "id": "swapbranchB"
+        }
+      ],
+      "frameSha256": "bce028205459850d91df02a968c93d1d5d29761eab11debfd8e7aa87bf6cc0b0"
+    },
+    "RT17": {
+      "dom": "slide-13",
+      "slot": 14,
+      "group": "wait",
+      "variant": "across",
+      "mode": "branchA",
+      "branch": 0,
+      "first": 0,
+      "last": 72,
+      "clipEnd": null,
+      "sequence": [
+        "blink"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 72,
+          "action": "blink",
+          "page": 14,
+          "id": "branchA"
+        }
+      ],
+      "frameSha256": "0f061b49b938761fe9ab0bbe4e9549cf90e6494450cba66d0b17745ee51f80d8"
+    },
+    "RT18": {
+      "dom": "slide-13",
+      "slot": 14,
+      "group": "wait",
+      "variant": "across",
+      "mode": "branchB",
+      "branch": 1,
+      "first": 0,
+      "last": 72,
+      "clipEnd": null,
+      "sequence": [
+        "blink"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 72,
+          "action": "blink",
+          "page": 14,
+          "id": "branchB"
+        }
+      ],
+      "frameSha256": "9413d34da520c3a101679a197708567760cc3b0f70d7ebe0927791b50ae83e9c"
+    },
+    "RT19": {
+      "dom": "slide-13",
+      "slot": 14,
+      "group": "wait",
+      "variant": "across",
+      "mode": "swapbranchA",
+      "branch": 0,
+      "first": 0,
+      "last": 72,
+      "clipEnd": null,
+      "sequence": [
+        "blink"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 72,
+          "action": "blink",
+          "page": 14,
+          "id": "swapbranchA"
+        }
+      ],
+      "frameSha256": "cd14516c263ac0470311ac83db06477c26285bef8b1ff799e87b388e81f4fd81"
+    },
+    "RT20": {
+      "dom": "slide-13",
+      "slot": 14,
+      "group": "wait",
+      "variant": "across",
+      "mode": "swapbranchB",
+      "branch": 1,
+      "first": 0,
+      "last": 72,
+      "clipEnd": null,
+      "sequence": [
+        "blink"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 72,
+          "action": "blink",
+          "page": 14,
+          "id": "swapbranchB"
+        }
+      ],
+      "frameSha256": "bce028205459850d91df02a968c93d1d5d29761eab11debfd8e7aa87bf6cc0b0"
+    },
+    "RT21": {
+      "dom": "slide-14",
+      "slot": 15,
+      "group": "counter",
+      "variant": "공통",
+      "mode": "normal",
+      "branch": 0,
+      "first": -55,
+      "last": 124,
+      "clipEnd": null,
+      "sequence": [
+        "blink.success"
+      ],
+      "prelude": {
+        "from": -55,
+        "until": 0,
+        "action": "blink",
+        "page": 14,
+        "id": "branchA"
+      },
+      "timeline": [
+        {
+          "from": 0,
+          "until": 124,
+          "action": "blink.success",
+          "page": 15,
+          "id": "normal"
+        }
+      ],
+      "frameSha256": "33bcfceb2fbb46fa1c272ce12e9ea1ce798a68e1fd24f17c4d395d14e4b11911"
+    },
+    "RT22": {
+      "dom": "slide-14",
+      "slot": 15,
+      "group": "counter",
+      "variant": "공통",
+      "mode": "normal",
+      "branch": 1,
+      "first": -55,
+      "last": 124,
+      "clipEnd": null,
+      "sequence": [
+        "blink.success"
+      ],
+      "prelude": {
+        "from": -55,
+        "until": 0,
+        "action": "blink",
+        "page": 14,
+        "id": "branchB"
+      },
+      "timeline": [
+        {
+          "from": 0,
+          "until": 124,
+          "action": "blink.success",
+          "page": 15,
+          "id": "normal"
+        }
+      ],
+      "frameSha256": "aaf93fde4513c181e986d888a6bcd17eaa8b5774702ce6385d37d9b3f770a6f7"
+    },
+    "RT23": {
+      "dom": "slide-14",
+      "slot": 15,
+      "group": "counter",
+      "variant": "공통",
+      "mode": "melee",
+      "branch": 0,
+      "first": -55,
+      "last": 66,
+      "clipEnd": null,
+      "sequence": [
+        "blink.success",
+        "counter.melee"
+      ],
+      "prelude": {
+        "from": -55,
+        "until": 0,
+        "action": "blink",
+        "page": 14,
+        "id": "branchA"
+      },
+      "timeline": [
+        {
+          "from": 0,
+          "until": 24,
+          "action": "blink.success",
+          "page": 15,
+          "id": "melee"
+        },
+        {
+          "from": 24,
+          "until": 66,
+          "action": "counter.melee",
+          "page": 15,
+          "id": "melee"
+        }
+      ],
+      "frameSha256": "46c19e2e86f088646bdfd06ebe1d8de2a1d1ab6344e9bba3cd56e1580801e6ab"
+    },
+    "RT24": {
+      "dom": "slide-14",
+      "slot": 15,
+      "group": "counter",
+      "variant": "공통",
+      "mode": "melee",
+      "branch": 1,
+      "first": -55,
+      "last": 66,
+      "clipEnd": null,
+      "sequence": [
+        "blink.success",
+        "counter.melee"
+      ],
+      "prelude": {
+        "from": -55,
+        "until": 0,
+        "action": "blink",
+        "page": 14,
+        "id": "branchB"
+      },
+      "timeline": [
+        {
+          "from": 0,
+          "until": 24,
+          "action": "blink.success",
+          "page": 15,
+          "id": "melee"
+        },
+        {
+          "from": 24,
+          "until": 66,
+          "action": "counter.melee",
+          "page": 15,
+          "id": "melee"
+        }
+      ],
+      "frameSha256": "65a93e2eaa36e57e6586d6412e4adfec61d1b2bc7cc250db9845921422b5ff7a"
+    },
+    "RT25": {
+      "dom": "slide-14",
+      "slot": 15,
+      "group": "counter",
+      "variant": "공통",
+      "mode": "ranged",
+      "branch": 0,
+      "first": -55,
+      "last": 93,
+      "clipEnd": null,
+      "sequence": [
+        "blink.success",
+        "counter.ranged"
+      ],
+      "prelude": {
+        "from": -55,
+        "until": 0,
+        "action": "blink",
+        "page": 14,
+        "id": "branchA"
+      },
+      "timeline": [
+        {
+          "from": 0,
+          "until": 24,
+          "action": "blink.success",
+          "page": 15,
+          "id": "ranged"
+        },
+        {
+          "from": 24,
+          "until": 93,
+          "action": "counter.ranged",
+          "page": 15,
+          "id": "ranged"
+        }
+      ],
+      "frameSha256": "0bd6458bfb21e509f0008c654d9e0001dd0a77460f02960c1728a2d7711f1cb0"
+    },
+    "RT26": {
+      "dom": "slide-14",
+      "slot": 15,
+      "group": "counter",
+      "variant": "공통",
+      "mode": "ranged",
+      "branch": 1,
+      "first": -55,
+      "last": 93,
+      "clipEnd": null,
+      "sequence": [
+        "blink.success",
+        "counter.ranged"
+      ],
+      "prelude": {
+        "from": -55,
+        "until": 0,
+        "action": "blink",
+        "page": 14,
+        "id": "branchB"
+      },
+      "timeline": [
+        {
+          "from": 0,
+          "until": 24,
+          "action": "blink.success",
+          "page": 15,
+          "id": "ranged"
+        },
+        {
+          "from": 24,
+          "until": 93,
+          "action": "counter.ranged",
+          "page": 15,
+          "id": "ranged"
+        }
+      ],
+      "frameSha256": "edf691fa787698a59a021ac02d421dc080b10697a82ec1e2adcac7223978a84a"
+    },
+    "RT27": {
+      "dom": "slide-15",
+      "slot": 16,
+      "group": "expiry",
+      "variant": "공통",
+      "mode": "branchA",
+      "branch": 0,
+      "first": -72,
+      "last": 90,
+      "clipEnd": null,
+      "sequence": [
+        "blink.expiry"
+      ],
+      "prelude": {
+        "from": -72,
+        "until": 0,
+        "action": "blink",
+        "page": 14,
+        "id": "branchA"
+      },
+      "timeline": [
+        {
+          "from": 0,
+          "until": 90,
+          "action": "blink.expiry",
+          "page": 16,
+          "id": "branchA"
+        }
+      ],
+      "frameSha256": "f0eb7e8a34244a0691aef6d5bdcf98f6b37ab065de4327ec812dd6e96516da41"
+    },
+    "RT28": {
+      "dom": "slide-15",
+      "slot": 16,
+      "group": "expiry",
+      "variant": "공통",
+      "mode": "branchB",
+      "branch": 1,
+      "first": -72,
+      "last": 90,
+      "clipEnd": null,
+      "sequence": [
+        "blink.expiry"
+      ],
+      "prelude": {
+        "from": -72,
+        "until": 0,
+        "action": "blink",
+        "page": 14,
+        "id": "branchB"
+      },
+      "timeline": [
+        {
+          "from": 0,
+          "until": 90,
+          "action": "blink.expiry",
+          "page": 16,
+          "id": "branchB"
+        }
+      ],
+      "frameSha256": "303cc85aa220453d84e23184b7615444d5252684b84686493661bcac9f42080b"
+    },
+    "RT29": {
+      "dom": "slide-17",
+      "slot": 18,
+      "group": "intro",
+      "variant": "공통",
+      "mode": "normal",
+      "branch": 0,
+      "first": 0,
+      "last": 84,
+      "clipEnd": null,
+      "sequence": [
+        "intro"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 84,
+          "action": "intro",
+          "page": 18,
+          "id": "normal"
+        }
+      ],
+      "frameSha256": "f6827f261519c49b9f2d30bef99f3cfcc1751c21405dc055928670f24d4db00b"
+    },
+    "RT30": {
+      "dom": "slide-17",
+      "slot": 18,
+      "group": "intro",
+      "variant": "공통",
+      "mode": "swap1",
+      "branch": 0,
+      "first": 0,
+      "last": 84,
+      "clipEnd": null,
+      "sequence": [
+        "intro"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 84,
+          "action": "intro",
+          "page": 18,
+          "id": "swap1"
+        }
+      ],
+      "frameSha256": "50a4a3e1f3d11715d08fbecf1e4e3d86cf9e2d1c0a7ee76e0f980eccd069e141"
+    },
+    "RT31": {
+      "dom": "slide-18",
+      "slot": 19,
+      "group": "resonance",
+      "variant": "공통",
+      "mode": "normal",
+      "branch": 0,
+      "first": 0,
+      "last": 48,
+      "clipEnd": null,
+      "sequence": [
+        "skill"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 48,
+          "action": "skill",
+          "page": 19,
+          "id": "normal"
+        }
+      ],
+      "frameSha256": "13270e88f3b1bb6268790f658da8d288bb8297200bbaf4e4a9a9fcc6770fceee"
+    },
+    "RT32": {
+      "dom": "slide-18",
+      "slot": 19,
+      "group": "resonance",
+      "variant": "공통",
+      "mode": "swap1",
+      "branch": 0,
+      "first": 0,
+      "last": 48,
+      "clipEnd": null,
+      "sequence": [
+        "skill"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 48,
+          "action": "skill",
+          "page": 19,
+          "id": "swap1"
+        }
+      ],
+      "frameSha256": "3b2ec9e1417127a9335a522d183f8b4bfb4cc430534a94b591f416a518689572"
+    },
+    "RT33": {
+      "dom": "slide-19",
+      "slot": 20,
+      "group": "stance",
+      "variant": "공통",
+      "mode": "normal",
+      "branch": 0,
+      "first": 0,
+      "last": 48,
+      "clipEnd": null,
+      "sequence": [
+        "heavy"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 48,
+          "action": "heavy",
+          "page": 20,
+          "id": "normal"
+        }
+      ],
+      "frameSha256": "98da6fdf908c2cb32ff499e474e2269fd3677043b07227bf78ad3ab635779e75"
+    },
+    "RT34": {
+      "dom": "slide-19",
+      "slot": 20,
+      "group": "stance",
+      "variant": "공통",
+      "mode": "swap1",
+      "branch": 0,
+      "first": 0,
+      "last": 48,
+      "clipEnd": null,
+      "sequence": [
+        "heavy"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 48,
+          "action": "heavy",
+          "page": 20,
+          "id": "swap1"
+        }
+      ],
+      "frameSha256": "15c00bd4abef0192f25c2da65a8398ba41a8c8ad6f9ea67bf137c7d47cf61c7a"
+    },
+    "RT35": {
+      "dom": "slide-20",
+      "slot": 21,
+      "group": "melee.1",
+      "variant": "공통",
+      "mode": "normal",
+      "branch": 0,
+      "first": 0,
+      "last": 120,
+      "clipEnd": null,
+      "sequence": [
+        "melee.1"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 120,
+          "action": "melee.1",
+          "page": 21,
+          "id": "normal"
+        }
+      ],
+      "frameSha256": "470b2e7421ff2973a987370ced729b046e5cf81ca8c67b2cca4017546f6fbb45"
+    },
+    "RT36": {
+      "dom": "slide-20",
+      "slot": 21,
+      "group": "melee.1",
+      "variant": "공통",
+      "mode": "swap1",
+      "branch": 0,
+      "first": 0,
+      "last": 120,
+      "clipEnd": null,
+      "sequence": [
+        "melee.1"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 120,
+          "action": "melee.1",
+          "page": 21,
+          "id": "swap1"
+        }
+      ],
+      "frameSha256": "ef3d60b6148a631e7767090aec8b46174c220fa56b4f57832038f75ede0994db"
+    },
+    "RT37": {
+      "dom": "slide-21",
+      "slot": 22,
+      "group": "melee.2",
+      "variant": "공통",
+      "mode": "normal",
+      "branch": 0,
+      "first": 0,
+      "last": 126,
+      "clipEnd": null,
+      "sequence": [
+        "melee.2"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 126,
+          "action": "melee.2",
+          "page": 22,
+          "id": "normal"
+        }
+      ],
+      "frameSha256": "73a1a765d96ee71c35224da1566a16bc264b56ac050838471f118207d4e050da"
+    },
+    "RT38": {
+      "dom": "slide-21",
+      "slot": 22,
+      "group": "melee.2",
+      "variant": "공통",
+      "mode": "swap1",
+      "branch": 0,
+      "first": 0,
+      "last": 126,
+      "clipEnd": null,
+      "sequence": [
+        "melee.2"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 126,
+          "action": "melee.2",
+          "page": 22,
+          "id": "swap1"
+        }
+      ],
+      "frameSha256": "ca251606e51691105777707d7a439a06e2462326e569ea05b80a14403bdae9e9"
+    },
+    "RT39": {
+      "dom": "slide-22",
+      "slot": 23,
+      "group": "melee.3",
+      "variant": "공통",
+      "mode": "normal",
+      "branch": 0,
+      "first": 0,
+      "last": 132,
+      "clipEnd": null,
+      "sequence": [
+        "melee.3"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 132,
+          "action": "melee.3",
+          "page": 23,
+          "id": "normal"
+        }
+      ],
+      "frameSha256": "ff32191b7fb96320a7b2397f2ca39f659b9d2d7d338828c3ea19ceed161c0425"
+    },
+    "RT40": {
+      "dom": "slide-22",
+      "slot": 23,
+      "group": "melee.3",
+      "variant": "공통",
+      "mode": "swap1",
+      "branch": 0,
+      "first": 0,
+      "last": 132,
+      "clipEnd": null,
+      "sequence": [
+        "melee.3"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 132,
+          "action": "melee.3",
+          "page": 23,
+          "id": "swap1"
+        }
+      ],
+      "frameSha256": "d955d00ca01ad00eb0dde0813e217db46790acc32f660d3db4bc9391691a3ddb"
+    },
+    "RT41": {
+      "dom": "slide-23",
+      "slot": 24,
+      "group": "melee.4",
+      "variant": "공통",
+      "mode": "normal",
+      "branch": 0,
+      "first": 0,
+      "last": 132,
+      "clipEnd": null,
+      "sequence": [
+        "melee.4"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 132,
+          "action": "melee.4",
+          "page": 24,
+          "id": "normal"
+        }
+      ],
+      "frameSha256": "3a4a12860c0f73081d8942b03c117e64bb2e11b5bffd455e3cab9c0f1bc85384"
+    },
+    "RT42": {
+      "dom": "slide-23",
+      "slot": 24,
+      "group": "melee.4",
+      "variant": "공통",
+      "mode": "swap1",
+      "branch": 0,
+      "first": 0,
+      "last": 132,
+      "clipEnd": null,
+      "sequence": [
+        "melee.4"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 132,
+          "action": "melee.4",
+          "page": 24,
+          "id": "swap1"
+        }
+      ],
+      "frameSha256": "2830ae4bfc3db9205324e69c9ce7a56161fa0ec686c230c3a57cdd78cfcf7e25"
+    },
+    "RT43": {
+      "dom": "slide-24",
+      "slot": 25,
+      "group": "melee.5",
+      "variant": "공통",
+      "mode": "normal",
+      "branch": 0,
+      "first": 0,
+      "last": 180,
+      "clipEnd": null,
+      "sequence": [
+        "melee.5"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 180,
+          "action": "melee.5",
+          "page": 25,
+          "id": "normal"
+        }
+      ],
+      "frameSha256": "0f028bc8b16d8a6d991a8a7594ded59d9a7bb7e90ccf3e3aff2293333951bf9d"
+    },
+    "RT44": {
+      "dom": "slide-24",
+      "slot": 25,
+      "group": "melee.5",
+      "variant": "공통",
+      "mode": "swap1",
+      "branch": 0,
+      "first": 0,
+      "last": 180,
+      "clipEnd": null,
+      "sequence": [
+        "melee.5"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 180,
+          "action": "melee.5",
+          "page": 25,
+          "id": "swap1"
+        }
+      ],
+      "frameSha256": "39b8289faf5c190e287e89bbd73cd07a939c57bfffb6b9a658e63c0605071c99"
+    },
+    "RT45": {
+      "dom": "slide-25",
+      "slot": 26,
+      "group": "ranged.12",
+      "variant": "공통",
+      "mode": "normal",
+      "branch": 0,
+      "first": 0,
+      "last": 145,
+      "clipEnd": null,
+      "sequence": [
+        "ranged.1",
+        "ranged.2"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 30,
+          "action": "ranged.1",
+          "page": 26,
+          "id": "normal"
+        },
+        {
+          "from": 30,
+          "until": 145,
+          "action": "ranged.2",
+          "page": 26,
+          "id": "normal"
+        }
+      ],
+      "frameSha256": "19991043ca893e3f50d3ba1e30240d4aa0bdb8815dfd93eff465f85cfceb382e"
+    },
+    "RT46": {
+      "dom": "slide-25",
+      "slot": 26,
+      "group": "ranged.12",
+      "variant": "공통",
+      "mode": "solo",
+      "branch": 0,
+      "first": 0,
+      "last": 115,
+      "clipEnd": null,
+      "sequence": [
+        "ranged.1"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 115,
+          "action": "ranged.1",
+          "page": 26,
+          "id": "solo"
+        }
+      ],
+      "frameSha256": "3714e015b1efcb0c6ca98433330258d3454406bf6acb367ef3d3254111983e32"
+    },
+    "RT47": {
+      "dom": "slide-25",
+      "slot": 26,
+      "group": "ranged.12",
+      "variant": "공통",
+      "mode": "swap1",
+      "branch": 0,
+      "first": 0,
+      "last": 115,
+      "clipEnd": null,
+      "sequence": [
+        "ranged.1"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 115,
+          "action": "ranged.1",
+          "page": 26,
+          "id": "swap1"
+        }
+      ],
+      "frameSha256": "41c57218d334af34884c45272d49c9c7a109fb1ecbf2925cfc8dcd498b909766"
+    },
+    "RT48": {
+      "dom": "slide-25",
+      "slot": 26,
+      "group": "ranged.12",
+      "variant": "공통",
+      "mode": "swap2",
+      "branch": 0,
+      "first": 0,
+      "last": 145,
+      "clipEnd": null,
+      "sequence": [
+        "ranged.1",
+        "ranged.2"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 30,
+          "action": "ranged.1",
+          "page": 26,
+          "id": "swap2"
+        },
+        {
+          "from": 30,
+          "until": 145,
+          "action": "ranged.2",
+          "page": 26,
+          "id": "swap2"
+        }
+      ],
+      "frameSha256": "1ed541af662964b596c462f441b803f77545cf06e2b4c5d4b79fd941f7ce18dd"
+    },
+    "RT49": {
+      "dom": "slide-26",
+      "slot": 27,
+      "group": "ranged.34",
+      "variant": "공통",
+      "mode": "normal",
+      "branch": 0,
+      "first": 0,
+      "last": 213,
+      "clipEnd": null,
+      "sequence": [
+        "ranged.3",
+        "ranged.4"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 48,
+          "action": "ranged.3",
+          "page": 27,
+          "id": "normal"
+        },
+        {
+          "from": 48,
+          "until": 213,
+          "action": "ranged.4",
+          "page": 27,
+          "id": "normal"
+        }
+      ],
+      "frameSha256": "80467db0fbc1c86f1070ffe7d8c7ae1c19f88f8184727a57e6c4aaf540249c97"
+    },
+    "RT50": {
+      "dom": "slide-26",
+      "slot": 27,
+      "group": "ranged.34",
+      "variant": "공통",
+      "mode": "solo",
+      "branch": 0,
+      "first": 0,
+      "last": 165,
+      "clipEnd": null,
+      "sequence": [
+        "ranged.3"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 165,
+          "action": "ranged.3",
+          "page": 27,
+          "id": "solo"
+        }
+      ],
+      "frameSha256": "3d2562f33e4bf1d7ca9f30d859793e4b48900991f2bcc530a30d726adbbbd9a9"
+    },
+    "RT51": {
+      "dom": "slide-26",
+      "slot": 27,
+      "group": "ranged.34",
+      "variant": "공통",
+      "mode": "swap1",
+      "branch": 0,
+      "first": 0,
+      "last": 165,
+      "clipEnd": null,
+      "sequence": [
+        "ranged.3"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 165,
+          "action": "ranged.3",
+          "page": 27,
+          "id": "swap1"
+        }
+      ],
+      "frameSha256": "149e83f972d79246f539d810250043fa65185101605c58cb8ed280ff4c51df30"
+    },
+    "RT52": {
+      "dom": "slide-26",
+      "slot": 27,
+      "group": "ranged.34",
+      "variant": "공통",
+      "mode": "swap2",
+      "branch": 0,
+      "first": 0,
+      "last": 213,
+      "clipEnd": null,
+      "sequence": [
+        "ranged.3",
+        "ranged.4"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 48,
+          "action": "ranged.3",
+          "page": 27,
+          "id": "swap2"
+        },
+        {
+          "from": 48,
+          "until": 213,
+          "action": "ranged.4",
+          "page": 27,
+          "id": "swap2"
+        }
+      ],
+      "frameSha256": "9040f860543ad1a93ed2e06c3e9053700b40c830286266d80f1319e55e4a6048"
+    },
+    "RT53": {
+      "dom": "slide-27",
+      "slot": 28,
+      "group": "ranged.5",
+      "variant": "공통",
+      "mode": "normal",
+      "branch": 0,
+      "first": 0,
+      "last": 165,
+      "clipEnd": null,
+      "sequence": [
+        "ranged.5"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 165,
+          "action": "ranged.5",
+          "page": 28,
+          "id": "normal"
+        }
+      ],
+      "frameSha256": "2eb759ecdeaf8cf404371e6a8197a2747b4d3a2a5e90cda7e2c548f9ea4f53c6"
+    },
+    "RT54": {
+      "dom": "slide-27",
+      "slot": 28,
+      "group": "ranged.5",
+      "variant": "공통",
+      "mode": "swap1",
+      "branch": 0,
+      "first": 0,
+      "last": 165,
+      "clipEnd": null,
+      "sequence": [
+        "ranged.5"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 165,
+          "action": "ranged.5",
+          "page": 28,
+          "id": "swap1"
+        }
+      ],
+      "frameSha256": "67d138502a68e1ecda9625d42e1a5e466b084ab06ad162a103c189f9ed183185"
+    },
+    "RT55": {
+      "dom": "slide-28",
+      "slot": 29,
+      "group": "liberation",
+      "variant": "공통",
+      "mode": "normal",
+      "branch": 0,
+      "first": 0,
+      "last": 150,
+      "clipEnd": null,
+      "sequence": [
+        "liberation"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 150,
+          "action": "liberation",
+          "page": 29,
+          "id": "normal"
+        }
+      ],
+      "frameSha256": "b1e47c015620b83e7cb484dc8043de01033f54725eab6a755f78bc0526c3255a"
+    },
+    "RT56": {
+      "dom": "slide-29",
+      "slot": 30,
+      "group": "enhanced.12",
+      "variant": "공통",
+      "mode": "normal",
+      "branch": 0,
+      "first": 0,
+      "last": 87,
+      "clipEnd": null,
+      "sequence": [
+        "enhanced.1",
+        "enhanced.2"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 36,
+          "action": "enhanced.1",
+          "page": 30,
+          "id": "normal"
+        },
+        {
+          "from": 36,
+          "until": 87,
+          "action": "enhanced.2",
+          "page": 30,
+          "id": "normal"
+        }
+      ],
+      "frameSha256": "7557b288fda5cddd56ca6563cf44dc17b042af8fc53fd6216bdad19898708ad5"
+    },
+    "RT57": {
+      "dom": "slide-29",
+      "slot": 30,
+      "group": "enhanced.12",
+      "variant": "공통",
+      "mode": "solo",
+      "branch": 0,
+      "first": 0,
+      "last": 42,
+      "clipEnd": null,
+      "sequence": [
+        "enhanced.1"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 42,
+          "action": "enhanced.1",
+          "page": 30,
+          "id": "solo"
+        }
+      ],
+      "frameSha256": "567e5429e115f41a9d22d4ec2774401e0cc21857c6d71cb5bacfd196f77fcdd3"
+    },
+    "RT58": {
+      "dom": "slide-29",
+      "slot": 30,
+      "group": "enhanced.12",
+      "variant": "공통",
+      "mode": "swap1",
+      "branch": 0,
+      "first": 0,
+      "last": 42,
+      "clipEnd": null,
+      "sequence": [
+        "enhanced.1"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 42,
+          "action": "enhanced.1",
+          "page": 30,
+          "id": "swap1"
+        }
+      ],
+      "frameSha256": "df2ca16dc1c1a63175a4c661edffd11da2a3f3e7ef6ffd0024725a747909e5fa"
+    },
+    "RT59": {
+      "dom": "slide-29",
+      "slot": 30,
+      "group": "enhanced.12",
+      "variant": "공통",
+      "mode": "swap2",
+      "branch": 0,
+      "first": 0,
+      "last": 87,
+      "clipEnd": null,
+      "sequence": [
+        "enhanced.1",
+        "enhanced.2"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 36,
+          "action": "enhanced.1",
+          "page": 30,
+          "id": "swap2"
+        },
+        {
+          "from": 36,
+          "until": 87,
+          "action": "enhanced.2",
+          "page": 30,
+          "id": "swap2"
+        }
+      ],
+      "frameSha256": "4ded2ebc540d2e42c0f9ddf349066787142bfb82ed8ccafc5a9e162ee1d2302e"
+    },
+    "RT60": {
+      "dom": "slide-30",
+      "slot": 31,
+      "group": "enhanced.34",
+      "variant": "공통",
+      "mode": "normal",
+      "branch": 0,
+      "first": 0,
+      "last": 103,
+      "clipEnd": null,
+      "sequence": [
+        "enhanced.3",
+        "enhanced.4"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 40,
+          "action": "enhanced.3",
+          "page": 31,
+          "id": "normal"
+        },
+        {
+          "from": 40,
+          "until": 103,
+          "action": "enhanced.4",
+          "page": 31,
+          "id": "normal"
+        }
+      ],
+      "frameSha256": "6c8c55583a771d3b339e3646c0e5e7aa0c30f636c573598323047d6eb2dd8f7e"
+    },
+    "RT61": {
+      "dom": "slide-30",
+      "slot": 31,
+      "group": "enhanced.34",
+      "variant": "공통",
+      "mode": "solo",
+      "branch": 0,
+      "first": 0,
+      "last": 51,
+      "clipEnd": null,
+      "sequence": [
+        "enhanced.3"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 51,
+          "action": "enhanced.3",
+          "page": 31,
+          "id": "solo"
+        }
+      ],
+      "frameSha256": "1023a53082f6a56e545a27f7dfa26b490dc6fc1b1e95276b7c66dff3c72c6985"
+    },
+    "RT62": {
+      "dom": "slide-30",
+      "slot": 31,
+      "group": "enhanced.34",
+      "variant": "공통",
+      "mode": "swap1",
+      "branch": 0,
+      "first": 0,
+      "last": 51,
+      "clipEnd": null,
+      "sequence": [
+        "enhanced.3"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 51,
+          "action": "enhanced.3",
+          "page": 31,
+          "id": "swap1"
+        }
+      ],
+      "frameSha256": "5991c83a3bf20172e4b08bbd1ea90480f32a6f619f990c3f81c1e5a28d506168"
+    },
+    "RT63": {
+      "dom": "slide-30",
+      "slot": 31,
+      "group": "enhanced.34",
+      "variant": "공통",
+      "mode": "swap2",
+      "branch": 0,
+      "first": 0,
+      "last": 103,
+      "clipEnd": null,
+      "sequence": [
+        "enhanced.3",
+        "enhanced.4"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 40,
+          "action": "enhanced.3",
+          "page": 31,
+          "id": "swap2"
+        },
+        {
+          "from": 40,
+          "until": 103,
+          "action": "enhanced.4",
+          "page": 31,
+          "id": "swap2"
+        }
+      ],
+      "frameSha256": "025ce0786a72bf3403a4b0e7ed75c505e5d2bd7ce0de93193668a356560183d5"
+    },
+    "RT64": {
+      "dom": "slide-31",
+      "slot": 32,
+      "group": "enhanced.5",
+      "variant": "공통",
+      "mode": "normal",
+      "branch": 0,
+      "first": 0,
+      "last": 66,
+      "clipEnd": null,
+      "sequence": [
+        "enhanced.5"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 66,
+          "action": "enhanced.5",
+          "page": 32,
+          "id": "normal"
+        }
+      ],
+      "frameSha256": "9a7ab1a3292a2a48a8f478b9c92555d12fc8c3d0aa9ec7660275930892907ce8"
+    },
+    "RT65": {
+      "dom": "slide-31",
+      "slot": 32,
+      "group": "enhanced.5",
+      "variant": "공통",
+      "mode": "swap1",
+      "branch": 0,
+      "first": 0,
+      "last": 66,
+      "clipEnd": null,
+      "sequence": [
+        "enhanced.5"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 66,
+          "action": "enhanced.5",
+          "page": 32,
+          "id": "swap1"
+        }
+      ],
+      "frameSha256": "11f9d2151cea01808e16e8ca908806bc38a90e911a125726d80ba1d51df01dbc"
+    },
+    "RT66": {
+      "dom": "slide-32",
+      "slot": 33,
+      "group": "outro",
+      "variant": "공통",
+      "mode": "outro",
+      "branch": 0,
+      "first": 0,
+      "last": 100,
+      "clipEnd": null,
+      "sequence": [
+        "outro"
+      ],
+      "timeline": [
+        {
+          "from": 0,
+          "until": 100,
+          "action": "outro",
+          "page": 33,
+          "id": "outro"
+        }
+      ],
+      "frameSha256": "ff2672be0b4aaf7fa0827f7a87c1dc218f54d5cb2458aa058410035f7ff30824"
+    }
+  },
+  "checkedFrames": 9831
+}
