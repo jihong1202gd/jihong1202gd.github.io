@@ -2,7 +2,7 @@
 *{font-family:'Pretendard',-apple-system,sans-serif;box-sizing:border-box}
 html,body{margin:0;background:#fff;overflow:hidden;width:100%;height:100%}
 .tool-canvas{position:absolute;width:1720px;height:768.5px;display:flex;flex-direction:column;transform-origin:top left;transform:scale(var(--tool-scale,1));user-select:none}
-@font-face{font-family:'Noto Sans KR';src:url('assets/fonts/NotoSansKR-VF.ttf') format('truetype');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Noto Sans KR';src:url('./assets/fonts/NotoSansKR-VF.018174e8cdd366af.ttf') format('truetype');font-weight:100 900;font-display:swap}
 .tool-title-row{display:flex;align-items:center;gap:16px}
 .tool-help-open{flex:none;padding:6px 12px;border:1px solid #a85b55;border-radius:6px;background:#fff;color:#a85b55;font:800 13px 'Noto Sans KR',sans-serif;cursor:pointer}
 .tool-help-open.is-guide-closed{color:#7d3f3a;animation:var(--tool-help-attention,tool-help-attention 2s ease-in-out infinite)}
@@ -32,7 +32,7 @@ html,body{margin:0;background:#fff;overflow:hidden;width:100%;height:100%}
 .tool-help button:focus-visible,.tool-help-open:focus-visible{outline:3px solid #a85b55;outline-offset:2px}
 @media(max-width:760px){:root{--help-name-width:110px;--help-row-gap:10px;--help-key-columns:minmax(0,1fr);--help-key-gap:2px}}
 @media print{.tool-help,.tool-help-open{display:none}}
-</style></head><body><div class="tool-canvas" tabindex="0" aria-label="시뮬레이터 조작 영역"><div style="flex: 1; background: #16161e; border-radius: 20px; padding: 35px; display: flex; flex-direction: column; gap: 30px; box-shadow: inset 0 0 50px rgba(0,0,0,0.5); border: 1px solid #2a2a35; min-height: 0;">
+</style></head><body><div inert class="tool-canvas" tabindex="0" aria-label="시뮬레이터 조작 영역"><div style="flex: 1; background: #16161e; border-radius: 20px; padding: 35px; display: flex; flex-direction: column; gap: 30px; box-shadow: inset 0 0 50px rgba(0,0,0,0.5); border: 1px solid #2a2a35; min-height: 0;">
 <div style="background: #1f1f2e; padding: 20px 30px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #333; flex-shrink: 0; box-shadow: 0 10px 20px rgba(0,0,0,0.2);">
 <div style="display: flex; flex-direction: column; gap: 8px;">
 <div class="tool-title-row"><span style="font-size: 22px; font-weight: 900; color: #a855f7; letter-spacing: 1px;">🎮 교대·입력 관계를 살펴보는 도구 <span style="font-size:16px; color:#6b7280;">(천천히 진행)</span></span><button class="tool-help-open" type="button" aria-haspopup="dialog" aria-controls="tool-help">조작법</button></div>
@@ -150,6 +150,62 @@ html,body{margin:0;background:#fff;overflow:hidden;width:100%;height:100%}
 </div>
 </div>
 </div></div><script>
+
+class EnginePermission {
+  ready=false;
+  running=false;
+  begin(){
+    if(!this.ready || document.hidden || document.getElementById("tool-help")?.open) return false;
+    this.running=true;
+    return true;
+  }
+  suspend(){ this.ready=false; this.running=false; }
+  resume(){ this.ready=true; }
+  async prepare(onReady){
+    const notify=state => {
+      if(parent!==window) parent.postMessage({type:"switch-tool-preparation",state},"*");
+    };
+    let delay=500;
+    for(;;){
+      try{
+        const fonts=await document.fonts.load('800 18px "Noto Sans KR"');
+        if(!fonts.length) throw new Error("The help font is unavailable");
+        updateDodgeUI();
+        renderDOM();
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        this.resume();
+        onReady();
+        return;
+      } catch {
+        if(parent!==window){ notify("failed"); return; }
+        await new Promise(resolve=>setTimeout(resolve,delay));
+        delay=Math.min(delay*2,60000);
+        try {
+          const fallback=new FontFace('Noto Sans KR','url("./assets/fonts/NotoSansKR-VF.018174e8cdd366af.ttf")',{weight:'100 900'});
+          document.fonts.add(await fallback.load());
+        } catch {}
+      }
+    }
+  }
+}
+const enginePermission=new EnginePermission();
+window.addEventListener("keydown",event=>{
+  if((!enginePermission.ready || event.repeat) && ["1","2","q","e","r","shift"].includes(event.key.toLowerCase())){
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+},true);
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){enginePermission.running=false;cancelAttack();}
+});
+window.addEventListener("pointerdown",event=>{
+  if(!enginePermission.ready && event.target.closest(".tool-canvas")) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+},true);
+
+
 let engineTimer = null;
 let worldTimeScale = 1.0;
 
@@ -173,6 +229,7 @@ function getActiveChar() {
 }
 
 function triggerSwap(targetId) {
+    if (!enginePermission.begin()) return;
     let current = getActiveChar();
     if (current.currentAction === '공명해방 (R)') return;
     if (vulnerableTimer > 0) return; 
@@ -194,6 +251,10 @@ function triggerSwap(targetId) {
 function startEngine() {
     if (engineTimer) return;
     function updateFrame() {
+        if (!enginePermission.running || document.hidden || document.getElementById("tool-help")?.open) {
+            requestAnimationFrame(updateFrame);
+            return;
+        }
         if (timeStopTimer > 0) {
             timeStopTimer--;
             document.getElementById('timestop-alert').style.opacity = '1';
@@ -292,6 +353,7 @@ function executePCAction(c, actionType) {
 }
 
 function triggerAction(action) {
+    if (!enginePermission.begin()) return;
     let c = getActiveChar();
 
     if (c.currentAction === '공명해방 (R)' && action !== 'ULTIMATE') return;
@@ -649,6 +711,9 @@ guide.querySelector('.tool-help-close').addEventListener('click',closeHelp);
 helpOpener.addEventListener('click',openHelp);
 window.addEventListener('message',e=>{
  if(e.source!==parent||!e.data||e.data.type!=='switch-tool-help')return;
+ if(e.data.action==='suspend'){ enginePermission.suspend(); cancelAttack(); canvas.inert=true; return; }
+ if(e.data.action==='resume'){ enginePermission.resume(); canvas.inert=guide.open; return; }
+ if(!enginePermission.ready) return;
  if(e.data.action==='activate'&&!activated)openHelp();
  else if(e.data.action==='open')openHelp();
 });
@@ -671,6 +736,10 @@ window.addEventListener('mousedown',e=>{
  if(!e.target.closest('button,select'))needsFreshPress=false;
 },true);
 window.addEventListener('mouseup',e=>{if(guide.open||needsFreshPress)e.stopImmediatePropagation();},true);
-if(embedded)send('ready');else openHelp();
+enginePermission.prepare(() => {
+ canvas.inert=false;
+ if(embedded) parent.postMessage({type:"switch-tool-preparation",state:"prepared"},"*");
+ else openHelp();
+});
 })();
 </script></body></html>
