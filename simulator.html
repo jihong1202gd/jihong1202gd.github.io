@@ -2,7 +2,9 @@
 *{font-family:'Pretendard',-apple-system,sans-serif;box-sizing:border-box}
 html,body{margin:0;background:#fff;overflow:hidden;width:100%;height:100%}
 .tool-canvas{position:absolute;width:1720px;height:768.5px;display:flex;flex-direction:column;transform-origin:top left;transform:scale(var(--tool-scale,1));user-select:none}
-@font-face{font-family:'Noto Sans KR';src:url('./assets/fonts/NotoSansKR-VF.018174e8cdd366af.ttf') format('truetype');font-weight:100 900;font-display:swap}
+@font-face{font-family:"Noto Sans KR";src:url("./assets/fonts/noto-sim-600.3b516a47a12dfccd.woff2") format("woff2");font-style:normal;font-weight:600;font-display:swap}
+@font-face{font-family:"Noto Sans KR";src:url("./assets/fonts/noto-sim-800.09f8c5484b576778.woff2") format("woff2");font-style:normal;font-weight:800;font-display:swap}
+@font-face{font-family:"Noto Sans KR";src:url("./assets/fonts/noto-sim-900.830109549b92fc66.woff2") format("woff2");font-style:normal;font-weight:900;font-display:swap}
 .tool-title-row{display:flex;align-items:center;gap:16px}
 .tool-help-open{flex:none;padding:6px 12px;border:1px solid #a85b55;border-radius:6px;background:#fff;color:#a85b55;font:800 13px 'Noto Sans KR',sans-serif;cursor:pointer}
 .tool-help-open.is-guide-closed{color:#7d3f3a;animation:var(--tool-help-attention,tool-help-attention 2s ease-in-out infinite)}
@@ -181,7 +183,7 @@ class EnginePermission {
         await new Promise(resolve=>setTimeout(resolve,delay));
         delay=Math.min(delay*2,60000);
         try {
-          const fallback=new FontFace('Noto Sans KR','url("./assets/fonts/NotoSansKR-VF.018174e8cdd366af.ttf")',{weight:'100 900'});
+          const fallback=new FontFace('Noto Sans KR','url("./assets/fonts/noto-sim-800.09f8c5484b576778.woff2")',{weight:'800'});
           document.fonts.add(await fallback.load());
         } catch {}
       }

@@ -534,7 +534,6 @@
       }
       const run = () => {
         for (const route of routes) hint(route, "document");
-        hint("./assets/fonts/noto-kr.4902754724041c74.woff2", "font");
       };
       if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 1800 });
       else setTimeout(run, 400);

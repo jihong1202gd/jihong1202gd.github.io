@@ -429,7 +429,7 @@
     let shellAttempts = 0;
     const recoverTransition = (event) => {
       const node = event.target;
-      if (node?.tagName !== "SCRIPT" || !node.src || new URL(node.src).href.split("?")[0] !== new URL("/common/transition.7d665f7fc6b825dd.js", shellSource).href) return;
+      if (node?.tagName !== "SCRIPT" || !node.src || new URL(node.src).href.split("?")[0] !== new URL("/common/transition.af22d7fc24a33b46.js", shellSource).href) return;
       if (shellAttempts >= 4) {
         if (file && !window.portfolioDocumentRoute) location.replace(target.href);
         return;
