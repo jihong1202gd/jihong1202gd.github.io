@@ -1,0 +1,240 @@
+(() => {
+  const pages = [...document.querySelectorAll('body > .slide[id], .v106-page-wrap .v106-page, main.v13-main > .page, #document .bs-page, .ap-document > .ap-page')];
+  if (!pages.length) return;
+  const current = () => pages.find(page => !page.inert && !page.parentElement.inert && page.getClientRects().length && page.getBoundingClientRect().height > 0);
+  const root = document.documentElement;
+  const panel = document.createElement('div');
+  panel.id = 'paper-controls';
+  panel.hidden = true;
+  panel.innerHTML = '<nav aria-label="문서 조작"><a href="index.html">목록</a><button type="button" data-c="toc">목차</button><button type="button" data-c="prev">이전</button><output aria-label="현재 장"></output><button type="button" data-c="next">다음</button><button type="button" data-c="minus" aria-label="문서 축소">−</button><button type="button" data-c="fit" aria-label="화면에 맞추기">맞춤</button><button type="button" data-c="plus" aria-label="문서 확대">＋</button></nav>';
+  document.body.append(panel);
+  const control = name => panel.querySelector('[data-c="'+name+'"]');
+  const toc = document.querySelector('#v13-contents,#slide-toc,#contents');
+  if (!toc) control('toc').remove();
+  const levels = [1,1.5,2,2.5,3,4];
+  const most = levels.at(-1);
+  let factor = 1, panX = 0, panY = 0, enlarged, original;
+  let start, timer;
+  function active() { return window.paperDevice.matches && window.paperReader?.isReading(); }
+  function modal() { return document.querySelector('dialog[open],[role="dialog"][aria-modal="true"]:not([hidden]):not(dialog)'); }
+  function hide() { clearTimeout(timer); panel.hidden = true; }
+  function reveal() {
+    if (!active() || modal()) return hide();
+    const i = pages.indexOf(current());
+    panel.querySelector('output').value = (i+1)+' / '+pages.length;
+    control('prev').disabled = i <= 0;
+    control('next').disabled = i >= pages.length-1;
+    control('minus').disabled = factor <= 1;
+    control('plus').disabled = factor >= most;
+    control('fit').textContent = factor > 1 ? Math.round(factor*100)+'%' : '맞춤';
+    clearTimeout(timer);
+    panel.hidden = false;
+    timer = setTimeout(() => { if (!panel.matches(':focus-within') || !panel.matches(':has(:focus-visible)')) hide(); }, 4500);
+  }
+  function reset() {
+    if (enlarged) {
+      if (original) enlarged.style.setProperty('transform', original.value, original.priority);
+      else enlarged.style.removeProperty('transform');
+      enlarged.removeAttribute('data-paper-enlarged');
+    }
+    enlarged = original = null;
+    factor = 1;
+    panX = panY = 0;
+  }
+  function draw() {
+    const page = enlarged;
+    const saved = original?.value;
+    if (saved) page.style.setProperty('transform', saved, original.priority);
+    else page.style.removeProperty('transform');
+    const css = getComputedStyle(page);
+    const base = css.transform === 'none' ? '' : css.transform;
+    const [ox,oy] = css.transformOrigin.split(' ').map(parseFloat);
+    const w = page.offsetWidth, h = page.offsetHeight, z = factor;
+    const box = page.getBoundingClientRect();
+    const side = matchMedia('(orientation:portrait)').matches;
+    const scale = (side ? box.height : box.width) / w;
+    const limitX = (z-1)*w/2, limitY = (z-1)*h/2;
+    panX = Math.max(-limitX, Math.min(limitX, panX));
+    panY = Math.max(-limitY, Math.min(limitY, panY));
+    const x = (w/2-ox)*(1-z)+panX, y = (h/2-oy)*(1-z)+panY;
+    page.style.setProperty('transform', base+' translate('+x+'px,'+y+'px) scale('+z+')', 'important');
+    return scale;
+  }
+  function enlarge() {
+    if (enlarged) return true;
+    enlarged = current();
+    if (!enlarged) return false;
+    const value = enlarged.style.getPropertyValue('transform');
+    original = value ? {value,priority:enlarged.style.getPropertyPriority('transform')} : null;
+    enlarged.dataset.paperEnlarged = '';
+    return true;
+  }
+  function zoom(next) {
+    if (next <= 1) return reset();
+    if (!enlarge()) return;
+    factor = next;
+    draw();
+  }
+  panel.addEventListener('click', event => {
+    const cmd = event.target.closest('button')?.dataset.c;
+    if (!cmd || !active()) return;
+    if (cmd==='prev' || cmd==='next') { reset(); window.paperReader.turnPage(cmd==='next'?1:-1); }
+    else if (cmd==='toc') { reset(); location.hash = toc.id; }
+    else if (cmd==='fit') reset();
+    else zoom(cmd==='plus' ? levels.find(z=>z>factor+.01) ?? most : levels.findLast(z=>z<factor-.01) ?? 1);
+    reveal();
+  });
+  const interactive = 'a,button,input,textarea,select,summary,video,iframe,[role="button"],[contenteditable="true"],[data-image],[data-detail],[data-chat-detail],[data-media-kind],[data-profile-image]';
+  let menuTap, lastPointerType;
+  const pointerOptions = {capture:true, passive:true};
+  function isMenuSurface(target) {
+    return active() && !modal() && target &&
+      !target.closest('#paper-opening,#portfolio-transition,#paper-controls,dialog,label,audio,'+interactive);
+  }
+  function toggleMenu() {
+    if (panel.hidden) reveal(); else hide();
+  }
+  function movedTooFar(event) {
+    return Math.hypot(event.clientX-menuTap.x,event.clientY-menuTap.y)>12;
+  }
+  document.addEventListener('pointerdown', event => {
+    lastPointerType = event.pointerType;
+    menuTap = null;
+    if (event.pointerType !== 'touch' || !event.isPrimary || !isMenuSurface(event.target)) return;
+    if ((window.visualViewport?.scale ?? 1)>1.01) return;
+    menuTap = {id:event.pointerId, x:event.clientX, y:event.clientY, time:event.timeStamp, page:current()};
+  }, pointerOptions);
+  document.addEventListener('pointermove', event => {
+    if (event.pointerId === menuTap?.id && movedTooFar(event)) menuTap = null;
+  }, pointerOptions);
+  document.addEventListener('pointercancel', event => {
+    if (event.pointerId === menuTap?.id) menuTap = null;
+  }, pointerOptions);
+  document.addEventListener('pointerup', event => {
+    if (event.pointerId !== menuTap?.id) return;
+    const moved = movedTooFar(event);
+    const tap = menuTap;
+    menuTap = null;
+    if (moved || event.timeStamp-tap.time>450 || tap.page !== current() || (window.visualViewport?.scale ?? 1)>1.01) return;
+    if (isMenuSurface(document.elementFromPoint(event.clientX,event.clientY))) toggleMenu();
+  }, pointerOptions);
+  document.addEventListener('click', event => {
+    // WebKit may omit the compatibility click on paper, while other engines send it after pointerup.
+    if (event.detail && (event.pointerType === 'touch' || lastPointerType === 'touch')) return;
+    if (isMenuSurface(event.target)) toggleMenu();
+  });
+  // Safari paints every layer of the page again at each native pinch scale, which
+  // can use up a phone's memory. Two fingers therefore stretch the painted sheet,
+  // as the zoom buttons do, and follow the fingers at any scale between.
+  function bindPinch() {
+    const fingers = new Map();
+    let grip, lifting = false, frame = 0, lease;
+    const measure = ([a,b]) => ({
+      span: Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)),
+      x: (a.clientX+b.clientX)/2, y: (a.clientY+b.clientY)/2});
+    const allowed = touches => touches.length===2 && !modal() && (visualViewport?.scale??1)<=1.01 &&
+      [...touches].every(t=>!t.target.closest?.('nav,dialog,iframe,#paper-opening,#portfolio-transition,[data-practice-field],[data-touch-action]'));
+    // A native pinch cancels whatever the first finger had begun. Do the same.
+    function takeOver() {
+      menuTap = start = null;
+      document.dispatchEvent(new Event('reader:cancel-gesture'));
+      for (const [pointerId,target] of [...fingers])
+        target.dispatchEvent(new PointerEvent('pointercancel',{pointerId,pointerType:'touch',bubbles:true}));
+      fingers.clear();
+      lifting = true;
+    }
+    function begin(event) {
+      if (grip) event.preventDefault();
+      if (grip || !allowed(event.touches) || !enlarge()) return;
+      event.preventDefault();
+      takeOver();
+      hide();
+      const at=measure(event.touches), {box,toSheet}=sheetAxes();
+      const [x,y]=toSheet(at.x-box.x-box.width/2,at.y-box.y-box.height/2);
+      // The point of the sheet between the fingers stays between them.
+      grip={...at,toSheet,factor,fromX:x+panX,fromY:y+panY,pointX:x/factor,pointY:y/factor};
+    }
+    function move(event) {
+      if (!grip) return;
+      if (event.cancelable) event.preventDefault();
+      if (event.touches.length!==2) return;
+      const at=measure(event.touches), [x,y]=grip.toSheet(at.x-grip.x,at.y-grip.y);
+      factor=Math.max(1,Math.min(most,grip.factor*at.span/grip.span));
+      panX=grip.fromX+x-factor*grip.pointX;
+      panY=grip.fromY+y-factor*grip.pointY;
+      frame ||= requestAnimationFrame(()=>{frame=0;if(enlarged)draw();});
+    }
+    function end(event) {
+      if (grip && event.touches.length<2) {
+        grip=null;
+        if (factor<1.03) reset();
+        else if (enlarged && event.touches.length===1) startPan(event.touches[0]);
+      }
+      if (!event.touches.length) lifting=false;
+    }
+    function follow(event) {
+      if (event.pointerType!=='touch') return;
+      if (event.type==='pointerdown') fingers.set(event.pointerId,event.target);
+      else if (event.type!=='pointermove') fingers.delete(event.pointerId);
+      if (lifting && event.isTrusted) event.stopImmediatePropagation();
+    }
+    function enable(on) {
+      if (on===Boolean(lease)) return;
+      if (!on) {
+        lease.abort();lease=grip=null;lifting=false;fingers.clear();cancelAnimationFrame(frame);frame=0;
+        return;
+      }
+      lease=new AbortController();
+      const {signal}=lease, blocking={capture:true,passive:false,signal};
+      for (const type of ['pointerdown','pointermove','pointerup','pointercancel'])
+        window.addEventListener(type,follow,{capture:true,signal});
+      window.addEventListener('touchstart',begin,blocking);
+      window.addEventListener('touchmove',move,blocking);
+      for (const type of ['touchend','touchcancel']) document.addEventListener(type,end,{passive:true,signal});
+      document.addEventListener('gesturestart',event=>{if(grip)event.preventDefault();},{passive:false,signal});
+    }
+    return {enable};
+  }
+  // Zoomed sheets pan in their own reading direction even under portrait orientation lock.
+  // One screen pixel in the sheet's own reading direction and size.
+  function sheetAxes() {
+    const box=enlarged.getBoundingClientRect(), rotated=matchMedia('(orientation:portrait)').matches;
+    const scale=(rotated?box.height:box.width)/enlarged.offsetWidth/factor;
+    return {box, toSheet:(dx,dy)=>rotated?[dy/scale,-dx/scale]:[dx/scale,dy/scale]};
+  }
+  function startPan(t) {
+    start={x:t.clientX,y:t.clientY,panX,panY,toSheet:sheetAxes().toSheet};
+  }
+  document.addEventListener('touchstart', event=>{
+    start = null;
+    if (!enlarged || modal() || event.touches.length!==1 || event.target.closest('nav,dialog,#paper-opening') || (visualViewport?.scale??1)>1.01) return;
+    startPan(event.touches[0]);
+  },{passive:true});
+  document.addEventListener('touchmove',event=>{
+    if (!start || event.touches.length!==1 || !enlarged) { start=null;return; }
+    const t=event.touches[0],dx=t.clientX-start.x,dy=t.clientY-start.y;
+    if (Math.hypot(dx,dy)<5) return;
+    if(event.cancelable) event.preventDefault();
+    const [x,y]=start.toSheet(dx,dy);
+    panX=start.panX+x;
+    panY=start.panY+y;
+    draw();hide();
+  },{passive:false});
+  for (const type of ['touchend','touchcancel']) document.addEventListener(type,()=>{start=null;},{passive:true});
+  const pinch = bindPinch();
+  function sync() {
+    root.classList.toggle('paper-ui',Boolean(active()));
+    pinch.enable(Boolean(active()));
+    if (!active()) {reset();hide();}
+  }
+  addEventListener('resize',()=>{sync();if(enlarged)draw();});
+  addEventListener('hashchange',()=>{reset();if(!panel.hidden)reveal();});
+  addEventListener('popstate',()=>{reset();hide();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')hide();});
+  document.addEventListener('paper-turn',()=>{reset();hide();});
+  document.addEventListener('focusin',e=>{if(e.target.closest('dialog'))hide();});
+  window.paperDevice.addEventListener('change', sync);
+  document.addEventListener('paper-reader-ready',sync);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync,{once:true});
+  sync();
+})();
