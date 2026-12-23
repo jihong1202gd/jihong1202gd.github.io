@@ -150,7 +150,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{
 },{passive:true});
 // The index is a single fitted screen. Suppress one-finger vertical dragging
 // only at native scale, so Safari cannot pull the home composition away.
-// Range controls, text selection and native pinch/pan keep their own gestures.
+// Range controls and text selection keep their own gestures; zoom.js handles two fingers.
 let singleTouch=null;
 document.addEventListener('touchstart',event=>{
  const touch=event.touches.length===1?event.touches[0]:null;

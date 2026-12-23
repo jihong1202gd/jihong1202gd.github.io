@@ -2,6 +2,9 @@
 :root{color-scheme:light;--pink:#ed326e;--orange:#ffb40d;--ink:#35323c;--muted:#8a7d88;--safe-top:env(safe-area-inset-top,0px);--safe-right:env(safe-area-inset-right,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px)}
 .background-shell{position:absolute;inset:0;z-index:0;pointer-events:none;container-type:inline-size}
  .mobile-surface{display:contents}
+/* Keep a stretched list from widening the page. */
+.surface-window[data-zoomed]{overflow:hidden;overflow:clip}
+@media(pointer:coarse) and (max-width:700px),(hover:none) and (pointer:coarse){.surface-window[data-pinch],#index-entry-transition{touch-action:pan-x pan-y}}
 @media(max-width:700px),(hover:none) and (pointer:coarse){
  :root{height:auto;overflow:visible;overscroll-behavior-y:none;scrollbar-width:none;--body-position:relative;--body-inset:auto;--body-overflow:visible;--stable-fit-height:100svh;--surface-large-height:100lvh;--browser-background:transparent;--content-edge-gap:16px}
  :root::-webkit-scrollbar{display:none;width:0;height:0}

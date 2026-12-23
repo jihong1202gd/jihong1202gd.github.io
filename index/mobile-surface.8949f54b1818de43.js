@@ -17,9 +17,10 @@ function update(){
  }
  const page=surface.querySelector('.page');
  // Read viewport units through a real box rather than parse a "100lvh" token.
+ // Use its laid-out height: two fingers may have stretched the surface on screen.
  const probe=document.createElement('div');
  probe.style.cssText='position:absolute;visibility:hidden;pointer-events:none;height:100lvh;width:0';
- surface.append(probe);const full=Math.max(innerHeight,probe.getBoundingClientRect().height);probe.remove();
+ surface.append(probe);const full=Math.max(innerHeight,parseFloat(getComputedStyle(probe).height));probe.remove();
  const visible=visualViewport?.height||innerHeight;
  const stable=parseFloat(getComputedStyle(page).minHeight)||visible;
  // Buffer is proportional to the measured large viewport, not a Safari inset guess.

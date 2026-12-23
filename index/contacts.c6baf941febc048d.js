@@ -21,12 +21,20 @@
       feedback.style.left = '0px';
       feedback.style.top = '0px';
       feedback.hidden = false;
+      feedback.style.transform = '';
+      // Two fingers may have moved and stretched the list around this notice.
+      const from = feedback.getBoundingClientRect();
+      const scale = from.width / parseFloat(getComputedStyle(feedback).width);
+      const zoom = Math.abs(scale - 1) > .01 ? scale : 1;
+      feedback.style.transformOrigin = '0 0';
+      if (zoom !== 1) feedback.style.transform = `scale(${1 / zoom})`;
       const popup = feedback.getBoundingClientRect();
       const viewWidth = document.documentElement.clientWidth;
       const viewHeight = window.paperView.height;
-      feedback.style.left = `${Math.max(8, Math.min(viewWidth - popup.width - 8, anchor.x - popup.width / 2))}px`;
-      const documentOffset=getComputedStyle(feedback).position==='absolute'?scrollY:0;
-      feedback.style.top = `${documentOffset+Math.max(8, Math.min(viewHeight - popup.height - 8, anchor.y - popup.height - 12))}px`;
+      const left = Math.max(8, Math.min(viewWidth - popup.width - 8, anchor.x - popup.width / 2));
+      const top = Math.max(8, Math.min(viewHeight - popup.height - 8, anchor.y - popup.height - 12));
+      feedback.style.left = `${(left - from.left) / zoom}px`;
+      feedback.style.top = `${(top - from.top) / zoom}px`;
       feedbackTimer = setTimeout(() => { feedback.hidden = true; }, 1500);
     });
   }
