@@ -7,7 +7,7 @@ import { PracticeSession,PracticeInput,AttemptStore } from '/docs/ako/ako-blink-
 import { createPractice, arena, fogRadius, practiceFps, maxDodgeStacks } from '/docs/ako/ako-blink-practice-state.9c7369139ad25aa8.js';
 import { actorRadius, clamp, ease } from '/docs/ako/geometry.e1a73757a156aaaa.js';
 import { blinkStaging } from '/docs/ako/blink-staging.6b6b1be7755a3cf8.js';
-import { mountTouchPractice } from '/docs/ako/ako-blink-practice-touch.a842485531e28291.js';
+import { mountTouchPractice } from '/docs/ako/ako-blink-practice-touch.b3c1425a6b07a4a6.js';
 import { mountReview, replayDialog } from '/docs/ako/combat/ako-blink-review.15456e79560226fa.js';
 import { mountCamera } from '/docs/ako/ako-blink-camera.cb36f2bf03e3d8d7.js';
 

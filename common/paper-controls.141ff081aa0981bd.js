@@ -14,9 +14,19 @@
   const levels = [1,1.5,2,2.5,3,4];
   const most = levels.at(-1);
   let factor = 1, panX = 0, panY = 0, enlarged, original;
+  let opened, below; // the dialog being zoomed, and the zoom of the sheet under it
   let start, timer;
   function active() { return window.paperDevice.matches && window.paperReader?.isReading(); }
   function modal() { return document.querySelector('dialog[open],[role="dialog"][aria-modal="true"]:not([hidden]):not(dialog)'); }
+  // Two fingers stretch the current sheet. In a dialog they stretch its picture or
+  // 3D view inside the frame, or else the dialog itself. Practice needs the fingers.
+  const framed = ':is([data-ako-ref="largeImage"],[data-ako-ref="view3dMount"]>[data-ako-ref="gameView"]),:scope>figure>:is(img,video):not([hidden])';
+  function view() {
+    const dialog = modal();
+    if (!dialog) return current();
+    return dialog.matches('.blink-touch-dialog,#lab-dialog') ? null : dialog.querySelector(framed) ?? dialog;
+  }
+  const pictureChange = new MutationObserver(release);
   function hide() { clearTimeout(timer); panel.hidden = true; }
   function reveal() {
     if (!active() || modal()) return hide();
@@ -32,6 +42,20 @@
     timer = setTimeout(() => { if (!panel.matches(':focus-within') || !panel.matches(':has(:focus-visible)')) hide(); }, 4500);
   }
   function reset() {
+    release();
+    fit();
+  }
+  function release() {
+    if (!opened) return;
+    opened = null;
+    fit();
+    pictureChange.disconnect();
+    if (!below) return;
+    ({enlarged,original,factor,panX,panY} = below);
+    below = null;
+    draw();
+  }
+  function fit() {
     if (enlarged) {
       if (original) enlarged.style.setProperty('transform', original.value, original.priority);
       else enlarged.style.removeProperty('transform');
@@ -61,9 +85,16 @@
     return scale;
   }
   function enlarge() {
-    if (enlarged) return true;
-    enlarged = current();
-    if (!enlarged) return false;
+    const target = view(), dialog = modal();
+    if (enlarged && (enlarged===target || !dialog)) return true;
+    if (!target) return false;
+    release();
+    if (enlarged) below = {enlarged,original,factor,panX,panY};
+    factor = 1;
+    panX = panY = 0;
+    enlarged = target;
+    opened = dialog;
+    if (target.matches('img,video')) pictureChange.observe(target,{attributeFilter:['src','class','hidden']});
     const value = enlarged.style.getPropertyValue('transform');
     original = value ? {value,priority:enlarged.style.getPropertyPriority('transform')} : null;
     enlarged.dataset.paperEnlarged = '';
@@ -129,11 +160,22 @@
   function bindPinch() {
     const fingers = new Map();
     let grip, lifting = false, frame = 0, lease;
-    const measure = ([a,b]) => ({
-      span: Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)),
-      x: (a.clientX+b.clientX)/2, y: (a.clientY+b.clientY)/2});
-    const allowed = touches => touches.length===2 && !modal() && (visualViewport?.scale??1)<=1.01 &&
-      [...touches].every(t=>!t.target.closest?.('nav,dialog,iframe,#paper-opening,#portfolio-transition,[data-practice-field],[data-touch-action]'));
+    // An embedded tool reports its touches in its own, possibly turned, coordinates.
+    function place(t) {
+      const frame = t.target.ownerDocument===document ? null : t.target.ownerDocument?.defaultView?.frameElement;
+      if (!frame) return [t.clientX,t.clientY];
+      const box=frame.getBoundingClientRect(), rotated=matchMedia('(orientation:portrait)').matches;
+      const scale=(rotated?box.height:box.width)/frame.offsetWidth;
+      const dx=(t.clientX-frame.offsetWidth/2)*scale, dy=(t.clientY-frame.offsetHeight/2)*scale;
+      const x=box.x+box.width/2, y=box.y+box.height/2;
+      return rotated?[x-dy,y+dx]:[x+dx,y+dy];
+    }
+    function measure(touches) {
+      const [[ax,ay],[bx,by]] = [...touches].map(place);
+      return {span:Math.max(1,Math.hypot(ax-bx,ay-by)), x:(ax+bx)/2, y:(ay+by)/2};
+    }
+    const allowed = touches => touches.length===2 && (visualViewport?.scale??1)<=1.01 &&
+      [...touches].every(t=>!t.target.closest?.('#paper-opening,#portfolio-transition'));
     // A native pinch cancels whatever the first finger had begun. Do the same.
     function takeOver() {
       menuTap = start = null;
@@ -167,8 +209,8 @@
     function end(event) {
       if (grip && event.touches.length<2) {
         grip=null;
-        if (factor<1.03) reset();
-        else if (enlarged && event.touches.length===1) startPan(event.touches[0]);
+        if (factor<1.03) {if (opened) release(); else reset();}
+        else if (enlarged && event.touches.length===1 && event.touches[0].target.ownerDocument===document) startPan(event.touches[0]);
       }
       if (!event.touches.length) lifting=false;
     }
@@ -185,13 +227,23 @@
         return;
       }
       lease=new AbortController();
-      const {signal}=lease, blocking={capture:true,passive:false,signal};
+      const {signal}=lease;
+      listen(window,signal);
+      const embedded=frame=>{
+        // A frame from another origin keeps the browser's own zoom.
+        try {if (frame.contentDocument) listen(frame.contentWindow,signal);} catch {}
+      };
+      document.querySelectorAll('iframe').forEach(embedded);
+      document.addEventListener('load',event=>{if(event.target.matches?.('iframe'))embedded(event.target);},{capture:true,signal});
+    }
+    function listen(view,signal) {
+      const blocking={capture:true,passive:false,signal};
       for (const type of ['pointerdown','pointermove','pointerup','pointercancel'])
-        window.addEventListener(type,follow,{capture:true,signal});
-      window.addEventListener('touchstart',begin,blocking);
-      window.addEventListener('touchmove',move,blocking);
-      for (const type of ['touchend','touchcancel']) document.addEventListener(type,end,{passive:true,signal});
-      document.addEventListener('gesturestart',event=>{if(grip)event.preventDefault();},{passive:false,signal});
+        view.addEventListener(type,follow,{capture:true,signal});
+      view.addEventListener('touchstart',begin,blocking);
+      view.addEventListener('touchmove',move,blocking);
+      for (const type of ['touchend','touchcancel']) view.document.addEventListener(type,end,{passive:true,signal});
+      view.document.addEventListener('gesturestart',event=>{if(grip)event.preventDefault();},{passive:false,signal});
     }
     return {enable};
   }
@@ -200,14 +252,19 @@
   function sheetAxes() {
     const box=enlarged.getBoundingClientRect(), rotated=matchMedia('(orientation:portrait)').matches;
     const scale=(rotated?box.height:box.width)/enlarged.offsetWidth/factor;
-    return {box, toSheet:(dx,dy)=>rotated?[dy/scale,-dx/scale]:[dx/scale,dy/scale]};
+    const flip=enlarged.classList.contains('mirrored-cut')?-1:1;
+    return {box, toSheet:(dx,dy)=>rotated?[flip*dy/scale,-dx/scale]:[flip*dx/scale,dy/scale]};
   }
   function startPan(t) {
-    start={x:t.clientX,y:t.clientY,panX,panY,toSheet:sheetAxes().toSheet};
+    // A long dialog keeps scrolling once its zoomed edge is reached.
+    let scroller=opened && t.target;
+    while (scroller && !(scroller.scrollHeight>scroller.clientHeight+1 && /^(auto|scroll)$/.test(getComputedStyle(scroller).overflowY)))
+      scroller=scroller===opened?null:scroller.parentElement;
+    start={x:t.clientX,y:t.clientY,panX,panY,toSheet:sheetAxes().toSheet,scroller,top:scroller?.scrollTop};
   }
   document.addEventListener('touchstart', event=>{
     start = null;
-    if (!enlarged || modal() || event.touches.length!==1 || event.target.closest('nav,dialog,#paper-opening') || (visualViewport?.scale??1)>1.01) return;
+    if (!enlarged || event.touches.length!==1 || (modal() ? enlarged!==view() : event.target.closest('#paper-controls,#paper-opening')) || event.target.closest('input,select') || (visualViewport?.scale??1)>1.01) return;
     startPan(event.touches[0]);
   },{passive:true});
   document.addEventListener('touchmove',event=>{
@@ -219,6 +276,7 @@
     panX=start.panX+x;
     panY=start.panY+y;
     draw();hide();
+    if (start.scroller) start.scroller.scrollTop=start.top-(start.panY+y-panY)/factor;
   },{passive:false});
   for (const type of ['touchend','touchcancel']) document.addEventListener(type,()=>{start=null;},{passive:true});
   const pinch = bindPinch();
@@ -232,6 +290,7 @@
   addEventListener('popstate',()=>{reset();hide();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')hide();});
   document.addEventListener('paper-turn',()=>{reset();hide();});
+  document.addEventListener('close',release,true);
   document.addEventListener('focusin',e=>{if(e.target.closest('dialog'))hide();});
   window.paperDevice.addEventListener('change', sync);
   document.addEventListener('paper-reader-ready',sync);

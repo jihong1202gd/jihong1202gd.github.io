@@ -700,6 +700,9 @@ html.mobile-paper .ako-live-sheet .diagram-area .legend .past-contact-dot{border
     overflow:auto;
   }
   html.paper-ui .ako-live-sheet .dialog-close{min-height:44px;margin-bottom:4px}
+  /* A pinched picture or 3D view stops at its frame. The picture spreads behind the arrows. */
+  html.paper-ui .ako-live-sheet :is(.conti-zoom-viewer,[data-ako-ref="view3dMount"]){overflow:hidden}
+  html.paper-ui .ako-live-sheet .conti-zoom-viewer .cut-arrow{position:relative;z-index:1}
   html.paper-ui .ako-live-sheet [data-ako-ref="diagramDialog"]{--diagram-chrome:168px}
   html.paper-ui .ako-live-sheet [data-ako-ref="diagramDialog"] .player-tools :is(button,select){min-height:38px;min-width:38px}
   html.paper-ui .ako-live-sheet [data-ako-ref="view3dMount"]{

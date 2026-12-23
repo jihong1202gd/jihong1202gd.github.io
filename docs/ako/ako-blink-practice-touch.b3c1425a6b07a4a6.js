@@ -7,7 +7,7 @@ function addStyle(){
   if(document.querySelector('[data-blink-touch-style]'))return;
   const link=document.createElement('link');
   link.rel='stylesheet';
-  link.href=new URL('/docs/ako/ako-blink-practice-touch.f7cec8126fd1a02f.css',import.meta.url).href;
+  link.href=new URL('/docs/ako/ako-blink-practice-touch.7f11ecba0b72590b.css',import.meta.url).href;
   link.dataset.blinkTouchStyle='';
   document.head.append(link);
 }

@@ -52,6 +52,8 @@
       --touch-turn:90deg;
     }
   }
+  /* Fingers on the pad and board must not start the browser's zoom. */
+  .blink-touch-dialog { touch-action:pan-x pan-y; }
   .blink-touch-dialog::backdrop { background:#14191f; }
   .blink-touch-dialog .blink-touch-launch { display:none; }
 

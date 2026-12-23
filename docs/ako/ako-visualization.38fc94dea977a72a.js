@@ -5,7 +5,7 @@ import { cycleWorkers } from "/docs/ako/runtime/cycle-channel.273d34152a291aa5.j
 import { MediaController } from "/docs/ako/runtime/media.e60dc265c5c86cec.js";
 import { canvasPool } from "/docs/ako/runtime/canvas-pool.1e26c5571ebe6773.js";
 import { sources } from "/docs/ako/runtime/asset-store.8c94baeb3c92b577.js";
-import { mountStoryboard } from "/docs/ako/sheet.f94e6d2294ae0055.js";
+import { mountStoryboard } from "/docs/ako/sheet.b9f7863a8f754108.js";
 
 // src/ako/reader/slides.mjs
 function slideInView(doc) {
