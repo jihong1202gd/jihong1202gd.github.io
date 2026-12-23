@@ -1,0 +1,57 @@
+// A small explanatory panel as a guest of the shared 3D worker. The document
+// owns the clock and the buttons, and asks for one numbered picture at a time.
+function servePanel(port,stage,kind,open){
+  let active=true,scene;
+  const canvas=stage.surface(kind);
+  const send=(m,transfer=[])=>port.postMessage(m,transfer);
+  function leave(){
+    active=false;
+    stage.finish(kind);
+    scene?.dispose();
+    scene=null;
+  }
+  function fail(error,lost=false){
+    if(!active)return;
+    send({op:'error',message:error?.stack??String(error),lost});
+    leave();
+  }
+  canvas.addEventListener('webglcontextlost',()=>fail(Error('Panel WebGL context lost'),true));
+  async function setup(m){
+    stage.begin(kind);
+    const built=await open(canvas,m,()=>active,stage);
+    if(!active){built?.dispose();return;}
+    scene=built;
+    stage.finish(kind);
+    send({op:'built'});
+  }
+  return {leave,receive(m){
+    if(!active)return;
+    if(m.op==='init')setup(m).catch(e=>fail(e));
+    else if(m.op==='paint'&&scene)try{
+      const {props,labels}=scene.draw(m);
+      const frame=canvas.transferToImageBitmap();
+      send({op:'frame',seq:m.seq,props,labels,frame},[frame]);
+    }catch(error){fail(error);}
+  }};
+}
+
+export const serveActivation=(port,stage)=>servePanel(port,stage,'activation',async(canvas,m,current,provider)=>{
+  const {openActivation}=await import('/docs/ako/ako-blink-activation-scene.39e585c0ee64142f.js');
+  if(!current())return;
+  const scene=await openActivation(canvas,m.entry,current,provider);
+  return scene&&{
+    dispose:scene.dispose,
+    draw({w,h,name,frame}){
+      scene.resize(w,h);
+      scene.paint(name,frame);
+      return {props:canvas.dataset,labels:{...scene.view.labelFrame,attacker:name==='success'}};
+    }
+  };
+});
+
+export const serveIdle=(port,stage)=>servePanel(port,stage,'idle',async(canvas,m,current,provider)=>{
+  const {createIdleScene}=await import('/docs/ako/ako-idle-render.758f29e75d4e5374.js');
+  if(!current())return;
+  const scene=await createIdleScene(m.side,()=>canvas.dispatchEvent(new Event('webglcontextlost')),{canvas:provider.surface('idle'),provider});
+  return {dispose:scene.dispose,draw:({w,h,stage:step,frame})=>({props:scene.render(w,h,step,frame)})};
+});
