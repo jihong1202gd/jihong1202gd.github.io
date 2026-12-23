@@ -2,7 +2,7 @@
   const phone = window.paperDevice;
   if (!phone.matches) return;
   const style = document.createElement('style');
-  style.textContent = '#paper-opening,#portfolio-transition{touch-action:pan-x pan-y}#paper-opening{position:fixed;inset:0;z-index:2147483640;display:grid;place-content:center;gap:12px;text-align:center;padding:24px;box-sizing:border-box;background:#171b21;color:#fff;font:500 16px/1.55 system-ui,sans-serif;word-break:keep-all}#paper-opening strong{font-size:clamp(20px,4vmin,28px);color:white}#paper-opening p{font:inherit;color:#e5e9ef;margin:0}#paper-opening button{justify-self:center;min-height:44px;padding:0 18px;border:1px solid #78828f;border-radius:8px;background:transparent;color:white;font:inherit}#paper-opening button[hidden]{display:none}@media print{#paper-opening{display:none!important}}';
+  style.textContent = '#paper-opening{touch-action:pan-x pan-y;position:fixed;inset:0;z-index:2147483640;display:grid;place-content:center;gap:12px;text-align:center;padding:24px;box-sizing:border-box;background:#171b21;color:#fff;font:500 16px/1.55 system-ui,sans-serif;word-break:keep-all}#paper-opening strong{font-size:clamp(20px,4vmin,28px);color:white}#paper-opening p{font:inherit;color:#e5e9ef;margin:0}#paper-opening button{justify-self:center;min-height:44px;padding:0 18px;border:1px solid #78828f;border-radius:8px;background:transparent;color:white;font:inherit}#paper-opening button[hidden]{display:none}@media print{#paper-opening{display:none!important}}';
   document.head.append(style);
   const panel = document.createElement('aside');
   panel.id = 'paper-opening';

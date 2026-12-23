@@ -54,9 +54,9 @@ class BalanceDesktopReader {
       viewToggle.textContent = strip ? '페이지 보기' : '전체 보기';
       viewToggle.setAttribute('aria-pressed', String(strip));
       zoomButtons.fit.textContent = zoom === 1 ? '맞춤' : Math.round(zoom * 100) + '%';
-      zoomButtons.minus.disabled = strip || zoom === zoomSteps[0];
+      zoomButtons.minus.disabled = strip || zoom <= zoomSteps[0];
       zoomButtons.fit.disabled = strip;
-      zoomButtons.plus.disabled = strip || zoom === zoomSteps.at(-1);
+      zoomButtons.plus.disabled = strip || zoom >= zoomSteps.at(-1);
       fitPages();
     }
 
@@ -105,9 +105,10 @@ class BalanceDesktopReader {
     document.querySelector('#prev-page').addEventListener('click', () => go(current - 1));
     document.querySelector('#next-page').addEventListener('click', () => go(current + 1));
     document.querySelector('#reader-print').addEventListener('click', () => window.print());
-    zoomButtons.minus.addEventListener('click', () => setZoom(zoomSteps[zoomSteps.indexOf(zoom) - 1]));
-    zoomButtons.plus.addEventListener('click', () => setZoom(zoomSteps[zoomSteps.indexOf(zoom) + 1]));
+    zoomButtons.minus.addEventListener('click', () => setZoom(zoomSteps.findLast(step => step < zoom - .01) ?? 1));
+    zoomButtons.plus.addEventListener('click', () => setZoom(zoomSteps.find(step => step > zoom + .01) ?? zoomSteps.at(-1)));
     zoomButtons.fit.addEventListener('click', () => setZoom(1));
+    window.portfolioReaderZoom = {get value() {return strip ? null : zoom;}, set: setZoom};
     viewToggle.addEventListener('click', () => {
       strip = !strip;
       movingTo = null;

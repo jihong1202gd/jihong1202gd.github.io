@@ -49,7 +49,7 @@
       ],
       "interactive": "[data-origin-image]",
       "actionLabel": "문서 목차",
-      "style": "/common/reader.790d5cccb2c5f6d5.css"
+      "style": "/common/reader.b7e25fd4aac2b414.css"
     },
     "project-kizaki-ako.html": {
       "id": "ako",
@@ -261,7 +261,7 @@
       ],
       "interactive": '#slide-blink-practice [data-input],#slide-combat-practice button,#lab-dialog,[data-ako-ref="playerScrub"]',
       "actionLabel": "문서 목차",
-      "style": "/common/reader.790d5cccb2c5f6d5.css"
+      "style": "/common/reader.b7e25fd4aac2b414.css"
     },
     "kizaki-ako-balance.html": {
       "id": "balance",
@@ -279,7 +279,7 @@
       "nativeControls": true,
       "interactive": ".viewer-toolbar,[data-image]",
       "actionLabel": "문서 목차",
-      "style": "/common/reader.790d5cccb2c5f6d5.css"
+      "style": "/common/reader.b7e25fd4aac2b414.css"
     },
     "wuthering-waves-control-analysis.html": {
       "id": "control",
@@ -298,7 +298,7 @@
       "interactive": "#comparison-simulator,.v106-zoom",
       "printWidth": 1920,
       "actionLabel": "문서 목차",
-      "style": "/common/reader.790d5cccb2c5f6d5.css"
+      "style": "/common/reader.b7e25fd4aac2b414.css"
     },
     "study-character-making.html": {
       "id": "study",
@@ -317,7 +317,7 @@
       "interactive": ".ap-image-link",
       "printWidth": 1920,
       "actionLabel": "문서 처음",
-      "style": "/common/reader.790d5cccb2c5f6d5.css"
+      "style": "/common/reader.b7e25fd4aac2b414.css"
     }
   };
 
@@ -429,7 +429,7 @@
     let shellAttempts = 0;
     const recoverTransition = (event) => {
       const node = event.target;
-      if (node?.tagName !== "SCRIPT" || !node.src || new URL(node.src).href.split("?")[0] !== new URL("/common/transition.e3474254bf52c311.js", shellSource).href) return;
+      if (node?.tagName !== "SCRIPT" || !node.src || new URL(node.src).href.split("?")[0] !== new URL("/common/transition.d74e1f0da0c8b55b.js", shellSource).href) return;
       if (shellAttempts >= 4) {
         if (file && !window.portfolioDocumentRoute) location.replace(target.href);
         return;

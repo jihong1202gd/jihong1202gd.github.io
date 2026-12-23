@@ -17,14 +17,25 @@
   let opened, below; // the dialog being zoomed, and the zoom of the sheet under it
   let start, timer;
   function active() { return window.paperDevice.matches && window.paperReader?.isReading(); }
+  // A tablet scrolls all sheets. Its toolbar owns the zoom, and two fingers set the same value.
+  const coarse = matchMedia('(pointer: coarse)');
+  function tablet() { return coarse.matches && !window.paperDevice.matches; }
+  // On a phone held upright the sheet and its dialogs are turned.
+  function turned() { return window.paperDevice.matches && matchMedia('(orientation:portrait)').matches; }
+  // Inside the reader's frame only the top window knows the browser's own zoom.
+  function magnified() {
+    let outer;
+    try {outer = window.top.visualViewport?.scale;} catch {}
+    return Math.max(visualViewport?.scale ?? 1, outer ?? 1) > 1.01;
+  }
   function modal() { return document.querySelector('dialog[open],[role="dialog"][aria-modal="true"]:not([hidden]):not(dialog)'); }
   // Two fingers stretch the current sheet. In a dialog they stretch its picture or
   // 3D view inside the frame, or else the dialog itself. Practice needs the fingers.
   const framed = ':is([data-ako-ref="largeImage"],[data-ako-ref="view3dMount"]>[data-ako-ref="gameView"]),:scope>figure>:is(img,video):not([hidden])';
   function view() {
     const dialog = modal();
-    if (!dialog) return current();
-    return dialog.matches('.blink-touch-dialog,#lab-dialog') ? null : dialog.querySelector(framed) ?? dialog;
+    if (!dialog) return tablet() ? null : current();
+    return dialog.matches('.blink-touch-dialog,.blink-pc-dialog,#lab-dialog') ? null : dialog.querySelector(framed) ?? dialog;
   }
   const pictureChange = new MutationObserver(release);
   function hide() { clearTimeout(timer); panel.hidden = true; }
@@ -75,8 +86,7 @@
     const [ox,oy] = css.transformOrigin.split(' ').map(parseFloat);
     const w = page.offsetWidth, h = page.offsetHeight, z = factor;
     const box = page.getBoundingClientRect();
-    const side = matchMedia('(orientation:portrait)').matches;
-    const scale = (side ? box.height : box.width) / w;
+    const scale = (turned() ? box.height : box.width) / w;
     const limitX = (z-1)*w/2, limitY = (z-1)*h/2;
     panX = Math.max(-limitX, Math.min(limitX, panX));
     panY = Math.max(-limitY, Math.min(limitY, panY));
@@ -164,7 +174,7 @@
     function place(t) {
       const frame = t.target.ownerDocument===document ? null : t.target.ownerDocument?.defaultView?.frameElement;
       if (!frame) return [t.clientX,t.clientY];
-      const box=frame.getBoundingClientRect(), rotated=matchMedia('(orientation:portrait)').matches;
+      const box=frame.getBoundingClientRect(), rotated=turned();
       const scale=(rotated?box.height:box.width)/frame.offsetWidth;
       const dx=(t.clientX-frame.offsetWidth/2)*scale, dy=(t.clientY-frame.offsetHeight/2)*scale;
       const x=box.x+box.width/2, y=box.y+box.height/2;
@@ -174,7 +184,7 @@
       const [[ax,ay],[bx,by]] = [...touches].map(place);
       return {span:Math.max(1,Math.hypot(ax-bx,ay-by)), x:(ax+bx)/2, y:(ay+by)/2};
     }
-    const allowed = touches => touches.length===2 && (visualViewport?.scale??1)<=1.01 &&
+    const allowed = touches => touches.length===2 && !magnified() &&
       [...touches].every(t=>!t.target.closest?.('#paper-opening,#portfolio-transition'));
     // A native pinch cancels whatever the first finger had begun. Do the same.
     function takeOver() {
@@ -187,7 +197,14 @@
     }
     function begin(event) {
       if (grip) event.preventDefault();
-      if (grip || !allowed(event.touches) || !enlarge()) return;
+      if (grip || !allowed(event.touches)) return;
+      if (tablet() && !modal()) {
+        event.preventDefault();
+        takeOver();
+        grip=stretchDocument(measure(event.touches));
+        return;
+      }
+      if (!enlarge()) return;
       event.preventDefault();
       takeOver();
       hide();
@@ -197,9 +214,16 @@
       grip={...at,toSheet,factor,fromX:x+panX,fromY:y+panY,pointX:x/factor,pointY:y/factor};
     }
     function move(event) {
+      // Over a video the second finger may only show up once it moves.
+      if (!grip && event.touches.length===2 && event.cancelable) begin(event);
       if (!grip) return;
       if (event.cancelable) event.preventDefault();
       if (event.touches.length!==2) return;
+      if (grip.follow) {
+        grip.follow(measure(event.touches));
+        frame ||= requestAnimationFrame(()=>{frame=0;grip?.draw?.();});
+        return;
+      }
       const at=measure(event.touches), [x,y]=grip.toSheet(at.x-grip.x,at.y-grip.y);
       factor=Math.max(1,Math.min(most,grip.factor*at.span/grip.span));
       panX=grip.fromX+x-factor*grip.pointX;
@@ -207,7 +231,11 @@
       frame ||= requestAnimationFrame(()=>{frame=0;if(enlarged)draw();});
     }
     function end(event) {
-      if (grip && event.touches.length<2) {
+      if (grip?.follow && event.touches.length<2) {
+        const {settle}=grip;
+        grip=null;
+        settle();
+      } else if (grip && event.touches.length<2) {
         grip=null;
         if (factor<1.03) {if (opened) release(); else reset();}
         else if (enlarged && event.touches.length===1 && event.touches[0].target.ownerDocument===document) startPan(event.touches[0]);
@@ -223,6 +251,7 @@
     function enable(on) {
       if (on===Boolean(lease)) return;
       if (!on) {
+        grip?.settle?.();
         lease.abort();lease=grip=null;lifting=false;fingers.clear();cancelAnimationFrame(frame);frame=0;
         return;
       }
@@ -247,10 +276,57 @@
     }
     return {enable};
   }
+  // The scrolling document is stretched in place under the fingers. Lifting them hands
+  // the value to the toolbar's zoom, which lays the sheets out once at the new size.
+  function stretchDocument(at) {
+    const {body}=document, reader=window.portfolioReaderZoom, zoom=reader?.value;
+    if (!zoom) return {follow(){},settle(){}}; // still opening, or showing the overview
+    const box=body.getBoundingClientRect(), before=body.style.cssText;
+    const view=document.documentElement.clientWidth, homeX=box.x+scrollX, homeY=box.y+scrollY;
+    // Lengths in a transform are multiplied by the toolbar's CSS zoom.
+    const unit=parseFloat(getComputedStyle(body).zoom)||1;
+    // Sideways, either the window or a frame around the sheets scrolls.
+    let side=pages[0].parentElement;
+    while (side && side!==body && !/^(auto|scroll)$/.test(getComputedStyle(side).overflowX)) side=side.parentElement;
+    if (side===body) side=null;
+    const wide=side?side.scrollWidth:document.documentElement.scrollWidth;
+    const from=side?side.getBoundingClientRect().x-side.scrollLeft:-scrollX;
+    let next=zoom, now=at;
+    function draw() {
+      const k=next/zoom;
+      const edge=k*wide<=view?(view-k*wide)/2:Math.max(view-k*wide,Math.min(0,now.x-k*(at.x-from)));
+      const x=edge+k*(box.x-from), y=Math.min(homeY,now.y-k*(at.y-box.y));
+      const place=()=>body.style.setProperty('transform','translate('+(x-homeX+scrollX)/unit+'px,'+(y-homeY+scrollY)/unit+'px) scale('+k+')','important');
+      body.style.setProperty('transform-origin','0 0','important');
+      const left=scrollX, top=scrollY;
+      place();
+      // A document that became shorter moves the scroll position. Follow it.
+      if (scrollX!==left || scrollY!==top) place();
+    }
+    return {
+      follow(point) {now=point;next=Math.max(1,Math.min(most,zoom*point.span/at.span));},
+      draw,
+      settle() {
+        draw();
+        const value=next<1.03?1:Math.round(next*100)/100;
+        // Keep the same spot of the same sheet under the fingers.
+        const sheets=pages.map(page=>[page,page.getBoundingClientRect()]).filter(([,r])=>r.height);
+        const away=r=>Math.max(r.top-now.y,now.y-r.bottom,0);
+        const [sheet,old]=sheets.reduce((a,b)=>away(b[1])<away(a[1])?b:a);
+        const spotX=(now.x-old.x)/old.width, spotY=(now.y-old.y)/old.height;
+        body.style.cssText=before;
+        if (value!==zoom) reader.set(value);
+        const r=sheet.getBoundingClientRect();
+        const x=r.x+spotX*r.width-now.x, y=r.y+spotY*r.height-now.y;
+        if (side) side.scrollLeft+=x;
+        window.scrollBy({left:value===1?-scrollX:side?0:x,top:y,behavior:'instant'});
+      },
+    };
+  }
   // Zoomed sheets pan in their own reading direction even under portrait orientation lock.
   // One screen pixel in the sheet's own reading direction and size.
   function sheetAxes() {
-    const box=enlarged.getBoundingClientRect(), rotated=matchMedia('(orientation:portrait)').matches;
+    const box=enlarged.getBoundingClientRect(), rotated=turned();
     const scale=(rotated?box.height:box.width)/enlarged.offsetWidth/factor;
     const flip=enlarged.classList.contains('mirrored-cut')?-1:1;
     return {box, toSheet:(dx,dy)=>rotated?[flip*dy/scale,-dx/scale]:[flip*dx/scale,dy/scale]};
@@ -264,7 +340,7 @@
   }
   document.addEventListener('touchstart', event=>{
     start = null;
-    if (!enlarged || event.touches.length!==1 || (modal() ? enlarged!==view() : event.target.closest('#paper-controls,#paper-opening')) || event.target.closest('input,select') || (visualViewport?.scale??1)>1.01) return;
+    if (!enlarged || event.touches.length!==1 || (modal() ? enlarged!==view() : event.target.closest('#paper-controls,#paper-opening')) || event.target.closest('input,select') || magnified()) return;
     startPan(event.touches[0]);
   },{passive:true});
   document.addEventListener('touchmove',event=>{
@@ -282,8 +358,8 @@
   const pinch = bindPinch();
   function sync() {
     root.classList.toggle('paper-ui',Boolean(active()));
-    pinch.enable(Boolean(active()));
-    if (!active()) {reset();hide();}
+    pinch.enable(Boolean(active() || tablet()));
+    if (!active()) {if (!tablet() || !opened) reset();hide();}
   }
   addEventListener('resize',()=>{sync();if(enlarged)draw();});
   addEventListener('hashchange',()=>{reset();if(!panel.hidden)reveal();});
@@ -293,6 +369,7 @@
   document.addEventListener('close',release,true);
   document.addEventListener('focusin',e=>{if(e.target.closest('dialog'))hide();});
   window.paperDevice.addEventListener('change', sync);
+  coarse.addEventListener('change', sync);
   document.addEventListener('paper-reader-ready',sync);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync,{once:true});
   sync();

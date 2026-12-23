@@ -151,7 +151,7 @@
 
     function restoreStyles() {
       if (!doc?.body || !original) return;
-      for (const key of ['zoom', 'width']) {
+      for (const key of ['zoom', 'width', 'overflow-x']) {
         if (original[key]) doc.body.style.setProperty(key, original[key]);
         else doc.body.style.removeProperty(key);
       }
@@ -172,12 +172,14 @@
         // The document keeps its own page layout and fit logic; magnify that result.
         doc.body.style.width = doc.documentElement.clientWidth + 'px';
         doc.body.style.zoom = String(zoom);
+        // A document that hides sideways overflow must still scroll there when magnified.
+        if (win.getComputedStyle(doc.body).overflowX === 'hidden') doc.body.style.overflowX = 'auto';
         for (const item of original.dialogs) item.element.style.zoom = String(1 / zoom);
       }
       fit.textContent = zoom === 1 ? '맞춤' : Math.round(zoom * 100) + '%';
       fit.setAttribute('aria-label', zoom === 1 ? '화면에 맞춰 보는 중' : Math.round(zoom * 100) + '% 확대 중, 화면에 맞추기');
-      minus.disabled = zoom === steps[0];
-      plus.disabled = zoom === steps[steps.length - 1];
+      minus.disabled = zoom <= steps[0];
+      plus.disabled = zoom >= steps[steps.length - 1];
       if (keepPosition) requestAnimationFrame(() => win.scrollTo({
         left: zoom === 1 ? 0 : leftX * zoom,
         top: topY * zoom, behavior: 'instant'
@@ -196,18 +198,21 @@
       original = {
         zoom: doc.body.style.getPropertyValue('zoom'),
         width: doc.body.style.getPropertyValue('width'),
+        'overflow-x': doc.body.style.getPropertyValue('overflow-x'),
         dialogs: [...doc.querySelectorAll('dialog')].map(element => ({ element, zoom: element.style.zoom }))
       };
       zoom = 1;
       contents.disabled = !routeHelpers.host.adapters.get(route).start(doc);
       applyZoom(1, false);
+      win.portfolioReaderZoom = {get value() {return zoom;}, set: value => applyZoom(value, false)};
       win.addEventListener('resize', () => requestAnimationFrame(() => {if(!options.signal.aborted)applyZoom(zoom,false)}),options);
       win.addEventListener('beforeprint', restoreStyles,options);
       win.addEventListener('afterprint', () => requestAnimationFrame(() => {if(!options.signal.aborted)applyZoom(zoom,false)}),options);
     }
 
-    minus.addEventListener('click', () => applyZoom(steps[Math.max(0, steps.indexOf(zoom) - 1)]));
-    plus.addEventListener('click', () => applyZoom(steps[Math.min(steps.length - 1, steps.indexOf(zoom) + 1)]));
+    // Two fingers can leave the zoom between the buttons' steps.
+    minus.addEventListener('click', () => applyZoom(steps.findLast(step => step < zoom - .01) ?? steps[0]));
+    plus.addEventListener('click', () => applyZoom(steps.find(step => step > zoom + .01) ?? steps[steps.length - 1]));
     fit.addEventListener('click', () => applyZoom(1));
     contents.addEventListener('click', () => {
       const current=doc?.defaultView?.portfolioDocumentRoute?.host.current;

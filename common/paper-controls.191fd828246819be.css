@@ -19,8 +19,8 @@
   #paper-controls button:disabled { opacity:.4; }
   #paper-controls :focus-visible { outline:2px solid white; outline-offset:-3px; }
   #paper-controls output { padding:0 5px; white-space:nowrap; }
-  html.paper-ui [data-paper-enlarged] { touch-action:pinch-zoom; }
-  html.paper-ui dialog > figure:has(> [data-paper-enlarged]) { overflow:hidden; }
+  [data-paper-enlarged] { touch-action:pinch-zoom; }
+  dialog > figure:has(> [data-paper-enlarged]) { overflow:hidden; }
   html.paper-ui body dialog[open]:not(:where(.ako-live-sheet dialog)) {
     position:fixed !important; box-sizing:border-box !important; inset:50% auto auto 50% !important;
     margin:0 !important; transform:translate(-50%,-50%) rotate(var(--reader-angle)) !important; transform-origin:center !important;

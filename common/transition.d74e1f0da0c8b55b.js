@@ -557,6 +557,8 @@
     host.dataset.surface = band ? "document-band" : "viewport";
     host.style.cssText = "position:fixed;inset:0;height:100vh;height:100dvh;z-index:2147483647;display:block;" + (!covered && !intro ? "background:#fff;" : "");
     if (band) host.style.cssText = "position:absolute;inset:0;z-index:2147483647;display:block;" + (!covered && !intro ? "background:#fff;" : "");
+    // A browser zoom begun on the cover would stay on in the opened document.
+    if (!intro) host.style.touchAction = "pan-x pan-y";
     const shadow = host.attachShadow({ mode: "open" });
     shadow.innerHTML = `<style>
       :host{color-scheme:light;font:13px/1.6 system-ui,sans-serif}
@@ -1179,7 +1181,7 @@
       ],
       "interactive": "[data-origin-image]",
       "actionLabel": "문서 목차",
-      "style": "/common/reader.790d5cccb2c5f6d5.css"
+      "style": "/common/reader.b7e25fd4aac2b414.css"
     },
     "project-kizaki-ako.html": {
       "id": "ako",
@@ -1391,7 +1393,7 @@
       ],
       "interactive": '#slide-blink-practice [data-input],#slide-combat-practice button,#lab-dialog,[data-ako-ref="playerScrub"]',
       "actionLabel": "문서 목차",
-      "style": "/common/reader.790d5cccb2c5f6d5.css"
+      "style": "/common/reader.b7e25fd4aac2b414.css"
     },
     "kizaki-ako-balance.html": {
       "id": "balance",
@@ -1409,7 +1411,7 @@
       "nativeControls": true,
       "interactive": ".viewer-toolbar,[data-image]",
       "actionLabel": "문서 목차",
-      "style": "/common/reader.790d5cccb2c5f6d5.css"
+      "style": "/common/reader.b7e25fd4aac2b414.css"
     },
     "wuthering-waves-control-analysis.html": {
       "id": "control",
@@ -1428,7 +1430,7 @@
       "interactive": "#comparison-simulator,.v106-zoom",
       "printWidth": 1920,
       "actionLabel": "문서 목차",
-      "style": "/common/reader.790d5cccb2c5f6d5.css"
+      "style": "/common/reader.b7e25fd4aac2b414.css"
     },
     "study-character-making.html": {
       "id": "study",
@@ -1447,7 +1449,7 @@
       "interactive": ".ap-image-link",
       "printWidth": 1920,
       "actionLabel": "문서 처음",
-      "style": "/common/reader.790d5cccb2c5f6d5.css"
+      "style": "/common/reader.b7e25fd4aac2b414.css"
     }
   };
 
@@ -1766,7 +1768,7 @@
       let attachReader = function() {
         if (document.getElementById("portfolio-reader-tools")) return;
         const reader = document.createElement("script");
-        reader.src = new URL("./common/reader.160a92b523e78fba.js", document.baseURI).href;
+        reader.src = new URL("./common/reader.94d53652a27e9dae.js", document.baseURI).href;
         reader.onload = recovery.finish;
         reader.onerror = () => {
           reader.remove();
