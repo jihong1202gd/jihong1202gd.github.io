@@ -1,9 +1,13 @@
 import { layoutHelp } from '/docs/ako/combat/blink-rules.e2980ef73c07e71a.js';
-import { openSurface, supported } from '/docs/ako/combat/arena-surface.68c711bef2bd73de.js';
-import { ControllerLife, preparation, loadingText } from '/docs/ako/combat/reader-preparation.08158591ee4b1eff.js';
+import { openSurface, supported } from '/docs/ako/combat/arena-surface.a2687be659a5ce48.js';
+import {
+  ControllerLife,
+  preparation,
+  loadingText,
+} from '/docs/ako/combat/reader-preparation.b70408d3360d7795.js';
 import { CombatHost } from '/docs/ako/combat/combat-host.038e944bd32a9e03.js';
 import { createHud } from '/docs/ako/combat/hud.162ff2d7f495f212.js';
-import { connect } from '/docs/ako/combat/controls.989bbffa9557c6ce.js';
+import { connect } from '/docs/ako/combat/controls.b0e5db31de3ec7fe.js';
 
 const sheet = document.getElementById('slide-combat-practice');
 const slot = sheet.querySelector('.lab-slot'),
@@ -197,10 +201,12 @@ function begin() {
   job.ready = (async () => {
     const catalog =
       data ??
-      (await fetch(new URL('/docs/ako/combat/catalog.75cd7d1881a2b7b1.json', import.meta.url)).then((r) => {
-        if (!r.ok) throw Error('Catalog ' + r.status);
-        return r.json();
-      }));
+      (await fetch(new URL('/docs/ako/combat/catalog.75cd7d1881a2b7b1.json', import.meta.url)).then(
+        (r) => {
+          if (!r.ok) throw Error('Catalog ' + r.status);
+          return r.json();
+        }
+      ));
     if (!current()) return;
     data = catalog;
     setPhase('assets');
@@ -238,7 +244,9 @@ const gate = preparation(life, game, {
   display(state, error) {
     if (error) console.warn('전투 준비 재개', error);
     launch.disabled = state !== 'ready';
-    launch.textContent = launch.disabled ? loadingText[state] : '전투 시작';
+    launch.textContent = launch.disabled
+      ? loadingText[state]
+      : (launch.dataset.combatLabel ?? '전투 시작');
   },
 });
 // Use the existing prioritised byte store. Speculative construction is only

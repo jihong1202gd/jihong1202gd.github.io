@@ -1,0 +1,108 @@
+/* Reserve real document travel on iPhone before the finger goes down.
+   The paper and the standalone stage stay fixed while Safari scrolls. */
+@media screen {
+  html[data-ako-scroll] {
+    height: auto;
+    overflow-x: clip;
+    overflow-y: auto;
+    overscroll-behavior: none;
+    scroll-behavior: auto;
+    scrollbar-width: none;
+    touch-action: pan-x pan-y;
+  }
+  html[data-ako-scroll] body {
+    min-height: calc(100vh + 260px);
+    min-height: calc(100lvh + 260px);
+    height: auto;
+    overflow: visible;
+    touch-action: pan-x pan-y;
+  }
+  html[data-ako-scroll]::-webkit-scrollbar {
+    display: none;
+  }
+  [data-ako-swipe-area],
+  [data-combat-label],
+  [data-combat-label] * {
+    touch-action: pan-x pan-y;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  button[data-combat-label]:not(:disabled) {
+    white-space: nowrap;
+    letter-spacing: -0.015em;
+  }
+  button[data-combat-label]:enabled::before {
+    display: inline-block;
+    box-sizing: border-box;
+    content: '';
+    width: 0.68em;
+    height: 0.68em;
+    border: 0;
+    border-left: 0.16em solid currentColor;
+    border-top: 0.16em solid currentColor;
+    transform: translateY(0.16em) rotate(45deg);
+    vertical-align: 0.08em;
+  }
+  button[data-combat-label][data-swiping='ready'] {
+    filter: brightness(1.15);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    button[data-combat-label][data-swiping='hint']::before,
+    button[data-combat-label][data-swiping='tracking']::before {
+      animation: ako-entry-lift 0.42s ease-out;
+    }
+    @keyframes ako-entry-lift {
+      0%,
+      100% {
+        transform: translateY(0.16em) rotate(45deg);
+      }
+      45% {
+        transform: translateY(-0.18em) rotate(45deg);
+      }
+    }
+  }
+  html[data-ako-combat],
+  html[data-ako-combat] body {
+    overscroll-behavior: none;
+    touch-action: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+
+@media screen {
+  .blink-touch-launch[data-combat-label]::before {
+    margin-inline-end: 0.61em;
+  }
+  .lab-game .lab-launch[data-combat-label]:enabled {
+    gap: 0.61em;
+  }
+  html[data-ako-combat] :is(.blink-touch-dialog, #lab-dialog) {
+    touch-action: none;
+    overscroll-behavior: none;
+  }
+  .blink-touch-reader:has([data-combat-entry]) [data-practice-start] {
+    display: none;
+  }
+  html.mobile-paper .blink-practice .blink-touch-launch[data-combat-entry],
+  html.mobile-paper .lab-game .lab-launch[data-combat-entry]:enabled {
+    min-height: 112px;
+    padding: 20px 38px;
+    font-size: 35px;
+    line-height: 1.2;
+    border-radius: 9px;
+    white-space: nowrap;
+  }
+  @container (min-aspect-ratio: 2 / 1) {
+    html[data-ako-combat='arena'] .lab-game.touch .lab-party {
+      grid-auto-flow: column;
+      gap: 1.2cqw;
+    }
+    html[data-ako-combat='arena'] .lab-game.touch .lab-vitals {
+      left: 20.8%;
+      width: 20.5%;
+    }
+  }
+}

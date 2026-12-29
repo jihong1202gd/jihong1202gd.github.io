@@ -5,9 +5,9 @@ import { FrameSource, ImpactHistory, catalog } from "/docs/ako/frame-source.90c8
 import { library, PackedModelReader } from "/docs/ako/asset-library.8d64c86a438119c8.js";
 import { sources } from "/docs/ako/runtime/asset-store.ac747bd79abd8ebf.js";
 import { SharedStage } from "/docs/ako/runtime/shared-stage.f7312c53b832c3fe.js";
-import { serveBlink } from "/docs/ako/runtime/blink-guest.72d0f07214cf8b41.js";
-import { serveCombat } from "/docs/ako/runtime/combat-guest.481eeb15bb10953c.js";
-import { serveActivation, serveIdle } from "/docs/ako/runtime/panel-guest.09fe6d4897e29eef.js";
+import { serveBlink } from "/docs/ako/runtime/blink-guest.b1af5198aaf7ba77.js";
+import { serveCombat } from "/docs/ako/runtime/combat-guest.72a7afbd52ec0b85.js";
+import { serveActivation, serveIdle } from "/docs/ako/runtime/panel-guest.58150bf64c6c5a9e.js";
 import { planForRoute } from "/docs/ako/runtime/route-plan.a728f8bcc101e8ce.js";
 import { meleeWindows } from "/docs/ako/impact-model.3071b1dbfb02cb3b.js";
 
@@ -140,7 +140,7 @@ function routeLibrary({ stage: stage2 }) {
       import("/docs/ako/storyboard-view.0b7d31ff1cf6aa1b.js"),
       import("/docs/ako/attack-effects.821d0d549d998d60.js"),
       import("/docs/ako/ako-rig.4ce9ad04455e8cd6.js"),
-      import("/docs/ako/integrated-effects.b00553d5d567a7e8.js"),
+      import("/docs/ako/integrated-effects.456c42dc2e26e386.js"),
       import("/docs/ako/runtime/preparation.11159b8de0d007c7.js"),
       import("/docs/ako/asset-library.8d64c86a438119c8.js")
     ]);

@@ -1,8 +1,13 @@
-import { counterCamera, counterCue, waitingFog, threatProgress } from '/docs/ako/ako-blink-cues.3de8136ed1efb1bb.js';
-import { createPractice, arena, fogRadius } from '/docs/ako/ako-blink-practice-state.084fc4fb4417f4a6.js';
+import {
+  counterCamera,
+  counterCue,
+  waitingFog,
+  threatProgress,
+} from '/docs/ako/ako-blink-cues.ed12bc057d10364f.js';
+import { createPractice, arena, fogRadius } from '/docs/ako/ako-blink-practice-state.0f10f591c5d46aa3.js';
 import { actorRadius, clamp, ease } from '/docs/ako/geometry.055ec6dfa0640f65.js';
 import { blinkStaging } from '/docs/ako/blink-staging.108b560f7f2e805e.js';
-import { bindScene, requireFrame } from '/docs/ako/combat/reader-preparation.08158591ee4b1eff.js';
+import { bindScene, requireFrame } from '/docs/ako/combat/reader-preparation.b70408d3360d7795.js';
 import { StoryboardView } from '/docs/ako/storyboard-view.0b7d31ff1cf6aa1b.js';
 import * as THREE from '/docs/ako/assets/vendor/three.module.min.17f985b34357e515.js';
 function makeAimMarker(view, THREE) {
@@ -319,6 +324,8 @@ export async function buildScene(
     candidate.paint(sample, undefined, [], pass);
     return sample;
   }
+  if (provider?.holdBlink) await provider.blinkTurn(current);
+  if (!current()) return;
   if (preparePrograms) await preparePrograms(candidate, poses, stage, current);
   for (const pose of poses) {
     await (canvas.turn?.() ?? new Promise((done) => setTimeout(done, 0)));

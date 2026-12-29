@@ -47,7 +47,7 @@ function servePanel(port, stage, kind, open) {
 
 export const serveActivation = (port, stage) =>
   servePanel(port, stage, 'activation', async (canvas, m, current, provider) => {
-    const { openActivation } = await import('/docs/ako/ako-blink-activation-scene.82252cb66bb582e6.js');
+    const { openActivation } = await import('/docs/ako/ako-blink-activation-scene.7c7b05fb91ac93d7.js');
     if (!current()) return;
     const scene = await openActivation(canvas, m.entry, current, provider);
     return (

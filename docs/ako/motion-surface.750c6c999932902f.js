@@ -33,7 +33,7 @@ const defaults = {
   rig: async (view, page, current) =>
     (await import('/docs/ako/ako-rig.4ce9ad04455e8cd6.js')).attachAkoRig(view, current, page),
   effects: async (view, page, current) =>
-    (await import('/docs/ako/integrated-effects.b00553d5d567a7e8.js')).attachIntegratedEffects(view, page, current),
+    (await import('/docs/ako/integrated-effects.456c42dc2e26e386.js')).attachIntegratedEffects(view, page, current),
   prepare: async (view, page, current) =>
     (await import('/docs/ako/runtime/preparation.66103cb3ca4997f7.js')).prepareSurface(
       view,

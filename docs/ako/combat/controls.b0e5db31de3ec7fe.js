@@ -1,3 +1,4 @@
+import { createCombatEntry } from '/docs/ako/combat/mobile-entry.7156cec651f9fd3f.js';
 import { input } from '/docs/ako/runtime/input.4fca2324f3a54bba.js';
 
 // Only the explicit PC play gesture may acquire the mouse. Never request
@@ -132,23 +133,35 @@ export function connect(life, game, dialog, { send, start, stop, reset }) {
     dialog.close();
     slot.append(game);
     launch.hidden = false;
+    combatEntry.leave();
     launch.focus({ preventScroll: true });
   }
-  life.on(game, 'click', (e) => {
-    if (isRunning || launch.disabled) return;
-    isRunning = true;
-    const mobile = e.pointerType === 'touch' || matchMedia('(pointer:coarse)').matches;
-    game.classList.toggle('touch', mobile);
-    game.classList.add('playing');
-    launch.hidden = true;
-    game.querySelector('[data-reset]').textContent = mobile ? '초기화' : '초기화 · T';
-    game.querySelector('[data-close]').textContent = mobile ? '나가기' : '나가기 · Esc';
-    dialog.append(game);
-    dialog.showModal();
-    game.focus({ preventScroll: true });
-    if (!mobile) look.acquire();
-    start();
+  const combatEntry = createCombatEntry({
+    id: 'arena',
+    button: launch,
+    zone: game,
+    clickTarget: game,
+    page: slot.closest('.slide'),
+    canStart: () => !isRunning && !dialog.open && !life.disposed,
+    onStart(event) {
+      isRunning = true;
+      const isMobile =
+        event.type === 'touchend' ||
+        event.pointerType === 'touch' ||
+        matchMedia('(pointer:coarse)').matches;
+      game.classList.toggle('touch', isMobile);
+      game.classList.add('playing');
+      launch.hidden = true;
+      game.querySelector('[data-reset]').textContent = isMobile ? '초기화' : '초기화 · T';
+      game.querySelector('[data-close]').textContent = isMobile ? '나가기' : '나가기 · Esc';
+      dialog.append(game);
+      dialog.showModal();
+      game.focus({ preventScroll: true });
+      if (!isMobile) look.acquire();
+      start();
+    },
   });
+  life.add(combatEntry.dispose);
   life.on(dialog, 'cancel', (e) => {
     e.preventDefault();
     close();

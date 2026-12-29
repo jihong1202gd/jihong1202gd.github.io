@@ -1,4 +1,4 @@
-import { requireFrame } from '/docs/ako/combat/reader-preparation.08158591ee4b1eff.js';
+import { requireFrame } from '/docs/ako/combat/reader-preparation.b70408d3360d7795.js';
 
 // The blink exercise as a guest of the shared 3D worker. The document keeps
 // its input and simulation, and receives only completed frames.
@@ -31,7 +31,7 @@ export function serveBlink(port, stage) {
     Object.assign(pages, m.pages);
     const [{ createPractice }, { buildScene }, { preparePrograms }] = await Promise.all([
       import('/docs/ako/ako-blink-practice-state.0f10f591c5d46aa3.js'),
-      import('/docs/ako/ako-blink-scene.ee60c48ad61f8bb7.js'),
+      import('/docs/ako/ako-blink-scene.8ec4e76fca254dfe.js'),
       import('/docs/ako/combat/programs.ab56deb4df15dd08.js'),
     ]);
     if (!isActive) return;

@@ -8,7 +8,7 @@ import * as T from '/docs/ako/assets/vendor/three.module.min.17f985b34357e515.js
 import { StoryboardView, e31Shots, introCamera32 } from '/docs/ako/storyboard-view.0b7d31ff1cf6aa1b.js';
 import { characters } from '/docs/ako/runtime/character.a368c9b9ed874c10.js';
 import { attachAkoRig } from '/docs/ako/ako-rig.4ce9ad04455e8cd6.js';
-import { effectResources, attachIntegratedEffects } from '/docs/ako/integrated-effects.b00553d5d567a7e8.js';
+import { effectResources, attachIntegratedEffects } from '/docs/ako/integrated-effects.456c42dc2e26e386.js';
 import { catalog } from '/docs/ako/frame-source.90c85125a7f4798c.js';
 import { frameState } from '/docs/ako/geometry.055ec6dfa0640f65.js';
 import { prepareCombat } from '/docs/ako/combat/r3-bindings.03b3cbd61ad6e6be.js';
@@ -854,6 +854,18 @@ async function prime(view, data, instance, current, feedback) {
   }
 }
 
+// Read a missing visual sample from the line fixed by the actual release.
+// The simulated frame still uses its original collision point without rounding.
+function rangedPoint(release, projectile, frame) {
+  const { origin, destination } = release;
+  const t = Math.min(1, Math.max(0, (frame - projectile.launch) / projectile.flightFrames));
+  return {
+    x: origin.x + (destination.x - origin.x) * t,
+    y: origin.y + (destination.y - origin.y) * t ** (projectile.fallPower ?? 1),
+    z: origin.z + (destination.z - origin.z) * t,
+  };
+}
+
 // Use the specification scene for authored timing only. Combat owns targets,
 // contacts, world transforms, flying objects and the sampled skeleton clip.
 function sample(s, instance, data, hits, offset = 0) {
@@ -890,7 +902,14 @@ function sample(s, instance, data, hits, offset = 0) {
       yaw: (pt.yaw ?? base.actor.yaw) + a,
     };
   };
-  const proj = s.combat.projectiles.find((q) => q.execution === pose?.execution);
+  let proj = s.combat.projectiles.find((q) => q.execution === pose?.execution);
+  const release = s.rangedRelease;
+  if (release?.origin && release.execution === pose?.execution && (offset || !proj)) {
+    proj = {
+      ...release,
+      point: rangedPoint(release, spec.projectile, pose.frame + offset),
+    };
+  }
   let form =
     base.form && pose
       ? {
@@ -955,6 +974,12 @@ function sample(s, instance, data, hits, offset = 0) {
     const center = proj?.point ?? (bomb.flight >= 1 ? target : null);
     if (center) Object.assign(bomb, { x: center.x, z: center.z, y: proj?.point?.y ?? bomb.y });
     if (form) form.center = { ...target };
+  }
+  // The carried bomb disappears on contact. Keep the release location for
+  // its landing sphere and rupture even after the flight list is cleared.
+  if (form && id === 'ranged.5' && release?.destination && f >= p.attacks[0].frame) {
+    const end = release.destination;
+    form.center = { ...target, x: end.x, y: end.y - spec.projectile.endHeight, z: end.z };
   }
   return {
     ...base,
@@ -1081,12 +1106,27 @@ export async function loadArena(canvas, data, current, progress = () => {}, befo
       return;
     }
     const history = new Map();
-    let run;
+    let run, rangedRelease;
     function paint(s) {
       const pose = s.combat.motion ?? s.combat.outgoing;
       if (run !== pose?.execution) {
         history.clear();
         run = pose?.execution;
+        rangedRelease = null;
+      }
+      // History and release data live only for this attack. Never re-use
+      // a position from warmup, the last fight, or another target.
+      if (pose?.id.startsWith('ranged.')) {
+        if (!rangedRelease) {
+          const shot = s.combat.projectiles.find((q) => q.execution === run && q.id === pose.id);
+          const destination = shot?.destination ?? s.events.find(
+            (e) => e.type === 'flight-end' && e.execution === run && e.id === pose.id
+          )?.point;
+          if (destination) {
+            rangedRelease = { execution: run, origin: shot?.origin, destination };
+          }
+        }
+        if (rangedRelease) s = { ...s, rangedRelease };
       }
       const frame = sample(s, instance, data, new Set(feedback.hits.keys()));
       const burst = feedback.blinkStrike;
@@ -1141,6 +1181,8 @@ export async function loadArena(canvas, data, current, progress = () => {}, befo
       render: paint,
       clear() {
         history.clear();
+        rangedRelease = null;
+        run = undefined;
         feedback.hits.clear();
         feedback.stompRings.clear();
         feedback.blinkStrike = null;

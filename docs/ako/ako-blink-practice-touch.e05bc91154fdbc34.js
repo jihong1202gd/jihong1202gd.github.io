@@ -1,6 +1,7 @@
+import { createCombatEntry } from '/docs/ako/combat/mobile-entry.7156cec651f9fd3f.js';
 import { registration, workerURL, assetPath } from '/common/document-resources.2b33799fa6e1773d.js';
 
-import { prepareImage } from '/docs/ako/combat/reader-preparation.08158591ee4b1eff.js';
+import { prepareImage } from '/docs/ako/combat/reader-preparation.b70408d3360d7795.js';
 const mobilePointer = matchMedia('(pointer: coarse)');
 
 function addStyle() {
@@ -33,7 +34,7 @@ export function mountTouchPractice({
   const launch = document.createElement('button');
   launch.type = 'button';
   launch.className = 'blink-touch-launch';
-  launch.textContent = '모바일로 조작';
+  launch.textContent = /Android/i.test(navigator.userAgent) ? '전투 시작' : '모바일로 조작';
   field.append(launch);
   root.classList.add('blink-touch-reader');
 
@@ -163,20 +164,28 @@ export function mountTouchPractice({
     });
   }
 
-  life.on(launch, 'click', (event) => {
-    event.stopPropagation();
-    if (dialog.open || launch.disabled) return;
-    board.prepend(field);
-    settings.append(options);
-    dialog.showModal();
-    onOpen();
+  const combatEntry = createCombatEntry({
+    id: 'blink',
+    button: launch,
+    zone: field,
+    page: root.closest('.slide'),
+    canStart: () => !dialog.open && !life.disposed,
+    onStart(event) {
+      event.stopPropagation();
+      board.prepend(field);
+      settings.append(options);
+      dialog.showModal();
+      onOpen();
+    },
   });
+  life.add(combatEntry.dispose);
   function restorePaper() {
     if (field.parentElement !== board) return;
     neutral();
     fieldHome.after(field);
     optionsHome.after(options);
     settings.open = false;
+    combatEntry.leave();
     onClose();
     launch.focus({ preventScroll: true });
   }

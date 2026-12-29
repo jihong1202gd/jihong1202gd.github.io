@@ -1,4 +1,4 @@
-import { bindScene, requireFrame } from '/docs/ako/combat/reader-preparation.08158591ee4b1eff.js';
+import { bindScene, requireFrame } from '/docs/ako/combat/reader-preparation.b70408d3360d7795.js';
 import { blinkAttackPreview, frameState, modesFor } from '/docs/ako/geometry.055ec6dfa0640f65.js';
 
 export const preview = blinkAttackPreview('direct');

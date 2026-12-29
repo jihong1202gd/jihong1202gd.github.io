@@ -128,7 +128,7 @@ export function prepareImage(image) {
 export async function bindScene(view, current, scope, page) {
   const [{ attachAkoRig }, { attachIntegratedEffects }] = await Promise.all([
     import('/docs/ako/ako-rig.4ce9ad04455e8cd6.js'),
-    import('/docs/ako/integrated-effects.b00553d5d567a7e8.js'),
+    import('/docs/ako/integrated-effects.456c42dc2e26e386.js'),
   ]);
   if (!current()) return;
   const settled = await Promise.allSettled([

@@ -1,5 +1,5 @@
-import { arrived, joinStage, missed, stageSupported } from '/docs/ako/runtime/stage-thread.7a46534a38ef045b.js';
-import { requireFrame } from '/docs/ako/combat/reader-preparation.08158591ee4b1eff.js';
+import { arrived, joinStage, missed, stageSupported } from '/docs/ako/runtime/stage-thread.803503153c53daf8.js';
+import { requireFrame } from '/docs/ako/combat/reader-preparation.b70408d3360d7795.js';
 import { counterCamera } from '/docs/ako/ako-blink-cues.3de8136ed1efb1bb.js';
 import { pages } from '/docs/ako/pages-data.32d31cda48213232.js';
 
@@ -24,7 +24,7 @@ function inlineScene(canvas, { current, invalidate, phase, apply }) {
     async load() {
       canvas.dataset.backend = 'inline';
       canvas.addEventListener('webglcontextlost', lost);
-      const { buildScene } = await import('/docs/ako/ako-blink-scene.6c7913cbd05a57fd.js');
+      const { buildScene } = await import('/docs/ako/ako-blink-scene.5e72c97a721df652.js');
       if (!valid()) return;
       const built = await buildScene(canvas, valid, (c) => (view = c), apply, null, phase);
       if (valid()) aimMarker = built.aimMarker;

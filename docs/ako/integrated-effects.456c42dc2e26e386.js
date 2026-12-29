@@ -1078,13 +1078,20 @@ class IntegratedEffects {
     const origin = this.orbitRig.cast(palm, axis, state.p.page === 26 ? 0.18 : 0.1);
     return { origin, axis };
   }
+  // Storyboards may reuse a take. Each live projectile has its own sampled
+  // palm and facing, including after a reset that reuses execution numbers.
+  releaseSamples(state) {
+    const owner = state.live ? (state.live.rangedRelease ?? state) : state.mode;
+    let samples = this.rangedLaunches.get(owner);
+    if (!samples) {
+      samples = new Map();
+      this.rangedLaunches.set(owner, samples);
+    }
+    return samples;
+  }
   rangedLaunch(state, frameAt, attack, slot) {
     const episode = (state.cycleFrame ?? state.f) - state.f;
-    let releases = this.rangedLaunches.get(state.mode);
-    if (!releases) {
-      releases = new Map();
-      this.rangedLaunches.set(state.mode, releases);
-    }
+    const releases = this.releaseSamples(state);
     const key = [state.motionCycle ?? 'solo', episode, attack.frame, slot].join(':');
     if (releases.has(key)) return releases.get(key);
     const shot = frameAt?.(episode + attack.frame) ?? state;
@@ -1094,7 +1101,14 @@ class IntegratedEffects {
     );
     const palm = samples?.[0] ?? this.view.akoRig?.grip(hand) ?? this.rigHand(state, hand);
     const result = this.orbInHand(shot, palm);
-    const proxyOrigin = shot.form ? world(shot.form.center, shot.form.altitude) : result.origin;
+    // A delayed paint may first see a projectile several ticks into flight.
+    // Its current position must not replace the release position.
+    const start = state.live?.rangedRelease?.origin;
+    const proxyOrigin = start
+      ? world(start)
+      : shot.form
+        ? world(shot.form.center, shot.form.altitude)
+        : result.origin;
     result.offset = result.origin.clone().sub(proxyOrigin);
     if (samples?.[0]) releases.set(key, result);
     return result;
@@ -1345,11 +1359,7 @@ class IntegratedEffects {
     const episode = (state.cycleFrame ?? f) - f;
     const frame = Math.round((f - bomb.flight * p.attacks[0].frame) / (1 - bomb.flight));
     const key = [state.motionCycle ?? 'solo', episode, 'bomb', frame].join(':');
-    let releases = this.rangedLaunches.get(state.mode);
-    if (!releases) {
-      releases = new Map();
-      this.rangedLaunches.set(state.mode, releases);
-    }
+    const releases = this.releaseSamples(state);
     let offset = releases.get(key);
     if (!offset) {
       const release = frameAt?.(episode + frame);

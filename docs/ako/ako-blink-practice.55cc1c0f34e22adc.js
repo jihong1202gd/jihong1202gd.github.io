@@ -1,8 +1,8 @@
 import { counterCue, waitingFog, threatProgress } from '/docs/ako/ako-blink-cues.3de8136ed1efb1bb.js';
-import { launchPractice, allowsWorker } from '/docs/ako/ako-blink-surface.8eb3f912ecb2f756.js';
+import { launchPractice, allowsWorker } from '/docs/ako/ako-blink-surface.fa16bb57206ef7b6.js';
 import { gateFeedback } from '/common/gate-feedback.13751bf6eab4c37d.js';
 import { input as inputRouter } from '/docs/ako/runtime/input.4fca2324f3a54bba.js';
-import { ControllerLife, preparation, loadingText } from '/docs/ako/combat/reader-preparation.08158591ee4b1eff.js';
+import { ControllerLife, preparation, loadingText } from '/docs/ako/combat/reader-preparation.b70408d3360d7795.js';
 import { PracticeSession, PracticeInput, AttemptStore } from '/docs/ako/ako-blink-session.22922484a429ba8e.js';
 import {
   createPractice,
@@ -13,7 +13,7 @@ import {
 } from '/docs/ako/ako-blink-practice-state.084fc4fb4417f4a6.js';
 import { actorRadius, clamp, ease, ringPoints } from '/docs/ako/geometry.055ec6dfa0640f65.js';
 import { blinkStaging } from '/docs/ako/blink-staging.108b560f7f2e805e.js';
-import { mountTouchPractice } from '/docs/ako/ako-blink-practice-touch.b8a69110b4c6f2b3.js';
+import { mountTouchPractice } from '/docs/ako/ako-blink-practice-touch.e05bc91154fdbc34.js';
 import { mountReview, replayDialog } from '/docs/ako/combat/ako-blink-review.f645559bb7ae65e2.js';
 import { mountCamera } from '/docs/ako/ako-blink-camera.7bd480e915b9105e.js';
 
