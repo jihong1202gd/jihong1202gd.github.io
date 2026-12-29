@@ -19,13 +19,10 @@
 !/docs/control/**
 !/.gitignore
 !/.nojekyll
-!/0. 캐릭터의 매력을 전투 액션으로 번역하는 오타쿠 기획자.html
-!/1. 명조 신규 캐릭터 키자키 아코 제안서.html
-!/2. 기획 내용을 함께 확인하기 위한 명조 전투 조작 분석.html
-!/3. 부록 - 캐릭터 메이킹 스터디.html
 !/404.html
 !/README.md
 !/about.html
+!/ako-combat.html
 !/about.pdf
 !/assets/ako-balance/
 !/assets/ako-balance/character-ui/
