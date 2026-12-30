@@ -1,5 +1,5 @@
 import { counterCue, waitingFog, threatProgress } from '/docs/ako/ako-blink-cues.3de8136ed1efb1bb.js';
-import { launchPractice, allowsWorker } from '/docs/ako/ako-blink-surface.fa16bb57206ef7b6.js';
+import { launchPractice, allowsWorker } from '/docs/ako/ako-blink-surface.eb269e046f3407b9.js';
 import { gateFeedback } from '/common/gate-feedback.13751bf6eab4c37d.js';
 import { input as inputRouter } from '/docs/ako/runtime/input.4fca2324f3a54bba.js';
 import { ControllerLife, preparation, loadingText } from '/docs/ako/combat/reader-preparation.b70408d3360d7795.js';

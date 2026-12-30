@@ -1,11 +1,11 @@
 import { layoutHelp } from '/docs/ako/combat/blink-rules.e2980ef73c07e71a.js';
-import { openSurface, supported } from '/docs/ako/combat/arena-surface.a2687be659a5ce48.js';
+import { openSurface, supported } from '/docs/ako/combat/arena-surface.564b6ccf92f78285.js';
 import {
   ControllerLife,
   preparation,
   loadingText,
 } from '/docs/ako/combat/reader-preparation.b70408d3360d7795.js';
-import { CombatHost } from '/docs/ako/combat/combat-host.038e944bd32a9e03.js';
+import { CombatHost } from '/docs/ako/combat/combat-host.22a85a1805cc11b9.js';
 import { createHud } from '/docs/ako/combat/hud.162ff2d7f495f212.js';
 import { connect } from '/docs/ako/combat/controls.b0e5db31de3ec7fe.js';
 

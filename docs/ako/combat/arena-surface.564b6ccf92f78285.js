@@ -1,4 +1,4 @@
-import { arrived, joinStage, missed, stageSupported } from '/docs/ako/runtime/stage-thread.803503153c53daf8.js';
+import { arrived, joinStage, missed, stageSupported } from '/docs/ako/runtime/stage-thread.3234d2195db3c2ff.js';
 import { makeLabels, placeLabels } from '/docs/ako/runtime/enemy-labels.2870fac3c5690009.js';
 import { partyFrame } from '/docs/ako/combat/party-view.1525b8deed1db518.js';
 
@@ -207,7 +207,7 @@ export function openSurface(canvas, data, current, fatal, phase) {
   canvas.dataset.backend = 'inline';
   let isClosed = false,
     view;
-  const ready = import('/docs/ako/combat/arena-view.4f762c0b2002dfa3.js').then(async ({ loadArena }) => {
+  const ready = import('/docs/ako/combat/arena-view.ac31a967909d23a6.js').then(async ({ loadArena }) => {
     if (!isClosed && current())
       view = await loadArena(canvas, data, () => !isClosed && current(), phase);
     return view;

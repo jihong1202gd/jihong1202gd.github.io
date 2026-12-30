@@ -166,10 +166,8 @@ function settleCamera(prior, body, from, foot, view) {
   return r < 0.0005 && pad < 0.001 ? null : { x: x * scale, z: z * scale, pad };
 }
 
-// One loop is two strides, left to left. The owner's side views at 4.45s
-// and 159.85s show roughly 18 and 15 ticks between opposing footfalls.
-// Integrate only the distance that cleared the sweep, never elapsed time
-// while standing against a target. The accumulated phase survives turns.
+// A full running cycle spans two contacts. Use only the distance accepted
+// by the field, so pushing against a wall does not keep cycling the feet.
 function nextGait(prior, t, mode, running, dist, heading, walkStep) {
   const prev = prior?.gait;
   if (!running) {
@@ -184,25 +182,21 @@ function nextGait(prior, t, mode, running, dist, heading, walkStep) {
     }
     if (prev.skid) return null;
     const release = prev.release ?? t;
-    if (t - release >= 24) return null;
+    if (t - release >= 30) return null;
     return { ...prev, release, turn: prev.turn * 0.75, grip: prev.grip ?? prior.walk };
   }
   const speed = Math.min(1, dist / walkStep),
     fast = mode === 'run';
   const approach = (a, b, step) => (a == null ? b : a + Math.min(step, Math.max(-step, b - a)));
-  const slow = approach(prev?.slow, 1 - easeStep((speed - 0.4) / 0.5), 0.15);
+  const strideScale = approach(prev?.strideScale, Math.max(0.15, speed ** 0.66), 0.105);
   const sprint = approach(
     prev?.sprint,
     fast ? easeStep((dist - walkStep) / (runSpeed - walkStep)) : 0,
     0.16
   );
-  // Scale stride for an analog stick instead of playing a full run in slow motion.
-  const len = approach(
-    prev?.length,
-    fast ? 3.55 : 3.06 - (3.06 - (0.72 + 2.2 * speed)) * slow,
-    0.22
-  );
-  const phase = ((prev?.phase ?? (fast ? 0.745 : 0.715)) + dist / len) % 1;
+  // Short inputs retain the running action. The dash has its own faster cycle.
+  const len = approach(prev?.length, fast ? 32 * runSpeed : 42 * walkStep * strideScale, 0.22);
+  const phase = ((prev?.phase ?? (fast ? 0.361 : 2 / 42)) + dist / len) % 1;
   const visualAge = prev && prev.release == null ? Math.min(40, prev.age + 1) : 0;
   const pickup =
     prev?.release != null
@@ -213,9 +207,13 @@ function nextGait(prior, t, mode, running, dist, heading, walkStep) {
   return {
     phase,
     length: len,
-    slow,
+    strideScale,
     sprint,
     age: visualAge,
+    pushOff: prev?.skid && prior.stop
+      ? { at: t, age: t - 1 - prior.stop.at, left: prior.leadLeft }
+      : prev?.pushOff && t - prev.pushOff.at < 10 ? prev.pushOff : null,
+    departing: prev ? !!(prev.departing && prev.release == null) : !fast,
     release: null,
     pickup,
     turn: (prev?.turn ?? 0) * 0.66 + Math.max(-1, Math.min(1, heading / 0.34)) * 0.34,
@@ -557,6 +555,8 @@ export class CombatSession {
                   brake: previousStep.brake,
                   leadLeft: previousStep.leadLeft,
                   gait: previousStep.gait,
+                  mode: previousStep.mode,
+                  stop: previousStep.stop,
                 }
               : null;
           this.travel = {
@@ -734,7 +734,7 @@ export class CombatSession {
       const weight = prior?.walk ?? 0;
       const activeGait =
         this.jumpAt === null &&
-        contact == null &&
+        (contact == null || t - contact >= evadeCancel) &&
         (mode === 'free' || mode === 'brake' || mode === 'run');
       const turnGoal =
         (running || braking) && dist > 0.0001
@@ -745,7 +745,7 @@ export class CombatSession {
       const gait = activeGait ? nextGait(prior, t, mode, running, dist, delta, c.walkStep) : null;
       const walk =
         gait?.release != null
-          ? gait.grip * (1 - easeStep((t - gait.release - 9) / 15))
+          ? gait.grip * (1 - easeStep((t - gait.release - 13) / 17))
           : braking
             ? Math.min(weight, 1 - easeStep((t - foot.stop.at + 1) / brakeLength))
             : Math.min(1, Math.max(0, weight + (running ? 0.143 : -0.143)));
@@ -758,13 +758,8 @@ export class CombatSession {
         const theta = turnGoal;
         const limit = gait?.release != null ? 0.28 : 0.36;
         const facing = oldYaw + Math.max(-limit, Math.min(limit, delta));
-        const gate = c.ordinaryDodgeFrames;
-        const poseAge =
-          mode === 'settle'
-            ? gate + ((progress - gate) * (26 - gate)) / (48 - gate)
-            : prior?.poseAge >= gate && progress > gate
-              ? Math.min(progress, prior.poseAge + 1.35)
-              : progress;
+        // Releasing movement changes the recovery, never the frame clock.
+        const poseAge = progress;
         this.travel = {
           at: retain ? prior?.at : null,
           origin: prior?.origin ?? previous,
@@ -778,7 +773,7 @@ export class CombatSession {
           mode,
           stepYaw: foot?.yaw ?? theta,
           stop: foot?.stop ?? null,
-          backFlip: !!this.airPath?.backFlip,
+          backFlip: !!(this.airPath?.backFlip ?? (landing && prior?.backFlip)),
           brake,
           leadLeft: foot?.stop?.left ?? prior?.leadLeft,
           speed: dist,

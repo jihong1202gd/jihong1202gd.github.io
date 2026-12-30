@@ -1,4 +1,4 @@
-import { createCombat } from '/docs/ako/combat/index.0d7ad3fdfe8e0dfc.js';
+import { createCombat } from '/docs/ako/combat/index.6b1dbb3bdad49ba1.js';
 import { prepareCombat } from '/docs/ako/combat/r3-bindings.03b3cbd61ad6e6be.js';
 
 // Composed once at the document's existing 'practice' route. No document,

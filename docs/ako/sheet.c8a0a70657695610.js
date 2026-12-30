@@ -22,7 +22,7 @@ import { PlaybackSession } from '/docs/ako/playback-session.94d71ec042a30f7f.js'
 import { DisplayPacer } from '/docs/ako/runtime/frame-window.75725b62747294ee.js';
 import { FramePresenter, DisplaySlot } from '/docs/ako/frame-presenter.5940e7680a2fb3fc.js';
 import { createDiagramOutput } from '/docs/ako/diagram-output.2fbe1e2ca961babe.js';
-import { createSurface } from '/docs/ako/runtime/cycle-surface.b119480684e6a2a5.js';
+import { createSurface } from '/docs/ako/runtime/cycle-surface.a0b98776357e0d55.js';
 
 // The first visible use of a portrait mask, a dashed contact ring or the
 // moving scrub fill can compile a new browser raster pipeline. Ask for just

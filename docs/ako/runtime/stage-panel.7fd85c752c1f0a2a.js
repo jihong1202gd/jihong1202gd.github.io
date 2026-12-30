@@ -1,4 +1,4 @@
-import { arrived, joinStage, missed } from '/docs/ako/runtime/stage-thread.803503153c53daf8.js';
+import { arrived, joinStage, missed } from '/docs/ako/runtime/stage-thread.3234d2195db3c2ff.js';
 
 // The document side of an explanatory panel. Only the newest picture is ever
 // waiting, and a finished picture is copied onto the page's own canvas.

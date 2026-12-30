@@ -6,8 +6,8 @@ import {
   prepareImage,
   loadingText,
 } from '/docs/ako/combat/reader-preparation.b70408d3360d7795.js';
-import { openPanel } from '/docs/ako/runtime/stage-panel.1275fafa306fc18b.js';
-import { threaded } from '/docs/ako/runtime/stage-thread.803503153c53daf8.js';
+import { openPanel } from '/docs/ako/runtime/stage-panel.7fd85c752c1f0a2a.js';
+import { threaded } from '/docs/ako/runtime/stage-thread.3234d2195db3c2ff.js';
 // Enhance the existing six storyboard entries. The static sheet remains the print fallback.
 const labels = [
   ['기본 대기', '색적', '안도'],

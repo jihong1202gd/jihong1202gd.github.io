@@ -2,7 +2,7 @@ import { FrameWindow } from '/docs/ako/runtime/frame-window.75725b62747294ee.js'
 import { SurfaceAdapter } from '/docs/ako/runtime/surface-adapter.36981336d233eb23.js';
 import { MotionSurface } from '/docs/ako/motion-surface.750c6c999932902f.js';
 import { makeLabels, placeLabels } from '/docs/ako/runtime/enemy-labels.2870fac3c5690009.js';
-import { cycleWorkers } from '/docs/ako/runtime/cycle-channel.bc4858c19ecf9532.js';
+import { cycleWorkers } from '/docs/ako/runtime/cycle-channel.88598f46c969238f.js';
 import { recoveryDelay } from '/docs/ako/runtime/recovery.0482edb0c67179ea.js';
 
 export function createSurface(canvas, page, refresh, open, diagrams) {

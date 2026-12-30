@@ -30,7 +30,7 @@ export function serveCombat(port, stage) {
   async function load(m) {
     canvas.dimensions = m.size;
     stage.begin('combat');
-    const { loadArena } = await import('/docs/ako/combat/arena-view.ab52ab291c50e685.js');
+    const { loadArena } = await import('/docs/ako/combat/arena-view.111f7416596c55a0.js');
     if (!isActive) return;
     const built = await loadArena(
       canvas,
