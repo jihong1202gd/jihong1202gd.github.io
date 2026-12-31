@@ -1,0 +1,36 @@
+/*@include docs/balance/ako-balance/document.css */
+
+/* The evidence pages keep the earlier type and grid. They hold text the
+   subset fonts of the report do not cover. */
+@font-face {
+  font-family: "Noto Sans KR";
+  src: url("/assets/fonts/NotoSansKR-VF.018174e8cdd366af.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@layer reset {
+  html {
+    font-family: "Noto Sans KR","Malgun Gothic",sans-serif;
+  }
+}
+@layer frame {
+  .bs-claim {
+    font-family: "Noto Sans KR","Noto Sans KR Local Fallback","Malgun Gothic",sans-serif;
+  }
+}
+@layer reading {
+  .axis-title {
+    padding: 0;
+    border: 0;
+    color: #5D616B;
+  }
+  .ui-overview {
+    top: 237px;
+    grid-template-columns: 1096px minmax(0,1fr);
+  }
+  .ui-guide .bs-heading {
+    margin-bottom: 14px;
+  }
+}

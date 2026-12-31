@@ -5,6 +5,10 @@
 !/common/**
 !/index/
 !/index/**
+!/src/
+!/src/**
+!/tools/
+!/tools/build.py
 !/assets/fonts/
 !/assets/fonts/**
 !/docs/profile/
