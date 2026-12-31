@@ -3,7 +3,7 @@ import { renderSizing } from '/docs/ako/runtime/render-sizing.0581061d783fba02.j
 import { cycleReadiness } from "/docs/ako/ako-order.27f5d4db79a5aa50.js";
 
 // src/ako/bridge/port.mjs
-import { joinStage, refuseShared, sharedPossible, stageSupported as supported } from "/docs/ako/runtime/stage-thread.688ddf3bb877a3f6.js";
+import { joinStage, refuseShared, sharedPossible, stageSupported as supported } from "/docs/ako/runtime/stage-thread.f82bfde19f91d7c7.js";
 
 // src/ako/bridge/port.mjs
 var media = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
@@ -144,14 +144,25 @@ var cycleWorkers = {
 function indexPrimer() {
   if (!supported || !sharedPossible()) return;
   const complete = cycleReadiness();
-  let lane;
+  let lane, wanted = false;
   function stop() {
+    wanted = false;
     lane?.close();
     lane = null;
   }
   addEventListener("pagehide", stop, { once: true });
+  // Out of sight the preparation is kept for a minute. A reader who comes back
+  // later finds it being made again.
+  document.addEventListener("visibilitychange", () => {
+    if (lane?.closed) lane = null;
+    if (document.hidden) lane?.send({ op: "rest" });
+    else if (lane) lane.send({ op: "stay" });
+    else if (wanted) start();
+  });
   function start() {
+    if (lane?.closed) lane = null;
     if (lane) return;
+    wanted = true;
     try {
       lane = makeChannel(true, "index");
       lane.message = (m) => {

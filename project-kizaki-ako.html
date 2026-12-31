@@ -2,7 +2,7 @@
 
 <html lang="ko">
   <head>
-    <meta name="portfolio-resources" content="ako|/docs/ako/resources.a49c1d71beb1072a.json|a49c1d71beb1072aeb27105e0a61215f47192177a8b65c07a764f59e966f8a0e">
+    <meta name="portfolio-resources" content="ako|/docs/ako/resources.997300bc71559398.json|997300bc71559398a9bb226c036d04c23d8eb06cd3a8cbef115794f4843f3f94">
     <script src="./common/paper-device.7ffbb7aaf94b9dda.js"></script>
     <meta charset="utf-8"/>
 
@@ -50,6 +50,13 @@
           flex-direction: column;
           padding: 80px 100px;
           flex-shrink: 0;
+        }
+        /* 처음에는 보이는 쪽만 계산하고 나머지는 page-settling.js가 한 장씩 잇는다 */
+        @media screen {
+          .slide {
+            content-visibility: auto;
+            contain-intrinsic-size: 1920px 1080px;
+          }
         }
         * {
           font-family: inherit;
@@ -4355,17 +4362,18 @@
     <link rel="stylesheet" href="./common/portfolio-shared/document.8361d6a733f525b5.css">
     <script src="./common/image-protect.9d7e692dc7e08a7c.js" defer></script><link rel="stylesheet" href="./docs/ako/ako-action-portfolio-mobile-paper.7da6ea6ce804b415.css"><script defer src="./docs/ako/ako-action-portfolio-mobile-paper.2bfc10d97c6643e7.js"></script><link rel="stylesheet" href="./common/paper-controls.191fd828246819be.css"><script defer src="./common/paper-controls.a6fbf2e24afbb61b.js"></script><script src="./common/paper-swipe.1245acf14f1b255d.js"></script>
     <link rel="stylesheet" href="./docs/ako/sheet.82c9e30bbb9b64d0.css">
-    <script type="module" src="./docs/ako/ako-visualization.6ecfa5cbbcf3f249.js"></script>
+    <script type="module" src="./docs/ako/ako-visualization.d2e3d88217cb3b65.js"></script>
     <link rel="stylesheet" href="./docs/ako/ako-blink-rules.e9b8b25ef6ce28de.css">
     <script src="./docs/ako/ako-blink-rules.934df5d0cf1d33f8.js" defer></script>
     <link rel="stylesheet" href="./docs/ako/ako-blink-practice.0ad3e3de85a82ae5.css">
-    <script type="module" src="./docs/ako/ako-blink-activation.e4e2450a9a48f3e5.js"></script>
-    <script type="module" src="./docs/ako/ako-blink-practice.b7695a5df363e052.js"></script>
+    <script type="module" src="./docs/ako/ako-blink-activation.7236b45dd2a3073c.js"></script>
+    <script type="module" src="./docs/ako/ako-blink-practice.95039e9a971543fd.js"></script>
     <script defer src="./common/screen.71ec9755719bd48c.js"></script>
     <link rel="stylesheet" href="./docs/ako/combat/arena.597041bca259501b.css">
     <link rel="stylesheet" href="./docs/ako/combat/mobile-entry.1d006b88d3d09377.css">
-    <script type="module" src="./docs/ako/combat/lab.8b9281c32dff2af6.js"></script>
-  <link rel="icon" href="./index/favicon.1ac6b4cad5fdfc6d.ico"></head>
+    <script type="module" src="./docs/ako/combat/lab.3519d0c18b1d96e5.js"></script>
+  <link rel="icon" href="./index/favicon.1ac6b4cad5fdfc6d.ico"><script type="module" src="/common/page-settling.4c66e571fd3289a6.js"></script>
+</head>
   <body>
     <!-- ========================================== -->
     <!-- [SLIDE 00] 표지 -->

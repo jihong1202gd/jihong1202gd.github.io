@@ -7,8 +7,8 @@ import {
   prepareImage,
   loadingText,
 } from '/docs/ako/combat/reader-preparation.980bd8e50f98fe94.js';
-import { openPanel } from '/docs/ako/runtime/stage-panel.b2689f16be250b44.js';
-import { threaded } from '/docs/ako/runtime/stage-thread.688ddf3bb877a3f6.js';
+import { openPanel } from '/docs/ako/runtime/stage-panel.a3b91e4694ede826.js';
+import { threaded } from '/docs/ako/runtime/stage-thread.f82bfde19f91d7c7.js';
 // The six step buttons own the captions and the cut URLs in every medium.
 const labels = [
   ['기본 대기', '색적', '안도'],

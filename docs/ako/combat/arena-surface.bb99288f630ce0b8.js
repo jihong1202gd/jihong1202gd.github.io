@@ -1,8 +1,8 @@
 import { renderSizing } from '/docs/ako/runtime/render-sizing.0581061d783fba02.js';
-import { arrived, joinStage, missed, stageSupported } from '/docs/ako/runtime/stage-thread.688ddf3bb877a3f6.js';
+import { arrived, joinStage, missed, stageSupported } from '/docs/ako/runtime/stage-thread.f82bfde19f91d7c7.js';
 import { makeLabels, placeLabels } from '/docs/ako/runtime/enemy-labels.ea96171af5efe565.js';
 import { partyFrame } from '/docs/ako/combat/party-view.1525b8deed1db518.js';
-import { sceneLoader } from '/docs/ako/combat/scenes.64c797b46c007c4d.js';
+import { sceneLoader } from '/docs/ako/combat/scenes.d16a3b344040be1c.js';
 
 let isInline = false;
 export const supported = () => !isInline && stageSupported;

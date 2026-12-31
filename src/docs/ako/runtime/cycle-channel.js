@@ -144,14 +144,25 @@ var cycleWorkers = {
 function indexPrimer() {
   if (!supported || !sharedPossible()) return;
   const complete = cycleReadiness();
-  let lane;
+  let lane, wanted = false;
   function stop() {
+    wanted = false;
     lane?.close();
     lane = null;
   }
   addEventListener("pagehide", stop, { once: true });
+  // Out of sight the preparation is kept for a minute. A reader who comes back
+  // later finds it being made again.
+  document.addEventListener("visibilitychange", () => {
+    if (lane?.closed) lane = null;
+    if (document.hidden) lane?.send({ op: "rest" });
+    else if (lane) lane.send({ op: "stay" });
+    else if (wanted) start();
+  });
   function start() {
+    if (lane?.closed) lane = null;
     if (lane) return;
+    wanted = true;
     try {
       lane = makeChannel(true, "index");
       lane.message = (m) => {

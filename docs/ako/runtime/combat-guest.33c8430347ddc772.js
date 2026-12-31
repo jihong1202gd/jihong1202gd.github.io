@@ -1,28 +1,33 @@
-import { sceneLoader } from '/docs/ako/combat/scenes.64c797b46c007c4d.js';
+import { sceneLoader } from '/docs/ako/combat/scenes.d16a3b344040be1c.js';
 
 // The combat arena as a guest of the shared 3D worker. The document owns
 // inputs, the fixed combat clock and the HUD.
-export function serveCombat(port, stage) {
+export function serveCombat(port, stage, { standby, settled = () => {} } = {}) {
   let isActive = true,
     arena,
-    epoch = 0;
-  const canvas = stage.surface('combat');
+    epoch = 0,
+    adopted = null,
+    canvas;
   const send = (m, transfer = []) => port.postMessage(m, transfer);
   function leave() {
     isActive = false;
     stage.meleeBusy(false);
     stage.finish('combat');
-    arena?.dispose();
-    arena = null;
+    if (arena) arena.dispose();
+    else adopted?.abandon();
+    arena = adopted = null;
   }
   function fail(error, unsupported = false, lost = false) {
     if (!isActive) return;
     send({ op: 'error', message: error?.stack ?? String(error), unsupported, lost });
     leave();
   }
-  canvas.addEventListener('webglcontextlost', () =>
-    fail(Error('Combat renderer context lost'), false, true)
-  );
+  function watch(surface) {
+    canvas = surface;
+    canvas.addEventListener('webglcontextlost', () =>
+      fail(Error('Combat renderer context lost'), false, true)
+    );
+  }
   function present(seq) {
     const { labels, props, drawn = !!labels, note } = arena.receipt();
     // A resize before the first pose has nothing to show yet.
@@ -30,8 +35,27 @@ export function serveCombat(port, stage) {
     send({ op: 'presented', seq, epoch, labels, props, note, frame }, frame ? [frame] : []);
   }
   async function load(m) {
-    canvas.dimensions = m.size;
     stage.begin('combat');
+    adopted = standby?.take(m.scene) ?? null;
+    if (adopted) {
+      watch(adopted.canvas);
+      send({ op: 'phase', name: 'programs' });
+      const kept = await adopted.arena;
+      if (!isActive) return;
+      if (kept) {
+        arena = kept;
+        canvas.unattended = false;
+        canvas.dimensions = m.size;
+        arena.resize();
+        stage.finish('combat');
+        send({ op: 'ready', everyStep: !!kept.everyStep, more: false });
+        settled();
+        return;
+      }
+      adopted = null;
+    }
+    watch(stage.surface('combat'));
+    canvas.dimensions = m.size;
     const build = await sceneLoader(m.scene);
     if (!isActive) return;
     const built = await build(
@@ -56,6 +80,7 @@ export function serveCombat(port, stage) {
       send({ op: 'complete' });
     }
     stage.finish('combat');
+    settled();
   }
   return {
     leave,

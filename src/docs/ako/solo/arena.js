@@ -38,6 +38,11 @@ export async function loadSolo(
 ) {
   const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const turn = async () => canvas.turn?.();
+  // The last samples share one small drawing size. Pause between them only while
+  // no page can ask for a picture.
+  const giveWay = async () => {
+    if (canvas.unattended) await turn();
+  };
   const waits = {};
   let movie,
     layer,
@@ -314,7 +319,7 @@ export async function loadSolo(
     // Shader linking alone doesn't exercise every material/pass in the first
     // full fight. Draw to the same WebGL context before handing over control.
     // No gameplay clock is started and the menu is restored before presentation.
-    function prepareStage() {
+    async function prepareStage() {
       const view = arena.view;
       view.resize(256, 144);
       const s = createCombat(data, {
@@ -326,6 +331,7 @@ export async function loadSolo(
       try {
         for (const id of ['melee', 'ranged']) {
           scene({ ...s, combat: { ...s.combat, stance: id } });
+          await giveWay();
         }
         for (const [n, frames] of [
           [1, [15, 28]],
@@ -334,11 +340,13 @@ export async function loadSolo(
           [4, [6, 14, 24, 31, 35, 43]],
           [5, [9, 29, 36, 49]],
         ]) {
-          for (const frame of frames)
+          for (const frame of frames) {
             scene({
               ...s,
               combat: { ...s.combat, motion: { id: 'enhanced.' + n, frame, target: 'A' } },
             });
+            await giveWay();
+          }
         }
       } finally {
         cue = was;
@@ -349,7 +357,8 @@ export async function loadSolo(
         arena.resize();
       }
     }
-    prepareStage();
+    await prepareStage();
+    if (!current()) return;
     await finished(arena.view.renderer.getContext(), { limit: 60000 });
   }
   return {

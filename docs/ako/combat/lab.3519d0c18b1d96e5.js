@@ -1,5 +1,5 @@
 import { layoutHelp } from '/docs/ako/combat/blink-rules.e2980ef73c07e71a.js';
-import { openSurface } from '/docs/ako/combat/arena-surface.9f7eca2df78c31fc.js';
+import { openSurface } from '/docs/ako/combat/arena-surface.bb99288f630ce0b8.js';
 import {
   ControllerLife,
   preparation,

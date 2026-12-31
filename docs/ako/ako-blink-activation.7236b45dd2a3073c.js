@@ -7,8 +7,8 @@ import {
 } from '/docs/ako/combat/reader-preparation.980bd8e50f98fe94.js';
 import { pages } from '/docs/ako/pages-data.1e22df3f6d687c59.js';
 import { frameState } from '/docs/ako/geometry.eb39cfdfd1283f05.js';
-import { openPanel } from '/docs/ako/runtime/stage-panel.b2689f16be250b44.js';
-import { threaded } from '/docs/ako/runtime/stage-thread.688ddf3bb877a3f6.js';
+import { openPanel } from '/docs/ako/runtime/stage-panel.a3b91e4694ede826.js';
+import { threaded } from '/docs/ako/runtime/stage-thread.f82bfde19f91d7c7.js';
 import { makeLabels, placeLabels } from '/docs/ako/runtime/enemy-labels.ea96171af5efe565.js';
 import { activationScenes, openActivation, preview } from '/docs/ako/ako-blink-activation-scene.1fdc0f9ab42f9719.js';
 import { blinkStaging } from '/docs/ako/blink-staging.2a555e8c169cc392.js';

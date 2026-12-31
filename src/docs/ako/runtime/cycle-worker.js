@@ -9,6 +9,7 @@ import { sources } from "/docs/ako/runtime/asset-store.js";
 import { SharedStage } from "/docs/ako/runtime/shared-stage.js";
 import { serveBlink } from "/docs/ako/runtime/blink-guest.js";
 import { serveCombat } from "/docs/ako/runtime/combat-guest.js";
+import { CombatStandby } from "/docs/ako/runtime/combat-standby.js";
 import { serveActivation, serveIdle } from "/docs/ako/runtime/panel-guest.js";
 import { planForRoute } from "/docs/ako/runtime/route-plan.js";
 import { meleeWindows } from "/docs/ako/impact-model.js";
@@ -352,6 +353,14 @@ var detaching = false;
 var stage3d = new SharedStage();
 var slot = { provider: stage3d, canvas: () => stage3d.surface("cycle") };
 var guests = /* @__PURE__ */ new Map();
+var standby = new CombatStandby(stage3d);
+// The practice page has its stage. The first cycle of the index is not needed
+// beside it, and the index asks again when the reader comes back.
+function practiceSettled() {
+  if (!index || reader) return;
+  send(index, { op: "retire" });
+  retire();
+}
 var turn = () => stage3d.turn({ kind: "cycle" });
 var lifetime = routeLifetime({ nowGeneration: () => generation, expire: (preparing) => {
   if (!preparing) stage("expired", "route");
@@ -402,6 +411,7 @@ function clear() {
 }
 function retire() {
   clearTimeout(expiry);
+  standby.drop();
   clear();
   reader = index = null;
   detaching = false;
@@ -457,7 +467,7 @@ function admit(port, m) {
   self.devicePixelRatio ||= m.dpr || 1;
   motionPreference.matches = !!m.reduced;
   self.matchMedia = () => motionPreference;
-  const guest = serve({ postMessage: (msg, transfer) => send(port, msg, transfer) }, stage3d);
+  const guest = serve({ postMessage: (msg, transfer) => send(port, msg, transfer) }, stage3d, { standby, settled: practiceSettled });
   guests.set(port, guest);
   return true;
 }
@@ -565,15 +575,9 @@ function connect(port) {
         if (m.kind === "index") {
           index = port;
           stage("index-open");
-          expiry = setTimeout(() => {
-            if (!reader) {
-              stage("expired", "index");
-              send(index, { op: "retire" });
-              retire();
-            }
-          }, 6e4);
         } else {
           clearTimeout(expiry);
+          standby.drop();
           adopted = !!index && requested();
           reader = port;
           latest = 0;
@@ -616,11 +620,29 @@ function connect(port) {
         } else if (port !== reader) return;
       } else if (port !== index) return;
       switch (m.op) {
+        // The index keeps its preparation for as long as it is on screen.
+        case "rest":
+          clearTimeout(expiry);
+          expiry = setTimeout(() => {
+            if (reader || port !== index) return;
+            stage("expired", "index");
+            send(index, { op: "retire" });
+            retire();
+          }, 6e4);
+          break;
+        case "stay":
+          clearTimeout(expiry);
+          break;
         case "body":
           await body();
           break;
         case "prime":
           if (!active) select({ page: 8, stance: "melee", modeId: "rotation", branch: 0 });
+          // Phones keep one scene in memory at a time.
+          if (port === index && !renderSizing.mobile)
+            active.ready.then(() => {
+              if (port === index && !reader && !guests.size) standby.prepare();
+            }, () => {});
           break;
         case "draw":
           if (port === reader) {

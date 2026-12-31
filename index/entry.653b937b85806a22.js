@@ -381,7 +381,7 @@
           document.addEventListener(name, (event) => {
             const chapter = event.target?.closest?.("a.chapter");
             if (!chapter) return;
-            opening = chapter.getAttribute("href")?.endsWith(sceneFile2);
+            opening = [sceneFile2, "/ako-combat.html"].some((file2) => chapter.getAttribute("href")?.endsWith(file2));
             cancelled = !opening;
             if (opening) start();
             else {
