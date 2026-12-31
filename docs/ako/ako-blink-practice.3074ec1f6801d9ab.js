@@ -1,6 +1,6 @@
 import { renderSizing } from '/docs/ako/runtime/render-sizing.0581061d783fba02.js';
 import { counterCue, waitingFog, threatProgress } from '/docs/ako/ako-blink-cues.66b83f85ba5a9744.js';
-import { launchPractice, allowsWorker } from '/docs/ako/ako-blink-surface.efa4138e7c8d18ee.js';
+import { launchPractice, allowsWorker } from '/docs/ako/ako-blink-surface.8e20bffc26b53126.js';
 import { gateFeedback } from '/common/gate-feedback.2f6fcdb51835c2ba.js';
 import { input as inputRouter } from '/docs/ako/runtime/input.4fca2324f3a54bba.js';
 import { ControllerLife, preparation, loadingText } from '/docs/ako/combat/reader-preparation.980bd8e50f98fe94.js';

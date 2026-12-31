@@ -1,5 +1,5 @@
 import { renderSizing } from '/docs/ako/runtime/render-sizing.0581061d783fba02.js';
-import { arrived, joinStage, missed } from '/docs/ako/runtime/stage-thread.f82bfde19f91d7c7.js';
+import { arrived, joinStage, missed } from '/docs/ako/runtime/stage-thread.0fa2efe17a212765.js';
 
 // The document side of an explanatory panel. Only the newest picture is ever
 // waiting, and a finished picture is copied onto the page's own canvas.

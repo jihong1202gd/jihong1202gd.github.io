@@ -1,4 +1,4 @@
-import { sceneLoader } from '/docs/ako/combat/scenes.d16a3b344040be1c.js';
+import { sceneLoader } from '/docs/ako/combat/scenes.7f3a50e9ca508c67.js';
 
 // The combat arena as a guest of the shared 3D worker. The document owns
 // inputs, the fixed combat clock and the HUD.

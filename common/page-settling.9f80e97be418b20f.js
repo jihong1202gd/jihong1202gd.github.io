@@ -19,3 +19,5 @@ function next() {
 addEventListener('beforeprint', () => waiting.splice(0).forEach(settle));
 if (document.readyState === 'complete') whenIdle(next);
 else addEventListener('load', () => whenIdle(next), { once: true });
+
+export {};

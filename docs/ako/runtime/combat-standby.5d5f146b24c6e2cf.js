@@ -1,4 +1,4 @@
-import { sceneLoader } from '/docs/ako/combat/scenes.d16a3b344040be1c.js';
+import { sceneLoader } from '/docs/ako/combat/scenes.7f3a50e9ca508c67.js';
 
 // While the reader is on the index, the worker builds the practice stage once
 // the first cycle is done. The practice page then takes over a finished stage,

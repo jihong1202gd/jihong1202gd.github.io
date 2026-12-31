@@ -3,7 +3,7 @@ import { combatLook } from '/docs/ako/combat/mouse-look.7147a40cbcb13462.js';
 import { $, statusText, fatal } from '/docs/ako/solo/ui.429b6f0605e62cbe.js';
 import { createCombat } from '/docs/ako/combat/index.f76c2d68f0905e43.js';
 import { renderSizing } from '/docs/ako/runtime/render-sizing.0581061d783fba02.js';
-import { openSurface } from '/docs/ako/combat/arena-surface.bb99288f630ce0b8.js';
+import { openSurface } from '/docs/ako/combat/arena-surface.3dcda078928bad4e.js';
 import { clamp } from '/docs/ako/geometry.eb39cfdfd1283f05.js';
 import { Gait, filmOf, waitingPose } from '/docs/ako/solo/cues.816c9b4d6ade4e9e.js';
 let canvas = $('world'),

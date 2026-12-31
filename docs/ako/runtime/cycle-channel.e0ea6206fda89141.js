@@ -3,7 +3,7 @@ import { renderSizing } from '/docs/ako/runtime/render-sizing.0581061d783fba02.j
 import { cycleReadiness } from "/docs/ako/ako-order.27f5d4db79a5aa50.js";
 
 // src/ako/bridge/port.mjs
-import { joinStage, refuseShared, sharedPossible, stageSupported as supported } from "/docs/ako/runtime/stage-thread.f82bfde19f91d7c7.js";
+import { joinStage, refuseShared, sharedPossible, stageSupported as supported } from "/docs/ako/runtime/stage-thread.0fa2efe17a212765.js";
 
 // src/ako/bridge/port.mjs
 var media = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");

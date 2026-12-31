@@ -1,11 +1,11 @@
 import { populateSheet } from "/docs/ako/sheet-controls.3dbf146c8234a3ce.js";
 // src/ako/reader/entry.mjs
 import { reservePlayback } from "/common/gate-feedback.2f6fcdb51835c2ba.js";
-import { cycleWorkers } from "/docs/ako/runtime/cycle-channel.e004914af64efbe3.js";
+import { cycleWorkers } from "/docs/ako/runtime/cycle-channel.e0ea6206fda89141.js";
 import { MediaController } from "/docs/ako/runtime/media.98e589b3e445f4bc.js";
 import { canvasPool } from "/docs/ako/runtime/canvas-pool.0c9fc6a30582eacc.js";
 import { sources } from "/docs/ako/runtime/asset-store.ac747bd79abd8ebf.js";
-import { mountStoryboard } from "/docs/ako/sheet.01eac892f425c6e0.js";
+import { mountStoryboard } from "/docs/ako/sheet.38cffcc096d1d4ed.js";
 
 // src/ako/reader/slides.mjs
 function slideInView(doc) {
@@ -445,7 +445,7 @@ var PracticeBridge = class {
 
 // src/ako/reader/entry.mjs
 import { input, OverlayStack } from "/docs/ako/runtime/input.4fca2324f3a54bba.js";
-import "/docs/ako/ako-idle-player.c13ea56c8ff73ad7.js";
+import "/docs/ako/ako-idle-player.53459667e5b50f61.js";
 var DocumentSession = class {
   constructor(doc, mount, router) {
     this.doc = doc;

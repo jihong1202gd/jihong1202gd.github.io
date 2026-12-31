@@ -8,8 +8,8 @@ import { library, PackedModelReader } from "/docs/ako/asset-library.5637fbac6f49
 import { sources } from "/docs/ako/runtime/asset-store.ac747bd79abd8ebf.js";
 import { SharedStage } from "/docs/ako/runtime/shared-stage.ba14876b1eba0a5c.js";
 import { serveBlink } from "/docs/ako/runtime/blink-guest.3fb7d0245aedf611.js";
-import { serveCombat } from "/docs/ako/runtime/combat-guest.33c8430347ddc772.js";
-import { CombatStandby } from "/docs/ako/runtime/combat-standby.a2a7f03344dd74ea.js";
+import { serveCombat } from "/docs/ako/runtime/combat-guest.38e4c156b3445d30.js";
+import { CombatStandby } from "/docs/ako/runtime/combat-standby.5d5f146b24c6e2cf.js";
 import { serveActivation, serveIdle } from "/docs/ako/runtime/panel-guest.d1045d0dfff7f26d.js";
 import { planForRoute } from "/docs/ako/runtime/route-plan.0cf343bfaedd6511.js";
 import { meleeWindows } from "/docs/ako/impact-model.de0e00c0f4a11677.js";
