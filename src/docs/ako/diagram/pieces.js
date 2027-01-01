@@ -1,6 +1,13 @@
 import { bindCapture } from '/docs/ako/fx/blink-center.js';
 import { clamp, ease, mix, ringPoints, drillEnvelope } from '/docs/ako/geometry.js';
 
+export const piecesNeeds = {
+  reads: [
+    'circle', 'ctx', 'effectOrb', 'font', 'label', 'line', 'meter', 'polygon', 'screen',
+    'swift',
+  ],
+};
+
 // The people on the plan: names, pawns, props and the partner.
 export function createPieces(plan) {
   // Keep names outside the occupied footprints. Resolve from current coordinates

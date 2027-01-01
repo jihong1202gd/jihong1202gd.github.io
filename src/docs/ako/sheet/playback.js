@@ -1,6 +1,16 @@
 import { traitsOf } from '/docs/ako/actions.js';
 import { planForRoute } from '/docs/ako/runtime/route-plan.js';
 
+export const playbackNeeds = {
+  reads: [
+    '$', 'adjacentCut', 'assign', 'attr', 'boardBuffer', 'cutSequence', 'cutStrip',
+    'cycleHits', 'cycleSteps', 'flushViews', 'isActive', 'isDisposed', 'pacer',
+    'portraits', 'presenter', 'printing', 'roleIcons', 'root', 'shared', 'sliders',
+    'surface', 'track', 'ui', 'warmHud', 'zoomNextCut', 'zoomPrevCut',
+  ],
+  writes: ['animationFrame', 'hasPairedIcons', 'prevRole'],
+};
+
 // Play, pause, seek and what the controls say meanwhile.
 export function createPlayback(sheet) {
   const surfacePlayback = [

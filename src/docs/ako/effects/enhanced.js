@@ -213,11 +213,8 @@ export class EnhancedEffects {
       f + 5
     );
     this.fx.used.add('FelineMist');
-    this.fx.mute(this.fx.view.orb);
-    const original = this.fx.view.attackEffects.impactNodes.mist;
-    this.fx.mute(original?.strokes);
-    this.fx.mute(original?.ribbons);
-    for (const flare of original?.flares ?? []) this.fx.mute(flare);
+    this.fx.standIns.replace('orb');
+    this.fx.standIns.replaceBurst('mist');
     for (const [i, hand] of offsets.entries()) {
       const side = i === 0 ? 1 : -1;
       const tip = at(caster, 0.55 * side, 1.62, 0.78)
@@ -243,8 +240,7 @@ export class EnhancedEffects {
       );
       const line = this.clawRibbon(i, points, 0.96 * decay);
       this.clawLines[i] = line;
-      this.fx.view.attackEffects.path(i, line, 0.96 * decay, 0xb62b42, line);
-      this.fx.mute(this.fx.view.attackEffects.paths[i]);
+      this.fx.standIns.traceLine(i, line, 0.96 * decay, 0xb62b42);
     }
   }
   heavyOpacity(instance, opacity) {
@@ -294,9 +290,8 @@ export class EnhancedEffects {
             rock.container.position.y += Math.max(liftFromGround * contact, -bounds.min.y);
             rock.container.updateMatrixWorld(true);
           }
-          this.fx.mute(view.boulder);
-          this.fx.mute(view.attackEffects.stone);
-          view.attackEffects.paths[0].visible = false;
+          this.fx.standIns.replace('boulder', 'stone');
+          this.fx.standIns.hideLine(0);
         }
         const release = p.attacks[1].frame - boulderFlightFrames;
         if (mode.n > 1 && f < release + 5) {
@@ -352,14 +347,12 @@ export class EnhancedEffects {
               vine.container.updateMatrixWorld(true);
             }
             const line = [from, end];
-            view.attackEffects.path(
+            this.fx.standIns.traceLine(
               0,
               line,
               loose ? 0.64 * (1 - ease((f - release) / 5)) : 0.66,
-              0xaf3a52,
-              line
+              0xaf3a52
             );
-            this.fx.mute(view.attackEffects.paths[0]);
           }
         }
       }
@@ -426,7 +419,7 @@ export class EnhancedEffects {
           this.fx.align(body, pivot, center);
           rotor(body, pivot, roll);
           if (legacyFormation) this.heavyOpacity(body, fade);
-          this.fx.mute(view.drill);
+          this.fx.standIns.replace('drill');
         }
         const tip = center.clone().addScaledVector(axis, geometry.depth * 0.5 * size);
         const spiralSize = v(
@@ -455,9 +448,9 @@ export class EnhancedEffects {
             wrap.container.updateMatrixWorld(true);
           }
           if (legacyFormation) this.heavyOpacity(wrap, fade);
-          this.fx.mute(view.drillAura);
-          this.fx.mute(view.attackEffects.drillRibbon);
-          this.fx.mute(view.attackEffects.paths[0]);
+          this.fx.standIns.replace('drillAura');
+          this.fx.standIns.replace('drillRibbon');
+          this.fx.standIns.replaceLines(0, 1);
           if (charging) {
             const strand = Array.from({ length: 28 }, (_, i) => {
               const t = i / 27,
@@ -469,8 +462,8 @@ export class EnhancedEffects {
                 .addScaledVector(tangent, Math.cos(angle) * radius)
                 .addScaledVector(normal, Math.sin(angle) * radius);
             });
-            view.attackEffects.path(0, strand, 0.24 + 0.6 * growth, 0xb62b42, strand);
-          } else this.fx.mute(view.attackEffects.paths[1]);
+            this.fx.standIns.drawLine(0, strand, 0.24 + 0.6 * growth, 0xb62b42);
+          } else this.fx.standIns.replaceLines(1, 2);
         }
       }
       const cross = p.attacks[1];
@@ -491,7 +484,7 @@ export class EnhancedEffects {
         if (tick !== undefined && f < tick + 8) {
           const age = f - tick;
           if (age < 5) this.fx.scatter(at(actor, 0, 0.22, 4.5), actor.yaw, age / 5, 1.15);
-          for (const line of view.attackEffects.paths.slice(0, 3)) this.fx.mute(line);
+          this.fx.standIns.replaceLines(0, 3);
         }
       }
     }

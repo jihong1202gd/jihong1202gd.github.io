@@ -1,6 +1,11 @@
 import { SwapPortraits } from '/docs/ako/swap-portraits.js';
 import { clamp, ease } from '/docs/ako/geometry.js';
 
+export const hudNeeds = {
+  reads: ['$', 'asset', 'assign', 'attr', 'cutStrip', 'gameView', 'syncForte', 'ui'],
+  writes: ['hasPairedIcons', 'prevRole'],
+};
+
 // The game HUD drawn over the picture.
 export function createHud(sheet) {
   const portraits = new SwapPortraits(sheet.asset);

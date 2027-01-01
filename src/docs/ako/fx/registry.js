@@ -28,8 +28,6 @@ const defaults = [
           const shape = fx.blood?.shapes?.get(sword);
           if (shape) shape.fill.value = value;
         },
-        attackEffects: { paths: view.attackEffects.paths },
-        whip: view.whip,
       };
       return attachMelee(v, {
         view: v,
@@ -42,6 +40,7 @@ const defaults = [
           return fx.cameraRight;
         },
         mute: (m) => fx.mute(m),
+        standIns: fx.standIns,
         melee: { ribbon: (_, ...args) => fx.melee.ribbon(fx, ...args) },
       });
     },

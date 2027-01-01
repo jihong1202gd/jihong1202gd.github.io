@@ -1,14 +1,15 @@
+import { only } from '/common/ports.js';
 import { actionOf, definitionOf } from '/docs/ako/actions.js';
 import { bindCapture } from '/docs/ako/fx/blink-center.js';
 import { actorRadius, clamp, ease, ringPoints, drillEnvelope, visibleHitEnemies } from '/docs/ako/geometry.js';
 import { blinkStaging } from '/docs/ako/blink-staging.js';
 import { blinkChainPhase } from '/docs/ako/frame-source.js';
-import { createInk } from '/docs/ako/diagram/ink.js';
-import { createPieces } from '/docs/ako/diagram/pieces.js';
-import { createImpacts } from '/docs/ako/diagram/impacts.js';
-import { createStrikes } from '/docs/ako/diagram/strikes.js';
-import { createCues } from '/docs/ako/diagram/cues.js';
-import { createBlinkMarks } from '/docs/ako/diagram/blink.js';
+import { createInk, inkNeeds } from '/docs/ako/diagram/ink.js';
+import { createPieces, piecesNeeds } from '/docs/ako/diagram/pieces.js';
+import { createImpacts, impactsNeeds } from '/docs/ako/diagram/impacts.js';
+import { createStrikes, strikesNeeds } from '/docs/ako/diagram/strikes.js';
+import { createCues, cuesNeeds } from '/docs/ako/diagram/cues.js';
+import { createBlinkMarks, blinkMarksNeeds } from '/docs/ako/diagram/blink.js';
 
 export function createDiagramPresenter({ canvas, panel, font, $, query, trace, markBlinkOutcome }) {
   // The parts below share this plan: its canvas, its scale and the route on show.
@@ -344,12 +345,12 @@ export function createDiagramPresenter({ canvas, panel, font, $, query, trace, m
     });
   }
   Object.assign(plan, { ctx, readFrame, screen });
-  Object.assign(plan, createInk(plan));
-  Object.assign(plan, createPieces(plan));
-  Object.assign(plan, createImpacts(plan));
-  Object.assign(plan, createStrikes(plan));
-  Object.assign(plan, createCues(plan));
-  Object.assign(plan, createBlinkMarks(plan));
+  Object.assign(plan, createInk(only(plan, inkNeeds)));
+  Object.assign(plan, createPieces(only(plan, piecesNeeds)));
+  Object.assign(plan, createImpacts(only(plan, impactsNeeds)));
+  Object.assign(plan, createStrikes(only(plan, strikesNeeds)));
+  Object.assign(plan, createCues(only(plan, cuesNeeds)));
+  Object.assign(plan, createBlinkMarks(only(plan, blinkMarksNeeds)));
 
   return {
     setPage(page) {

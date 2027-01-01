@@ -19,6 +19,13 @@ const rockWay = track([
   [BOOM, [0, 1.18, 4.62], 0, 0],
 ]);
 
+export const rockNeeds = {
+  reads: [
+    'arms', 'boomChunks', 'chunk', 'contact', 'eye', 'fog', 'ground', 'k', 'path',
+    'ribbons', 'ring', 'sparks', 'spray', 'strands', 'vines',
+  ],
+};
+
 // Hit 2: the rock torn out, bound by vines, thrown and shattered.
 export function createRock(brush) {
   const landed = (x, y, z) =>

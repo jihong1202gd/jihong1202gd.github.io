@@ -2,6 +2,15 @@ import { traitsOf } from '/docs/ako/actions.js';
 import { blinkShotFrame } from '/docs/ako/geometry.js';
 import { eventsFor, blinkChainPhase } from '/docs/ako/frame-source.js';
 
+export const timelineNeeds = {
+  reads: [
+    '$', 'addForteMarkers', 'all', 'assign', 'attr', 'detailScrub', 'make',
+    'playbackStart', 'query', 'seek', 'sliders', 'specs', 'surface', 'timeLine', 'track',
+    'ui', 'updatePlaybackControls',
+  ],
+  writes: ['telemetry'],
+};
+
 // The time ruler: segments, events and where the play head stands.
 export function createTimeline(sheet) {
   function timelineEvents() {

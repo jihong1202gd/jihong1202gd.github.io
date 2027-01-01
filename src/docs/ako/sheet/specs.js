@@ -2,6 +2,13 @@ import { actionOf, chapterOf, definitionOf, traitsOf } from '/docs/ako/actions.j
 import { portfolioCopy } from '/docs/ako/pages-data.js';
 import { eventsFor } from '/docs/ako/frame-source.js';
 
+export const specsNeeds = {
+  reads: [
+    '$', 'addBlinkComparison', 'assign', 'attr', 'diagramCue', 'forteText', 'make',
+    'query', 'specPreview', 'specs', 'tabs', 'telemetry', 'ui',
+  ],
+};
+
 // The intent, the specification table and its live preview.
 export function createSpecs(sheet) {
   function intentSection(label, items, { cueLabels = false } = {}) {

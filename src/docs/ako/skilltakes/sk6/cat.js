@@ -3,6 +3,14 @@ import { HIT1, seat } from '/docs/ako/skilltakes/sk6.js';
 import { MistCat } from '/docs/ako/skilltakes/mistcat.js';
 import { PI, tw, RED, HOT, WHITE, hump, lerp, bez } from '/docs/ako/skilltakes/sk6/tools.js';
 
+export const catNeeds = {
+  reads: [
+    'aim', 'arms', 'burst', 'claw', 'contact', 'drop', 'eye', 'fog', 'glowLine', 'group',
+    'k', 'look', 'path', 'pierce', 'reach', 'ribbons', 'scene', 'sparks', 'spray',
+    'strands',
+  ],
+};
+
 // Hit 1: the mist cat rises behind her and strikes with its claws.
 export function createCat(brush) {
   // ── 1타: 안개 고양이 ──

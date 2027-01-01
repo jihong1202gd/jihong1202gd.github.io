@@ -249,7 +249,7 @@ export class BladeEffects {
       });
     }
     // Paint only the 3D layer. The original event meshes still drive the top view.
-    for (const type of Object.keys(this.fx.view.attackEffects.impactNodes)) {
+    for (const type of this.fx.standIns.bursts) {
       const sprite = type === 'geyser' ? 'BloodGeyser' : map[type];
       if (
         !this.fx.used.has(sprite) &&
@@ -260,10 +260,7 @@ export class BladeEffects {
         )
       )
         continue;
-      const old = this.fx.view.attackEffects.impactNodes[type];
-      this.fx.mute(old.strokes);
-      this.fx.mute(old.ribbons);
-      for (const flare of old.flares) this.fx.mute(flare);
+      this.fx.standIns.replaceBurst(type);
     }
   }
   trace(state, frameAt, prop, attackIndex) {
@@ -398,7 +395,7 @@ export class BladeEffects {
       lash.path
     );
     if (!whip) return;
-    for (const path of this.fx.view.attackEffects.paths.slice(0, 3)) if (path.visible) this.fx.mute(path);
+    this.fx.standIns.replaceLines(0, 3, { hidden: false });
     this.fx.melee.paint(this.fx, state, frameAt, whip);
     const path = lash.path;
     const curve = path.reduce((s, p, i) => (i ? s + p.distanceTo(path[i - 1]) : 0), 0);
@@ -426,10 +423,9 @@ export class BladeEffects {
     const view = this.fx.view;
     const identity = yawRotation(actor.yaw);
     let sword;
-    if (view.weapon.visible && this.fx.assets.has('BloodSword')) {
-      const old = view.weapon;
+    if (this.fx.standIns.shows('weapon') && this.fx.assets.has('BloodSword')) {
       const authored = view.akoRig?.swordPose(state);
-      this.fx.mute(old);
+      this.fx.standIns.replace('weapon');
       if (authored?.visible) {
         sword = this.fx.model(
           'BloodSword',
@@ -441,9 +437,9 @@ export class BladeEffects {
         );
       } else if (!authored) {
         const [height, width] = p.actionId === 'expiry' ? [1.66, 0.33] : [1.6, 0.37];
-        const scale = legacyFormation && p.actionId === 'expiry' ? old.scale.y : 1;
+        const scale = legacyFormation && p.actionId === 'expiry' ? this.fx.standIns.heightOf('weapon') : 1;
         const grip = view.akoRig?.grip(1) ?? this.fx.rigHand(state, 1);
-        const rotation = old.getWorldQuaternion(new T.Quaternion());
+        const rotation = this.fx.standIns.rotationOf('weapon', new T.Quaternion());
         sword = this.fx.model('BloodSword', grip, rotation, 1);
         const dimensions = sword.bounds.getSize(v(0, 0, 0));
         sword.container.scale.set(
@@ -454,16 +450,16 @@ export class BladeEffects {
       }
     }
     if (traitsOf(p.actionId).swingsSword) {
-      for (const line of view.attackEffects.paths.slice(0, 3)) if (line.visible) this.fx.mute(line);
+      this.fx.standIns.replaceLines(0, 3, { hidden: false });
       this.fx.melee.paint(this.fx, state, frameAt, sword);
     } else if (p.actionId === 'counter' && state.counter?.part === 'melee') {
       if (sword && frameAt) {
-        for (const line of view.attackEffects.paths.slice(0, 3)) if (line.visible) this.fx.mute(line);
+        this.fx.standIns.replaceLines(0, 3, { hidden: false });
         this.fx.melee.paint(this.fx, state, frameAt, sword);
       }
     }
     const showHeart =
-      (view.heart.visible && p.actionId !== 'resonance') ||
+      (this.fx.standIns.shows('heart') && p.actionId !== 'resonance') ||
       (p.actionId === 'resonance' && f < 26) ||
       (p.actionId === 'ranged.12' && state.cut === p.sections.length - 1 && !state.done);
     if (showHeart) {
@@ -471,7 +467,7 @@ export class BladeEffects {
       // A hand heart follows both palms. The liberation wink is a small
       // floating accent on the face, independent of the prop's wrist.
       const rig = view.akoRig;
-      let anchor = view.heart.getWorldPosition(v(0, 0, 0)),
+      let anchor = this.fx.standIns.positionOf('heart', v(0, 0, 0)),
         size = 0.46,
         phase = clamp(f / 26);
       if (p.actionId === 'resonance') anchor = hand.addScaledVector(forward(actor.yaw), 0.14);
@@ -521,7 +517,7 @@ export class BladeEffects {
           phase
         )
       )
-        this.fx.mute(view.heart);
+        this.fx.standIns.replace('heart');
     }
     if (p.actionId === 'melee.4' && !state.meleeTake) this.whipTransition(state, frameAt);
     if (p.actionId === 'stance' && !legacyFormation) this.stanceTransition(state);

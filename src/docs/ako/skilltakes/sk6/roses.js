@@ -2,6 +2,14 @@ import { T, V, X, UP, R, clamp, ease, rnd, along } from '/docs/ako/skilltakes/sk
 import { ROSE } from '/docs/ako/skilltakes/sk6.js';
 import { PI, tw, RED, HOT, hump, lerp, bez } from '/docs/ako/skilltakes/sk6/tools.js';
 
+export const rosesNeeds = {
+  reads: [
+    'aim', 'arms', 'burst', 'clearOf', 'drop', 'eye', 'eyeP', 'fog', 'group', 'k', 'leaf',
+    'path', 'pierce', 'ribbons', 'ring', 'room', 'rose', 'scene', 'sparks', 'spray',
+    'strands', 'vines',
+  ],
+};
+
 // Hit 5: the briar, the small blooms and the great rose.
 export function createRoses(brush) {
   // ── 5타의 큰 장미 ── 발밑에 장미 문양이 옅게 그려지고 → 아코를 가운데 두고 진짜 꽃잎으로 된 큰 장미가 피며 → 가시가 솟아 적까지 꿰뚫고 → 꽃잎 회오리가 감아 오른다

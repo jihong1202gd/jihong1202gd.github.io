@@ -1,6 +1,11 @@
 import { $ } from '/docs/ako/solo/ui.js';
 import { clamp } from '/docs/ako/geometry.js';
 
+export const targetingNeeds = {
+  reads: ['game', 'inputTime', 'latest', 'mode', 'toast'],
+  writes: ['holdTarget', 'pinned', 'wantZoom', 'zoom'],
+};
+
 // Pinning an opponent, turning the camera to it and the zoom of the wheel.
 export function createTargeting(desk) {
   // Target selection stays on the input side. The current attack keeps its own target.

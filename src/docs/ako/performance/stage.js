@@ -159,8 +159,8 @@ export async function attachMelee(view, fx) {
         m.rotation.y += anchor.rotation.y - ref.rotation.y;
       });
       if (hit === 4) {
-        for (const line of view.attackEffects.paths) if (line.visible) fx.mute(line);
-        view.whip.visible = false;
+        fx.standIns.replaceLines(0, Infinity, { hidden: false });
+        fx.standIns.hide('whip');
       }
       data.meleeTake = String(hit);
       data.meleeFrame = String(frame);

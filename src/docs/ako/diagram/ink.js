@@ -1,5 +1,9 @@
 import { clamp, mix } from '/docs/ako/geometry.js';
 
+export const inkNeeds = {
+  reads: ['ctx', 'font'],
+};
+
 // Lines, dots and strokes. Nothing here knows the fight.
 export function createInk(plan) {
   const swift = {

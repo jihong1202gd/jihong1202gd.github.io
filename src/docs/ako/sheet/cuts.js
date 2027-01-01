@@ -2,6 +2,16 @@ import { actionOf, chapterOf, traitsOf } from '/docs/ako/actions.js';
 import { portfolioCopy } from '/docs/ako/pages-data.js';
 import { repeatsPitchCuts } from '/docs/ako/frame-source.js';
 
+export const cutsNeeds = {
+  reads: [
+    '$', 'assign', 'boardBuffer', 'canRun', 'cutSequence', 'cutStrip', 'cycleHits',
+    'cycleSteps', 'diagramCue', 'imageDialog', 'isActive', 'largeImage',
+    'liberationDirection', 'make', 'pause', 'processHead', 'query', 'render', 'syncMode',
+    'ui', 'updatePaperImage', 'zoomNextCut', 'zoomPrevCut',
+  ],
+  writes: ['firstPanel'],
+};
+
 // The storyboard strip: figures, the current cut and moving between cuts.
 export function createCuts(sheet) {
   function cutFormat(page) {

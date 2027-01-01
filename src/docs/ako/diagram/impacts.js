@@ -2,6 +2,13 @@ import { actionOf } from '/docs/ako/actions.js';
 import { ease, mix } from '/docs/ako/geometry.js';
 import { impactMarks, bombSpray, closingJets } from '/docs/ako/impact-model.js';
 
+export const impactsNeeds = {
+  reads: [
+    'circle', 'ctx', 'effectOrb', 'fxGlint', 'fxInk', 'fxLight', 'fxRose', 'impactDot',
+    'line', 'meter', 'polygon', 'screen', 'streak',
+  ],
+};
+
 // What a hit leaves on the plan.
 export function createImpacts(plan) {
   function drawLaunchRings({ rays }) {

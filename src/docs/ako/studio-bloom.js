@@ -12,10 +12,7 @@ const offset = (p, r, a, y) => new T.Vector3(p.x + r * Math.sin(a), y, p.z + r *
 
 // Replacement for the thin decorative lines in the perspective view only.
 // Keep the diagram points, the dome, the damage cylinder and swap slot 8.
-function quietPaths(fx, count) {
-  const paths = fx.view.attackEffects.paths;
-  for (let i = 0; i < count; i++) if (paths[i].visible) fx.mute(paths[i]);
-}
+const quietPaths = (fx, count) => fx.standIns.replaceLines(0, count, { hidden: false });
 
 function pool(fx, point, diameter, alpha, phase, yaw) {
   if (alpha < 0.01 || diameter < 0.02) return;

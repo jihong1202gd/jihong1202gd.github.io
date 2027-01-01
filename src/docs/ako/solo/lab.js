@@ -1,3 +1,4 @@
+import { only } from '/common/ports.js';
 import { createCombatEntry } from '/docs/ako/combat/mobile-entry.js';
 import { combatLook } from '/docs/ako/combat/mouse-look.js';
 import { $, statusText, fatal } from '/docs/ako/solo/ui.js';
@@ -7,9 +8,9 @@ import { openSurface } from '/docs/ako/combat/arena-surface.js';
 import { clamp } from '/docs/ako/geometry.js';
 import { Gait, filmOf, waitingPose } from '/docs/ako/solo/cues.js';
 import { positionLabel } from '/docs/ako/combat/blink-rules.js';
-import { createTargeting } from '/docs/ako/solo/targeting.js';
-import { createPracticeHud } from '/docs/ako/solo/practice-hud.js';
-import { createMenu } from '/docs/ako/solo/menu.js';
+import { createTargeting, targetingNeeds } from '/docs/ako/solo/targeting.js';
+import { createPracticeHud, practiceHudNeeds } from '/docs/ako/solo/practice-hud.js';
+import { createMenu, menuNeeds } from '/docs/ako/solo/menu.js';
 
 // The free practice page. It puts the parts together, owns the clock of the
 // fight and hands every picture to the stage.
@@ -92,9 +93,9 @@ export async function mountPractice() {
     };
   }
   Object.assign(desk, { body, field, data, reduced, title, inputTime, buttons, put, flag, show, text, gait });
-  Object.assign(desk, createTargeting(desk));
-  Object.assign(desk, createPracticeHud(desk));
-  Object.assign(desk, createMenu(desk));
+  Object.assign(desk, createTargeting(only(desk, targetingNeeds)));
+  Object.assign(desk, createPracticeHud(only(desk, practiceHudNeeds)));
+  Object.assign(desk, createMenu(only(desk, menuNeeds)));
   touchMode(typed.matches);
   typed.addEventListener('change', () => {
     if (!hasManualDevice) touchMode(typed.matches);

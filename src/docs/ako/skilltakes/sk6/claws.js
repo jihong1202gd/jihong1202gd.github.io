@@ -2,6 +2,13 @@ import { V, UP, R, clamp, ease, rnd, along } from '/docs/ako/skilltakes/sk-fx.js
 import { CUT, J4, put } from '/docs/ako/skilltakes/sk6.js';
 import { PI, tw, RED, HOT, WHITE, hump, lerp, bez } from '/docs/ako/skilltakes/sk6/tools.js';
 
+export const clawsNeeds = {
+  reads: [
+    'aim', 'arms', 'contact', 'drop', 'eye', 'eyeP', 'fog', 'group', 'k', 'path', 'pierce',
+    'ribbons', 'ring', 'scene', 'sparks', 'spray', 'stains', 'strands',
+  ],
+};
+
 // Hit 4: the menace and the crossed cuts.
 export function createClaws(brush) {
   // ── 4타: 바닥의 피와 여러 방향에서 할퀴기 ──

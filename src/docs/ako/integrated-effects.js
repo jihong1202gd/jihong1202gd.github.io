@@ -1,3 +1,4 @@
+import { StandIns } from '/docs/ako/scene/stand-ins.js';
 import { traitsOf } from '/docs/ako/actions.js';
 import { paintBlinkBreak } from '/docs/ako/fx/blink-impact.js';
 import { EffectGroup } from '/docs/ako/runtime/effect-group.js';
@@ -126,6 +127,7 @@ class IntegratedEffects {
     this.enhanced = new EnhancedEffects(this);
     this.roles = [this.blade, this.orbs, this.props, this.enhanced];
     this.muted = new Set();
+    this.standIns = new StandIns(view, (object) => this.mute(object));
     view.scene.add(this.group);
   }
   begin() {
@@ -395,13 +397,8 @@ class IntegratedEffects {
     this.melee.release(this, state, frameAt);
     if (!special) this.orbs.paint(state, frameAt);
     if (traitsOf(state.p.actionId).flashesMuzzle && this.assets.has('BloodMuzzleFlash')) {
-      const old = this.view.attackEffects.impactNodes.launch;
-      if (old) {
-        this.mute(old.strokes);
-        this.mute(old.ribbons);
-        for (const flare of old.flares) this.mute(flare);
-      }
-      if (state.p.actionId === 'resonance' && state.form?.active) this.mute(this.view.attackEffects.paths[0]);
+      this.standIns.replaceBurst('launch');
+      if (state.p.actionId === 'resonance' && state.form?.active) this.standIns.replaceLines(0, 1);
     }
     if (!special) this.props.paint(state);
     if (!special) this.enhanced.heavy(state, frameAt);

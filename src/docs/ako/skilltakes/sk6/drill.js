@@ -2,6 +2,14 @@ import { T, V, UP, clamp, ease, rnd, along } from '/docs/ako/skilltakes/sk-fx.js
 import { LUNGE, DRILL } from '/docs/ako/skilltakes/sk6.js';
 import { PI, tw, RED, HOT, WHITE, hump, lerp, at3 } from '/docs/ako/skilltakes/sk6/tools.js';
 
+export const drillNeeds = {
+  reads: [
+    'arms', 'boomChunks', 'burst', 'contact', 'drillPoint', 'drop', 'eye', 'fog',
+    'glowLine', 'ground', 'group', 'k', 'pierce', 'ribbons', 'ring', 'sparks', 'spray',
+    'strands',
+  ],
+};
+
 // Hit 3: the blood drill and what it grinds away.
 export function createDrill(brush) {
   // ── 드릴이 맞는 순간 ── 섬광 → 도는 방향으로 휘감는 칼날빛 → 갈려 튀는 불꽃 → 적 뒤로 소용돌이치며 뚫고 나오는 피. 마지막 타는 드릴이 소용돌이 꽃으로 터진다

@@ -60,10 +60,9 @@ export function makeMembrane(map) {
 // Three pairs of world-space fragments around the real capsule. No camera offsets
 // on either the capture or the rupture. The camera only orients the thin glint.
 export function paintCapture(kit, fx, s) {
-  const props = fx.view.attackEffects;
   if (s.f < s.p.attacks[0].frame + 8) {
-    fx.mute(props.sphere);
-    fx.mute(props.flash);
+    fx.standIns.replace('sphere');
+    fx.standIns.replace('flash');
   }
   const hit = bindCapture(s);
   if (!hit) return;

@@ -1,6 +1,14 @@
 import { $ } from '/docs/ako/solo/ui.js';
 import { positionLabel, timeToContact, attackerName, challenger } from '/docs/ako/combat/blink-rules.js';
 
+export const practiceHudNeeds = {
+  reads: [
+    'body', 'buttons', 'data', 'field', 'flag', 'gait', 'latest', 'members', 'nHits',
+    'nHurt', 'pinned', 'press', 'put', 'show', 'text', 'title', 'waiting',
+  ],
+  writes: ['report', 'toastUntil'],
+};
+
 // Everything the player reads during the fight.
 export function createPracticeHud(desk) {
   desk.report = undefined;

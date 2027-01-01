@@ -1,5 +1,12 @@
 import { actionOf } from '/docs/ako/actions.js';
 
+export const blinkChoiceNeeds = {
+  reads: [
+    '$', 'branchNavigation', 'identify', 'listen', 'make', 'query', 'setMode',
+    'specPreview', 'tabs', 'ui',
+  ],
+};
+
 // Comparing the two waits of the blink.
 export function createBlinkChoice(sheet) {
   const blinkComparisonCopy = {

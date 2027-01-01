@@ -3,6 +3,15 @@ import { bindCapture } from '/docs/ako/fx/blink-center.js';
 import { actorRadius, boulderFlightFrames, clamp, ease, mix, ringPoints, drillEnvelope, drillSpiral } from '/docs/ako/geometry.js';
 import { meleeWindows } from '/docs/ako/impact-model.js';
 
+export const strikesNeeds = {
+  reads: [
+    'actionFrame', 'arrowPath', 'circle', 'ctx', 'effectOrb', 'effectStroke', 'fxGlint',
+    'fxInk', 'fxLight', 'fxRose', 'impactDot', 'line', 'meter', 'polygon',
+    'projectileEffect', 'readFrame', 'screen', 'streak', 'swift', 'tintCapturedEnemy',
+    'trace',
+  ],
+};
+
 // The reach and the path of an attack.
 export function createStrikes(plan) {
   function drawHeartGather(state) {

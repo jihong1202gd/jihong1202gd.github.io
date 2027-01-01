@@ -1,3 +1,7 @@
+export const forteNeeds = {
+  reads: ['$', 'make', 'seek', 'timeLine', 'ui'],
+};
+
 // The blood drops earned during the cycle.
 export function createForte(sheet) {
   // This meter belongs to Ako even while the combat HUD shows a teammate.

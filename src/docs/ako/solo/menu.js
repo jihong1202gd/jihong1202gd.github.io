@@ -2,6 +2,14 @@ import { $ } from '/docs/ako/solo/ui.js';
 import { createCombat } from '/docs/ako/combat/index.js';
 import { layoutHelp } from '/docs/ako/combat/blink-rules.js';
 
+export const menuNeeds = {
+  reads: [
+    'arena', 'body', 'data', 'isReady', 'mode', 'pause', 'portrait', 'reduced', 'scene',
+    'text',
+  ],
+  writes: ['isMenu', 'menuFrame', 'menuTick'],
+};
+
 // The settings before a fight and the resting Ako behind them.
 export function createMenu(desk) {
   const settings = { stance: 'melee', enemy: 'auto', targets: 'one', resources: 'full' };

@@ -1,6 +1,10 @@
 import { definitionOf } from '/docs/ako/actions.js';
 import { blinkShotFrame } from '/docs/ako/geometry.js';
 
+export const cuesNeeds = {
+  reads: ['ctx', 'font', 'swift'],
+};
+
 // The caption that names the moment.
 export function createCues(plan) {
   function diagramCue(state) {

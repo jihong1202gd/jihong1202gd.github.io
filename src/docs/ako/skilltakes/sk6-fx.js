@@ -1,13 +1,14 @@
+import { only } from '/common/ports.js';
 import { localMesh } from '/docs/ako/runtime/owned-visuals.js';
 import { T, V, X, UP, R, clamp, ease, rnd, along, kit, bit, petal, Vines, deepenRoses } from '/docs/ako/skilltakes/sk-fx.js';
 import { Stain } from '/docs/ako/fx/stain.js';
 import { HIT1, ROCK, BOOM, DRILL, CUT, ROSE, MOVES } from '/docs/ako/skilltakes/sk6.js';
 import { PI, tw, RED, HOT, WHITE, hump } from '/docs/ako/skilltakes/sk6/tools.js';
-import { createCat } from '/docs/ako/skilltakes/sk6/cat.js';
-import { createRock } from '/docs/ako/skilltakes/sk6/rock.js';
-import { createDrill } from '/docs/ako/skilltakes/sk6/drill.js';
-import { createClaws } from '/docs/ako/skilltakes/sk6/claws.js';
-import { createRoses } from '/docs/ako/skilltakes/sk6/roses.js';
+import { createCat, catNeeds } from '/docs/ako/skilltakes/sk6/cat.js';
+import { createRock, rockNeeds } from '/docs/ako/skilltakes/sk6/rock.js';
+import { createDrill, drillNeeds } from '/docs/ako/skilltakes/sk6/drill.js';
+import { createClaws, clawsNeeds } from '/docs/ako/skilltakes/sk6/claws.js';
+import { createRoses, rosesNeeds } from '/docs/ako/skilltakes/sk6/roses.js';
 
 // 같은 덩굴을 숫자 배열로 빠르게 휜다(한 화면에 열세 개까지 나온다)
 class QuickVines extends Vines {
@@ -466,11 +467,11 @@ export async function makeFx(scene, path) {
     k.end();
   }
   Object.assign(brush, { claw, rose, k, group, strands, ribbons, arms, sparks, fog, spray, clearOf, room, drop, leaf, vines, stains, burst, chunk, eye, glowLine, ring, boomChunks, aim, ground, drillPoint });
-  Object.assign(brush, createCat(brush));
-  Object.assign(brush, createRock(brush));
-  Object.assign(brush, createDrill(brush));
-  Object.assign(brush, createClaws(brush));
-  Object.assign(brush, createRoses(brush));
+  Object.assign(brush, createCat(only(brush, catNeeds)));
+  Object.assign(brush, createRock(only(brush, rockNeeds)));
+  Object.assign(brush, createDrill(only(brush, drillNeeds)));
+  Object.assign(brush, createClaws(only(brush, clawsNeeds)));
+  Object.assign(brush, createRoses(only(brush, rosesNeeds)));
   return {
     group,
     paint,

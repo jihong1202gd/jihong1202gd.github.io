@@ -205,7 +205,7 @@ export class PropEffects {
             0.83,
             { axis }
           );
-          view.attackEffects.glimmer.position.copy(center);
+          this.fx.standIns.place('glimmer', center);
         }
         if (age < 8) {
           for (const item of this.fx.spritePools.get('BloodSonicRing') ?? [])
@@ -218,7 +218,7 @@ export class PropEffects {
         const u = normalizedRange(f, impact, impact + 6);
         const center = world(target, (target.y ?? 0) + Math.min(1.4, target.h * 0.8));
         this.fx.sprite('BloodRupture', center, 1.4, 1.24, burstPhase(0.46, u), 0.91 * (1 - ease(u)));
-        this.fx.mute(view.attackEffects.glimmer);
+        this.fx.standIns.replace('glimmer');
       }
     }
     if (p.actionId === 'expiry' && f >= 15 && f < 30)
@@ -251,9 +251,9 @@ export class PropEffects {
       const u = (state.swapAge - 1) / 9;
       this.fx.sprite('SwapEntry', world(state.incoming, 0.02), 0.89, 1.75, u, 0.68 * (1 - u));
     }
-    if (view.prop.visible && p.actionId === 'liberation') {
+    if (this.fx.standIns.shows('prop') && p.actionId === 'liberation') {
       const hand = view.akoRig?.grip(0) ?? this.fx.rigHand(state, 0);
-      const angle = view.prop.getWorldQuaternion(new T.Quaternion());
+      const angle = this.fx.standIns.rotationOf('prop', new T.Quaternion());
       const candle = this.fx.orbs.liquid('palm.L', 'Candelabrum', hand, angle, 1);
       if (candle) {
         // Scale in the prop's own axes. Keep the gripped stem at the hand
@@ -286,13 +286,13 @@ export class PropEffects {
                 0.83 * this.wickGlow
               );
           }
-        this.fx.mute(view.prop);
+        this.fx.standIns.replace('prop');
       }
     }
     if (p.actionId === 'liberation' && f >= 70 && f < 150) {
       const u = normalizedRange(f, 70, 150);
       this.fx.sprite('BloodAura', at(actor, 0, 1, 0), 3.26, 3.13, u, 0.72 * envelope(u, 0.3, 0.8));
-      if (this.fx.used.has('BloodAura')) this.fx.mute(view.aura);
+      if (this.fx.used.has('BloodAura')) this.fx.standIns.replace('aura');
       if (f < 104)
         this.fx.sprite(
           'BloodRupture',

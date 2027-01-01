@@ -1,6 +1,10 @@
 import { actorRadius, ease, mix } from '/docs/ako/geometry.js';
 import { blinkStaging } from '/docs/ako/blink-staging.js';
 
+export const blinkMarksNeeds = {
+  reads: ['arrowPath', 'circle', 'ctx', 'label', 'line', 'meter', 'screen', 'swift'],
+};
+
 // The blink: who attacks, who turns and where the mist stands.
 export function createBlinkMarks(plan) {
   function drawBlinkAttack({ blink, f }) {

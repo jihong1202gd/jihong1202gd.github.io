@@ -89,7 +89,7 @@ export class OrbEffects {
     );
     const depth = origin.distanceTo(tip);
     const axis = depth > 0.001 ? unitAxis(origin, tip) : launch.axis;
-    for (const line of this.fx.view.attackEffects.paths.slice(7, 9)) this.fx.mute(line);
+    this.fx.standIns.replaceLines(7, 9);
     if (age < 4)
       this.fx.sprite('BloodMuzzleFlash', origin, 0.67, 0.61, normalizedRange(age, 0, 4), 0.92, {
         axis,
@@ -181,10 +181,7 @@ export class OrbEffects {
         { normal: axis, order: 3 }
       );
     }
-    const ring = this.fx.view.attackEffects.impactNodes.rings;
-    this.fx.mute(ring?.strokes);
-    this.fx.mute(ring?.ribbons);
-    for (const flare of ring?.flares ?? []) this.fx.mute(flare);
+    this.fx.standIns.replaceBurst('rings');
   }
   flying(state, frameAt) {
     const { p, f, actor, ranged, mode, form } = state;
@@ -294,7 +291,7 @@ export class OrbEffects {
         age: active ? f - active.frame : 0,
       });
     }
-    this.fx.mute(this.fx.view.orb);
+    this.fx.standIns.replace('orb');
   }
   bombCenter(state, frameAt) {
     return this.fx.layers.anchor(state, this.center(state, frameAt));
@@ -414,8 +411,8 @@ export class OrbEffects {
           age: f - start,
         })
       ) {
-        this.fx.mute(view.beam);
-        this.fx.mute(view.halo);
+        this.fx.standIns.replace('beam');
+        this.fx.standIns.replace('halo');
         for (const { cap } of view.beamCaps) this.fx.mute(cap);
       }
       for (let n = 0; n < 3; n++) {
@@ -446,8 +443,8 @@ export class OrbEffects {
           { axis }
         );
       if (this.fx.used.has('BloodMuzzleFlash')) {
-        this.fx.mute(view.attackEffects.flash);
-        this.fx.mute(view.attackEffects.glimmer);
+        this.fx.standIns.replace('flash');
+        this.fx.standIns.replace('glimmer');
       }
     }
     if (traitsOf(p.actionId).throwsPair) {
@@ -478,9 +475,9 @@ export class OrbEffects {
           (f % 32) / 32
         )
       ) {
-        this.fx.mute(view.orb);
+        this.fx.standIns.replace('orb');
         this.fx.mute(view.bombSurface);
-        this.fx.mute(view.bombFragments);
+        this.fx.standIns.replace('bombFragments');
       }
       if (bomb.flight > 0) {
         // The throw curves down from the sampled two-hand release. Derive
