@@ -1,3 +1,4 @@
+import { moveDoes, moveOf } from '/docs/ako/moves.js';
 import { definitionOf, traitsOf } from '/docs/ako/actions.js';
 import { reserveApproach, spacingRadius, shorten, attackSide } from '/docs/ako/runtime/spacing.js';
 // Time-addressable placement for a single page, a linked pair or a cycle.
@@ -120,7 +121,7 @@ function startScene(p, mode, field, group, r, reply) {
   if (!first) return;
   const pair = first.linked && first.family !== 'melee' && mode.n === 2;
   const row = routeFor(first.id, { stance: mode.initialStance, linked: pair });
-  if (first.family === 'intro') {
+  if (moveDoes(first.id).landsOnTarget) {
     const at = field(p.attacks[0].frame),
       target = at[0];
     const yaw = direction(target, group(at));
@@ -151,9 +152,10 @@ function startScene(p, mode, field, group, r, reply) {
     second = routeFor(first.next);
   // On the ranged 3–4 page, a cycle ending on 4 has exactly mode.end
   // ticks left. Only a cycle continuing to 5 has a longer field timeline.
+  const { runsInto } = moveOf(second.id);
   const join =
-    second.id === 'ranged.4' && p.fieldThrough > mode.end
-      ? { at: actionById(second.id).cancel, point: routeFor('ranged.5').from }
+    runsInto && p.fieldThrough > mode.end
+      ? { at: actionById(second.id).cancel, point: routeFor(runsInto).from }
       : undefined;
   let tail;
   return (f) => {

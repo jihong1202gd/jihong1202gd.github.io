@@ -68,4 +68,16 @@ export const rangedHit12 = {
   copy: {
     solo: { aim: '적의 높이와 방향에 맞춰 오른손으로 발사' },
   },
+  // what it does in the live fight
+  moves: {
+    'ranged.1': {
+      name: '일반 공격 1타',
+      does: ['commanded', 'chains', 'steers', 'ranged', 'opensString'],
+      take: ({ linked }) => (linked ? 'ranged.link.1' : 'ranged.1'),
+    },
+    'ranged.2': {
+      name: '일반 공격 2타',
+      does: ['commanded', 'chains', 'steers', 'ranged', 'continuesTake'],
+    },
+  },
 };

@@ -63,4 +63,13 @@ export const meleeHit1 = {
   chooseTake: ({ p, motionEnd }) => (motionEnd <= p.attacks[0].cancel ? 0 : 1),
   // the lines it adds to the reach of its attack
   strokes: 'slam',
+  // what it does in the live fight
+  moves: {
+    'melee.1': {
+      name: '일반 공격 1타',
+      does: ['commanded', 'chains', 'steers', 'melee', 'opensString', 'swordFollowsHand'],
+      pull: 0.115,
+      take: ({ linked }) => (linked ? 'melee.open' : 'melee.1'),
+    },
+  },
 };

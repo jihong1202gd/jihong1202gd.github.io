@@ -56,4 +56,12 @@ export const liberation = {
   },
   // shape of its storyboard
   cutFormat: 'cutscene',
+  // what it does in the live fight
+  moves: {
+    liberation: {
+      name: '공명 해방',
+      does: ['commanded', 'ignoresTarget', 'isFilm'],
+      command: 'liberation',
+    },
+  },
 };

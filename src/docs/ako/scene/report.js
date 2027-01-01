@@ -21,7 +21,7 @@ export class SceneReport {
         const ring = dummy.footprint.geometry.parameters;
         const altitude = e.y ?? 0;
         const screen = new THREE.Vector3(x, altitude + dummy.height / 2, z).project(this.view.camera);
-        const atHeel = state.imported?.kind === 'sk2' && state.target?.id === e.id && state.f < 55;
+        const atHeel = state.imported && traitsOf(p.actionId).entersField && state.target?.id === e.id && state.f < 55;
         const tag = new THREE.Vector3(x, altitude + dummy.height + 0.1, z);
         if (atHeel) {
           const shift = 1 - ease((state.f - 42) / 13);

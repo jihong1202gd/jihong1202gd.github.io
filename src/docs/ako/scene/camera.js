@@ -1,3 +1,4 @@
+import { moveOf } from '/docs/ako/moves.js';
 import { definitionOf, traitsOf } from '/docs/ako/actions.js';
 import { entryCue, partnerLens } from '/docs/ako/partner.js';
 import * as THREE from '/docs/ako/assets/vendor/three.module.min.js';
@@ -51,7 +52,7 @@ function replayShot31(view, state) {
   cam.updateProjectionMatrix();
   cam.updateMatrixWorld(true);
   const projected = (h) => new THREE.Vector3(actor.x, (actor.y ?? 0) + h, actor.z).project(cam);
-  if (row.id === 'ranged.5') {
+  if (moveOf(row.id).footRoom) {
     // Preserve the take's lens and angle. Move only the lower edge of the
     // picture into view as the landing goes past the frame.
     const over = -0.9 - projected(0).y;

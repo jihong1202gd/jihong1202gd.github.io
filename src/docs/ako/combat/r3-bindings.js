@@ -1,3 +1,4 @@
+import { moveDoes } from '/docs/ako/moves.js';
 import { idleNames, idlePose, blinkPose } from '/docs/ako/runtime/idle-clock.js';
 import { prepareEffects } from '/docs/ako/runtime/effect-sources.js';
 import { actionById, sourceKey } from '/docs/ako/runtime/attack-book.js';
@@ -86,7 +87,7 @@ export async function prepareCombat(catalog, { characters, effectResources: fx }
           const pose = motion ?? outgoing;
           if (!pose)
             return { ...idlePose(stance === 'melee' ? 0 : 1, 0, state.tick % 60), label: 'idle' };
-          if (pose.id === 'blink')
+          if (moveDoes(pose.id).waits)
             return { ...blinkPose(pose.frame + offset), label: 'blink', variant: pose.clip };
           const id =
             attackId(pose.id, pose.clip, stance, pose.frame, pose.initialStance) ??

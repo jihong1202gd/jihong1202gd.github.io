@@ -60,4 +60,34 @@ export const counter = {
   // the frame of the clip to show
   clipAt: ({ f, mode }, take) =>
     f > 39 ? 39 + ((f - 39) * (take.last - 39)) / (mode.end - 39) : f,
+  // what it does in the live fight
+  moves: {
+    'blink.success': {
+      name: '회피 성공',
+      does: ['answers', 'ownsLens'],
+      soloName: '자동 반격',
+      invulnerableUntil: 18,
+      replyWindow: [18, 39],
+      replies: { melee: 'counter.melee', ranged: 'counter.ranged', enhanced: 'enhanced.3' },
+      walksOut: ({ phase }) => phase === 'performance',
+    },
+    'counter.melee': {
+      name: '회피 반격',
+      does: ['commanded', 'chains', 'counters', 'ownsLens', 'takesPose', 'swordFollowsHand', 'rushes'],
+      borrows: 'melee.3',
+      drawnAs: 23,
+    },
+    'counter.ranged': {
+      name: '회피 반격',
+      does: ['commanded', 'chains', 'counters', 'ownsLens', 'takesPose', 'fliesToTarget'],
+      borrows: 'ranged.3',
+      drawnAs: 27,
+    },
+    'counter.enhanced': {
+      name: '회피 반격',
+      does: ['chains', 'counters', 'ownsLens'],
+      borrows: 'enhanced.3',
+      drawnAs: 31,
+    },
+  },
 };

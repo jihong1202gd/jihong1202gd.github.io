@@ -61,7 +61,7 @@ export class HitLight {
     for (const [i, e] of enemies.entries()) {
       if (!targets.has(e.id)) continue;
       if (
-        state.imported?.kind === 'sk2' &&
+        state.imported && traitsOf(p.actionId).entersField &&
         e.id === state.target?.id &&
         state.f >= 25 &&
         state.f < 31

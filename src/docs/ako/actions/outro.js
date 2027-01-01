@@ -53,4 +53,12 @@ export const outro = {
   copy: {
     restart: '교대 후 발동',
   },
+  // what it does in the live fight
+  moves: {
+    outro: {
+      name: '반주 스킬',
+      does: ['ignoresTarget', 'leaves'],
+      fade: (frame) => Math.max(0, (frame - 83) / 17),
+    },
+  },
 };

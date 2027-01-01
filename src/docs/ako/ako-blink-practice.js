@@ -1,3 +1,4 @@
+import { moveDoes } from '/docs/ako/moves.js';
 import { renderSizing } from '/docs/ako/runtime/render-sizing.js';
 import { counterCue, waitingFog, threatProgress } from '/docs/ako/ako-blink-cues.js';
 import { launchPractice, allowsWorker } from '/docs/ako/ako-blink-surface.js';
@@ -225,7 +226,7 @@ function makeTopPainter(canvas) {
       line(screen(final.shot.origin), screen(final.shot.point), '#ad2044', 2);
       circle(screen(final.shot.point), 0.36 * scale, '#ad2044', '#80203a');
     }
-    if (final?.id === 'melee.4' && sample.form?.active && sample.form.type === 'fan') {
+    if (moveDoes(final?.id).lashes && sample.form?.active && sample.form.type === 'fan') {
       const path = ringPoints(sample.form).map(screen);
       ctx.beginPath();
       ctx.moveTo(...path[0]);
@@ -293,16 +294,16 @@ function outcomeText(now, mobile) {
     case 'success':
       return now.hitAt === null
         ? now.contactAt +
-            'f에 공격을 받아냈습니다. ' +
-            {
-              rear: '공격자 뒤',
-              front: '공격자 앞',
-              left: '공격자 측면',
-              right: '공격자 측면',
-              ground: '공격자 직하단',
-              stay: '현재 위치',
-            }[now.returnPath] +
-            '에서 반격합니다.'
+        'f에 공격을 받아냈습니다. ' +
+        {
+          rear: '공격자 뒤',
+          front: '공격자 앞',
+          left: '공격자 측면',
+          right: '공격자 측면',
+          ground: '공격자 직하단',
+          stay: '현재 위치',
+        }[now.returnPath] +
+        '에서 반격합니다.'
         : now.canFollow
           ? mobile
             ? '자동 반격 적중. 공격 버튼으로 후속 공격을 연결하세요.'

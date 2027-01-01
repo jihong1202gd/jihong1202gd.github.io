@@ -1,10 +1,11 @@
+import { moveDoes } from '/docs/ako/moves.js';
 // What the player sees follows from the combat state alone. The HUD and the
 // stage both read these, so they can sit on different threads and still agree.
 
 // The liberation movie replaces the arena while Ako performs it.
 export function filmOf(s) {
   const p = s.combat.motion ?? s.combat.outgoing;
-  return p?.id === 'liberation' && s.owner === 'ako' ? p : null;
+  return moveDoes(p?.id).isFilm && s.owner === 'ako' ? p : null;
 }
 
 // Walking weight and how long the actor has stood still, one step at a time.

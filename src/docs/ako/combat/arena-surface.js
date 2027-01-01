@@ -1,3 +1,4 @@
+import { moveDoes } from '/docs/ako/moves.js';
 import { renderSizing } from '/docs/ako/runtime/render-sizing.js';
 import { arrived, joinStage, missed, stageSupported } from '/docs/ako/runtime/stage-thread.js';
 import { makeLabels, placeLabels } from '/docs/ako/runtime/enemy-labels.js';
@@ -60,7 +61,7 @@ function background(canvas, data, current, fatal, phase, host) {
   const whole = new Promise((ok, no) => {
     complete = { ok, no };
   });
-  whole.catch(() => {});
+  whole.catch(() => { });
   const observers = [],
     waitingFor = [];
   const watchdog = () => setTimeout(() => fail(Error('Combat worker startup timed out')), 90000);
@@ -97,7 +98,7 @@ function background(canvas, data, current, fatal, phase, host) {
       sample(s) {
         this.party = partyFrame(s);
       },
-      dispose() {},
+      dispose() { },
     },
     observe(s) {
       if (everyStep) {
@@ -115,7 +116,7 @@ function background(canvas, data, current, fatal, phase, host) {
       const events = s.events.filter((e) => e.type === 'strike');
       // A delayed paint still needs the contact position, even if the next
       // counter has already started or the launcher has moved.
-      const pop = events.find((e) => e.id === 'blink.success');
+      const pop = events.find((e) => moveDoes(e.id).answers);
       const struck = pop && s.enemies.find((e) => e.id === pop.target);
       observers.push({
         tick: s.tick,

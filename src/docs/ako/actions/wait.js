@@ -40,4 +40,11 @@ export const wait = {
       [16, '72f까지 닿지 않으면 만료 · 17쪽 →'],
     ],
   },
+  // what it does in the live fight
+  moves: {
+    blink: {
+      name: '블러드 블링크',
+      does: ['waits', 'ownsLens'],
+    },
+  },
 };

@@ -1,12 +1,12 @@
+import { isRegular, moveDoes, moveFor, moveOf } from '/docs/ako/moves.js';
 import { IntentSlot } from '/docs/ako/combat/input.js';
 
 // Generic timeline. The injected character controller resolves action IDs and spatial hit policy.
 // Only a new normal string waits for the fifth attack's authored recovery.
 // 60 Hz local ticks. Melee has both feet down at 89, ranged lands at 90
 // and the framing settles by 107, enhanced resolves at the end of the clip.
-const nextStringFrame = Object.freeze({ 'melee.5': 90, 'ranged.5': 108, 'enhanced.5': 66 });
 function restartTick(a) {
-  const f = a && nextStringFrame[a.id];
+  const f = a && moveOf(a.id).restartsAt;
   return f ? a.started + f : 0;
 }
 
@@ -26,7 +26,7 @@ export class Timeline {
     return a.started + this.catalog.actions[a.id].cancel + 16;
   }
   isString(a) {
-    return !!a && /^(melee|ranged|enhanced|counter)\./.test(a.id);
+    return !!a && moveDoes(a.id).chains;
   }
   constructor(
     catalog,
@@ -86,7 +86,7 @@ export class Timeline {
     const last = this.#slot.value;
     if (
       reason === 'end' &&
-      current?.id === 'liberation' &&
+      moveDoes(current?.id).isFilm &&
       last?.gate === 'liberation' &&
       last.readyAt === tick
     )
@@ -162,13 +162,12 @@ export class Timeline {
     for (const cmd of commands) {
       // The three regular actions can replace one another. Keep the local
       // cancel windows for intro, Blood Blink success and expiry.
-      const regular = cmd.type === 'attack' || cmd.type === 'heavy' || cmd.type === 'skill';
       const advance =
-        regular &&
+        isRegular(cmd.type) &&
         a &&
         spec.cancel != null &&
         a.frame < spec.cancel &&
-        (basic || a.id === 'skill' || a.id === 'heavy');
+        (basic || moveDoes(a.id).regular);
       if (!canStart && !canQueue && !advance) {
         emit({ type: 'blocked', input: cmd.type, reason: 'window' });
         continue;
@@ -266,9 +265,9 @@ export function actionPolicy(catalog, selectFamily = () => 'melee', eligible = (
         const before = current && catalog.actions[current.id];
         if (before?.branches?.[family]) return before.branches[family];
         const next = before?.next;
-        return next?.startsWith(family + '.') ? next : family + '.1';
+        return catalog.actions[next]?.family === family ? next : family + '.1';
       }
-      return ['heavy', 'skill', 'liberation'].includes(type) ? type : null;
+      return moveFor(type);
     },
   };
   if (replayId === 'default') defaults.set(policy, { catalog, resolve: policy.resolve, eligible });

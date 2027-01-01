@@ -1,3 +1,4 @@
+import { moveDoes, moveOf } from '/docs/ako/moves.js';
 import * as T from '/docs/ako/assets/vendor/three.module.min.js';
 import { runningPose, travelSample, runStart, evadeKeys, sprintKeys, sprintPose, driveWeight, shapeRun, airKeys, rollKeys, supportFeet } from '/docs/ako/combat/stage/gait-keys.js';
 
@@ -93,7 +94,7 @@ function carryCounter(v, s, rig) {
   // Retain the actual last rendered pose, including the current aim and
   // floor correction. This is draw state only, never a queued action.
   if (
-    (clip?.id === 'melee.5' || clip?.id === 'ranged.5') &&
+    moveOf(clip?.id).handsPoseTo &&
     s.action?.canCancel &&
     !s.combat.outgoing
   ) {
@@ -122,10 +123,10 @@ function carryCounter(v, s, rig) {
   const restarting = !!p.fromFifth;
   const valid = restarting
     ? !s.airStrike &&
-      !s.combat.outgoing &&
-      s.action?.execution === p.execution + 1 &&
-      clip?.id === (p.fromFifth === 'melee.5' ? 'melee.1' : 'ranged.1')
-    : ['counter.melee', 'counter.ranged'].includes(clip?.id);
+    !s.combat.outgoing &&
+    s.action?.execution === p.execution + 1 &&
+    clip?.id === moveOf(p.fromFifth).handsPoseTo
+    : moveDoes(clip?.id).takesPose;
   if (
     !valid ||
     cache.rig !== rig ||
@@ -172,7 +173,7 @@ function carryCounter(v, s, rig) {
   const sword = v.integratedEffects?.modelPools
     ?.get('BloodSword')
     ?.find((x) => x.container.visible);
-  if (sword && (clip.id === 'counter.melee' || clip.id === 'melee.1')) {
+  if (sword && moveDoes(clip.id).swordFollowsHand) {
     sword.container.position.add(rig.hands[1].clone().sub(initialHand));
     sword.container.updateWorldMatrix(true, true);
   }
@@ -329,11 +330,11 @@ export function poseDash(v, state) {
   const carried = t?.carried;
   const fromRun = carried
     ? Math.max(
-        carried.walk,
-        carried.brake ?? 0,
-        carried.dashAge >= 0 ? 1 - smooth(carried.dashAge, 35, 48) : 0,
-        carried.hitAge >= 0 ? 1 - smooth(carried.hitAge, 45, 54) : 0
-      )
+      carried.walk,
+      carried.brake ?? 0,
+      carried.dashAge >= 0 ? 1 - smooth(carried.dashAge, 35, 48) : 0,
+      carried.hitAge >= 0 ? 1 - smooth(carried.hitAge, 45, 54) : 0
+    )
     : 0;
   const w = Math.max(
     alphaDash,

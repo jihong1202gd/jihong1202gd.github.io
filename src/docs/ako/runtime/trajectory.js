@@ -1,3 +1,4 @@
+import { moveDoes } from '/docs/ako/moves.js';
 // The trajectory comes straight from the delivered model-space animation channel.
 // The two actors sharing this module (dossier and free combat) never estimate
 // a distance from a cancel frame, a hit shape, or the camera's follow path.
@@ -76,7 +77,7 @@ export function positionKey(key) {
 // Start means the point from which *this* input began. It is not necessarily
 // zero in a joined clip. Standalone release tails have no new displacement.
 export function routeFor(id, { stance = 'melee', linked = false, branch = 0 } = {}) {
-  if (id === 'blink') {
+  if (moveDoes(id).waits) {
     const base = blinkPose(0, branch);
     return makeRoute(id, 'blink-entry', base.frame, 72, 'blink');
   }
@@ -136,11 +137,11 @@ export function targetInTake(row) {
   // Coordinates of the authoring dummy. These are placement anchors only.
   if (row.family === 'melee') return { x: 0.05, z: 2.3501928383549067 };
   if (row.family === 'ranged' || row.family === 'enhanced') return { x: 0, z: 5 };
-  if (row.family === 'intro') return { x: 0, z: 1.4 };
+  if (moveDoes(row.id).landsOnTarget) return { x: 0, z: 1.4 };
 }
 export function matchHeading(row, yaw) {
   const aim = targetInTake(row);
-  return !aim || row.family === 'intro'
+  return !aim || moveDoes(row.id).landsOnTarget
     ? yaw
     : yaw - Math.atan2(aim.x - row.from.x, aim.z - row.from.z);
 }

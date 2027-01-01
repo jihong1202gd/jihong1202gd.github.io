@@ -1,3 +1,4 @@
+import { moveDoes } from '/docs/ako/moves.js';
 import * as T from '/docs/ako/assets/vendor/three.module.min.js';
 
 // Marks on the floor and on the targets.
@@ -57,14 +58,15 @@ export class Feedback {
       if (e.type === 'strike') {
         this.hits.set(e.target, s.tick);
         const pose = s.combat.motion ?? s.combat.outgoing;
-        if (e.id === 'blink.success') {
+        const does = moveDoes(e.id);
+        if (does.answers) {
           const hit = s.blinkBody ?? s.enemies?.find((q) => q.id === e.target);
           if (hit && hit.id === e.target) {
             const { id, x, y, z, h, r } = hit;
             this.blinkStrike = { tick: s.tick, body: { id, x, y, z, h, r } };
           }
         }
-        if (e.id === 'blink.success' || (e.id === 'intro' && e.target === pose?.target))
+        if (does.answers || (does.landsOnTarget && e.target === pose?.target))
           this.stompRings.add(e.target);
         else this.stompRings.delete(e.target);
       }
@@ -73,7 +75,7 @@ export class Feedback {
   draw(s, c) {
     this.zones.forEach((zone, i) => {
       const wall = s.walls?.[i];
-      zone.visible = !!wall && s.combat.motion?.id !== 'liberation';
+      zone.visible = !!wall && !moveDoes(s.combat.motion?.id).isFilm;
       if (wall) {
         zone.position.set(wall.x, 0.016, wall.z);
         zone.scale.set(wall.r, 1, wall.r);
@@ -81,7 +83,7 @@ export class Feedback {
     });
     // SK6 draws this rock. Skip only its marker before filling the four display slots.
     const pose = s.flightPose ?? s.combat.motion ?? s.combat.outgoing;
-    const authoredRock = pose?.id === 'enhanced.2' && pose.execution != null;
+    const authoredRock = moveDoes(pose?.id).throwsRock && pose.execution != null;
     const flights = s.combat.projectiles;
     let nextFlight = 0;
     this.handles.forEach(({ warning, aim, bolt, burst, projectile }, i) => {

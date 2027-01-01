@@ -1,8 +1,9 @@
+import { moveDoes } from '/docs/ako/moves.js';
 import { sceneLoader } from '/docs/ako/combat/scenes.js';
 
 // The combat arena as a guest of the shared 3D worker. The document owns
 // inputs, the fixed combat clock and the HUD.
-export function serveCombat(port, stage, { standby, settled = () => {} } = {}) {
+export function serveCombat(port, stage, { standby, settled = () => { } } = {}) {
   let isActive = true,
     arena,
     epoch = 0,
@@ -103,7 +104,7 @@ export function serveCombat(port, stage, { standby, settled = () => {} } = {}) {
         }
         if (m.op === 'frame') {
           const action = m.s.combat.motion ?? m.s.combat.outgoing;
-          stage.meleeBusy(/^melee\.[1-5]$/.test(action?.id));
+          stage.meleeBusy(moveDoes(action?.id).melee);
           for (const step of m.observations) arena.observe(step);
           if (!arena.everyStep) arena.observe({ tick: m.s.tick, events: [] });
           arena.lease.sample(m.s);

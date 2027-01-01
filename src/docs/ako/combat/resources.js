@@ -1,3 +1,4 @@
+import { moveDoes } from '/docs/ako/moves.js';
 // Resource time excludes cutscenes. Only the owner of an execution receives its grant.
 const checked = (n, max) => {
   if (!Number.isInteger(n) || n < 0 || n > max) throw RangeError('Invalid initial resource value');
@@ -37,20 +38,17 @@ export class Resources {
   }
   ready(id) {
     if (this.world < this.readyAt[id]) return false;
-    return (
-      id !== 'liberation' ||
-      this.values.energy >= this.catalog.actions.liberation.resources.energyCost
-    );
+    return this.values.energy >= (this.catalog.actions[id]?.resources?.energyCost ?? 0);
   }
   receive(e, emit) {
     if (e.owner !== 'ako') return;
-    if (e.type === 'finish' && e.id === 'enhanced.5') this.finish('fifth', emit);
+    if (e.type === 'finish' && moveDoes(e.id).endsEnhanced) this.finish('fifth', emit);
     let change;
     if (e.type === 'concerto-spent') change = { concerto: -e.amount };
     if (e.type === 'start' && Object.hasOwn(this.readyAt, e.id)) {
       const a = this.catalog.actions[e.id];
       this.readyAt[e.id] = this.world + a.resources.cooldown;
-      if (e.id === 'liberation') {
+      if (moveDoes(e.id).isFilm) {
         this.cinematicEnd = e.tick + a.end;
         change = { energy: -a.resources.energyCost, drops: -this.values.drops };
       }

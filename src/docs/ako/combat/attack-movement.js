@@ -1,3 +1,4 @@
+import { counterOrigins, moveDoes, moveOf } from '/docs/ako/moves.js';
 import { stomp } from '/docs/ako/combat/intro.js';
 import { facing } from '/docs/ako/combat/strike.js';
 import { matchHeading, routeFor } from '/docs/ako/runtime/trajectory.js';
@@ -5,7 +6,7 @@ import { beginPath, travelAt, copyPlacement, endTravel } from '/docs/ako/runtime
 
 function advance(run, frame, field) {
   const { body, target, id } = run;
-  if (id === 'intro') return stomp(run, frame, field);
+  if (moveDoes(id).landsOnTarget) return stomp(run, frame, field);
   const { movement: m } = run.spec;
   if (!run.path) {
     const row = routeFor(id, { stance: run.initialStance, linked: run.linked, branch: run.branch });
@@ -14,7 +15,7 @@ function advance(run, frame, field) {
       return;
     }
     const aim =
-      target && !['outro', 'liberation'].includes(id) ? facing(body, target) : (body.yaw ?? 0);
+      target && !moveDoes(id).ignoresTarget ? facing(body, target) : (body.yaw ?? 0);
     const heading = run.carry?.family === row.family ? run.carry.yaw : matchHeading(row, aim);
     body.yaw = aim;
     run.path = beginPath(row, body, heading, target, run.carry?.travel);
@@ -56,11 +57,11 @@ function advance(run, frame, field) {
   if (
     target &&
     (path.row.family === 'melee' ||
-      id.startsWith('counter.') ||
+      moveDoes(id).counters ||
       n <= (m.trackUntil ?? run.spec.projectile?.launch ?? m.advanceEnd ?? -1))
   )
     body.yaw = facing(body, target);
-  if (id === 'blink') body.y = 0;
+  if (moveDoes(id).waits) body.y = 0;
 }
 export function carryOver(run) {
   if (!run?.path) return;
@@ -75,7 +76,6 @@ export function forecastBody(run, until, field) {
 // PC and touch select a direction on the input tick. The portfolio's
 // combat player owns the samples, strike aim, reappearance and collision.
 import { shorten, attackSide } from '/docs/ako/runtime/spacing.js';
-import { counterOrigins } from '/docs/ako/runtime/replies.js';
 function chosen(body, enemies, x, z) {
   let result,
     score = -Infinity;
@@ -107,7 +107,7 @@ function selectHeading(run, field) {
     body === field.actor &&
     stick?.pin === undefined &&
     len > 0.085 &&
-    /^(melee\.|ranged\.|enhanced\.|heavy$|skill$)/.test(id)
+    moveDoes(id).steers
   ) {
     body.yaw = Math.atan2(stick.x, stick.z);
     const aim = chosen(body, field.enemies, stick.x / len, stick.z / len);
@@ -144,7 +144,7 @@ export function moveAttack(run, frame, field) {
   }
   const old = { x: body.x, z: body.z };
   const prev = run.lastMove;
-  if (run.path && frame <= prev && id !== 'intro') return;
+  if (run.path && frame <= prev && !moveDoes(id).landsOnTarget) return;
   if (run.path && run.joinedEndpoint && frame === run.spec.cancel)
     run.path.exit = { at: frame, point: routeFor(run.joinedEndpoint).from };
   // Keep sampling the original path even while the body is hidden. Apply
@@ -166,7 +166,7 @@ export function moveAttack(run, frame, field) {
       body.z -= run.airDrift.z * (1 - w);
     }
   }
-  if (!run.path || id === 'intro') return;
+  if (!run.path || moveDoes(id).landsOnTarget) return;
   const { row } = run.path;
   // Each hit already respects the target side at its start. Also keep the
   // opening side for lateral chains and manually aimed attacks that miss.
@@ -205,20 +205,10 @@ export function moveAttack(run, frame, field) {
 export function playback(r) {
   if (!r.path) return {};
   const id = counterOrigins[r.id] ?? r.id;
-  const variant =
-    id === 'heavy'
-      ? r.initialStance === 'ranged'
-        ? 'heavy.near'
-        : 'heavy.far'
-      : r.linked
-        ? ({ 'melee.1': 'melee.open', 'ranged.1': 'ranged.link.1', 'ranged.3': 'ranged.link.3' }[
-            id
-          ] ?? id)
-        : id;
   const route = r.path.row,
     at = route.read(r.frame);
   return {
-    take: variant,
+    take: moveOf(id).take?.(r) ?? id,
     stageYaw: r.path.base.yaw,
     track: route.name,
     origin: route.start,

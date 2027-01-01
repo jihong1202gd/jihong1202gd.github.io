@@ -1,3 +1,4 @@
+import { moveDoes } from '/docs/ako/moves.js';
 import { traitsOf } from '/docs/ako/actions.js';
 import { resetPartner, entryCue } from '/docs/ako/partner.js';
 import { renderSizing } from '/docs/ako/runtime/render-sizing.js';
@@ -169,7 +170,7 @@ export async function loadArena(
       }
       // History and release data live only for this attack. Never re-use
       // a position from warmup, the last fight, or another target.
-      if (pose?.id.startsWith('ranged.')) {
+      if (moveDoes(pose?.id).ranged) {
         if (!rangedRelease) {
           const shot = s.combat.projectiles.find((q) => q.execution === run && q.id === pose.id);
           const destination = shot?.destination ?? s.events.find(

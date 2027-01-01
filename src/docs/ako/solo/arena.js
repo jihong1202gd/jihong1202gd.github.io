@@ -1,3 +1,5 @@
+import { actionById } from '/docs/ako/runtime/attack-book.js';
+import { moveDoes, moveOf } from '/docs/ako/moves.js';
 import { look } from '/docs/ako/solo/stage-look.js';
 import { filmOf, waitingPose } from '/docs/ako/solo/cues.js';
 import { createCombat } from '/docs/ako/combat/index.js';
@@ -31,7 +33,7 @@ export async function loadSolo(
   canvas,
   data,
   current,
-  progress = () => {},
+  progress = () => { },
   beforeScene,
   provider,
   filmCanvas = provider?.surface('film')
@@ -79,7 +81,7 @@ export async function loadSolo(
       handBack ||
       !s.tick ||
       reduced ||
-      s.combat.motion?.id === 'liberation' ||
+      moveDoes(s.combat.motion?.id).isFilm ||
       distance > 1 ||
       s.owner !== before?.owner ||
       s.events.some((e) => e.type === 'blink-success')
@@ -88,16 +90,7 @@ export async function loadSolo(
       follow.z = a.z;
       return;
     }
-    const k =
-      s.action?.id === 'skill'
-        ? 0.22
-        : s.action?.id?.startsWith('enhanced.')
-          ? 0.118
-          : s.action?.id?.startsWith('melee.')
-            ? 0.115
-            : s.dash
-              ? 0.22
-              : 0.18;
+    const k = moveOf(s.action?.id).pull ?? (s.dash ? 0.22 : 0.18);
     const dx = follow.x - a.x,
       dz = follow.z - a.z;
     const weight = Math.min(1 - k, 0.84 / Math.max(0.0001, Math.hypot(dx, dz)));
@@ -138,10 +131,7 @@ export async function loadSolo(
     const liveId = (s.live.cameraMotion ?? staged?.pose ?? p)?.id ?? '';
     const battleLens =
       !reduced &&
-      (liveId === 'intro' ||
-        liveId.startsWith('blink') ||
-        liveId.startsWith('counter.') ||
-        !!s.live.dash);
+      (moveDoes(liveId).ownsLens || !!s.live.dash);
     const x = Math.sin(s.live.view.yaw),
       z = Math.cos(s.live.view.yaw);
     if (staged && !s.swapped && !battleLens) {
@@ -164,14 +154,14 @@ export async function loadSolo(
       cam.fov =
         36 +
         3 *
-          smooth(at - jumpAt, 0, 6) *
-          (1 - smooth(at, end - 6, end)) *
-          (1 - smooth(s.live.tick - at, 0, 11));
+        smooth(at - jumpAt, 0, 6) *
+        (1 - smooth(at, end - 6, end)) *
+        (1 - smooth(s.live.tick - at, 0, 11));
     } else if (s.live.jumpAt != null) {
       const j = s.live.tick - s.live.jumpAt;
       const end = s.live.travel?.landAt == null ? 36 : s.live.travel.landAt - s.live.jumpAt;
       cam.fov = 36 + 3 * smooth(j, 0, 6) * (1 - smooth(j, end - 6, end));
-    } else if (!battleLens && !s.swapped && !s.imported && (p ? p.id !== 'liberation' : reduced)) {
+    } else if (!battleLens && !s.swapped && !s.imported && (p ? !moveDoes(p.id).isFilm : reduced)) {
       // Grounded free combat starts from the shared 36 degree arena lens.
       // Preserve framing for non-authored special actions and reduced motion.
       cam.fov = 39;
@@ -241,10 +231,10 @@ export async function loadSolo(
   function scene(s) {
     shown = s;
     let p = s.combat.motion ?? s.combat.outgoing;
-    if (p?.take && p.id.startsWith('counter.')) {
+    if (p?.take && moveDoes(p.id).counters) {
       // Render the third-hit clip, but let the live camera see the counter.
       s = { ...s, cameraMotion: p };
-      const take = p.take === 'ranged.link.3' ? 'ranged.3' : p.take;
+      const take = moveOf(p.id).borrows;
       const clip = data.actions[take].motion.primary;
       p = { ...p, id: take, clip: clip.id, clipFrame: clip.offset + p.frame };
       s = { ...s, combat: { ...s.combat, [s.combat.motion ? 'motion' : 'outgoing']: p } };
@@ -257,13 +247,13 @@ export async function loadSolo(
     }
     staged = null;
     modePose = waitingPose(s, { menu: cue.menu, ticks: cue.menu ? cue.menuTick : cue.resting });
-    if (p?.id.startsWith('enhanced.')) {
-      const i = Number(p.id.at(-1));
+    if (moveDoes(p?.id).enhanced) {
+      const { at, active } = actionById(p.id).sequence;
       staged = {
         pose: p,
         at: p.source,
         yaw: p.stageYaw,
-        f: [0, 0, 36, 78, 118, 172][i] + Math.min(p.frame, [0, 36, 42, 40, 54, 66][i]),
+        f: at + Math.min(p.frame, active),
         target: s.enemies.find((e) => e.id === p.target),
       };
       // Keep the real flight list and the exact execution, owner and shot id.
@@ -389,7 +379,7 @@ export async function loadSolo(
       const { labels, props } = arena.receipt();
       return { labels: film ? null : labels, props, drawn: !!shown, note: { film: !!film, aim: film ? null : aim } };
     },
-    lease: { sample() {}, dispose() {} },
+    lease: { sample() { }, dispose() { } },
     dispose() {
       movie?.dispose();
       arena.dispose();

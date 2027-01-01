@@ -1,8 +1,3 @@
-export const counterOrigins = Object.freeze({
-  'counter.melee': 'melee.3',
-  'counter.ranged': 'ranged.3',
-  'counter.enhanced': 'enhanced.3',
-});
 export const followSpecs = Object.freeze({
   'melee': {
     'lead': 6,

@@ -32,7 +32,7 @@ python -X utf8 tools/build.py --check  # 원본과 배포 파일이 일치하는
 
 - 루트 HTML은 직접 고친다. 빌드는 그 안의 해시 파일 이름과 자원 목록만 맞춘다.
 - 여러 파일에 끼워 넣는 조각은 `src/common/parts/`에 두고 `//@include`로 부른다.
-- 아코의 동작은 `src/docs/ako/actions/<동작>.js` 한 파일에 쪽, 특징, 값, 장면 함수를 적고 `actions/index.js`에 등록한다. 그리는 코드는 쪽 번호나 동작 이름을 비교하지 않고 `definitionOf`의 값과 `traitsOf`의 특징을 묻는다.
+- 아코의 동작은 `src/docs/ako/actions/<동작>.js` 한 파일에 쪽, 특징, 값, 장면 함수를 적고 `actions/index.js`에 등록한다. 그리는 코드는 쪽 번호나 동작 이름을 비교하지 않고 `definitionOf`의 값과 `traitsOf`의 특징을 묻는다. 전투 규칙과 HUD가 쓰는 타격은 같은 파일의 `moves`에 적고 `moves.js`의 `moveOf`와 `moveDoes`로 묻는다. 타격 시점과 사거리 같은 수치는 `combat/catalog.json`에 둔다.
 - 기획서와 전투 단독본은 같은 원본과 같은 3D 워커를 쓴다. 단독본에만 필요한 코드는 `src/docs/ako/solo/`에 둔다.
 - 원본과 빌드 결과는 같은 커밋에 넣는다.
 

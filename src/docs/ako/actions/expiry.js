@@ -53,4 +53,13 @@ export const expiry = {
   copy: {
     start: '0f = 15쪽 대기 만료 72f',
   },
+  // what it does in the live fight
+  moves: {
+    'blink.expiry': {
+      name: '회피 종료',
+      does: ['lapses', 'ownsLens'],
+      soloName: '블링크 종료',
+      walksOut: ({ phase }) => phase === 'performance',
+    },
+  },
 };

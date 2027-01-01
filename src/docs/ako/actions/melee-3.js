@@ -53,4 +53,12 @@ export const meleeHit3 = {
   debris: { frames: () => [17], sizes: [0.72], waits: true },
   // the crest along the cut: the stretch it covers, how clear, how high, how deep. A long cut has both
   crest: { rails: [[0.22, 0.41], [0.55, 0.87]], alpha: 0.78, rise: 0.79, depth: 0.51 },
+  // what it does in the live fight
+  moves: {
+    'melee.3': {
+      name: '일반 공격 3타',
+      does: ['commanded', 'chains', 'steers', 'melee'],
+      pull: 0.115,
+    },
+  },
 };

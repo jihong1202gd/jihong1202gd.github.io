@@ -71,4 +71,17 @@ export const enhancedHit12 = {
   chooseTake: ({ mode }) => (mode.n === 2 ? 0 : 1),
   // the lines it adds to the reach of its attack
   strokes: 'claws',
+  // what it does in the live fight
+  moves: {
+    'enhanced.1': {
+      name: '강화 일반 공격 1타',
+      does: ['commanded', 'chains', 'steers', 'enhanced', 'opensString'],
+      pull: 0.118,
+    },
+    'enhanced.2': {
+      name: '강화 일반 공격 2타',
+      does: ['commanded', 'chains', 'steers', 'enhanced', 'continuesTake', 'throwsRock'],
+      pull: 0.118,
+    },
+  },
 };

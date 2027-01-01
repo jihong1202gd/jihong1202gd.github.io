@@ -1,6 +1,6 @@
 // Resolve IDs through the motion registry. No numbered slots or hit times here.
 import { slotsById } from '/docs/ako/runtime/motion-plan.js';
-import { counterOrigins } from '/docs/ako/runtime/replies.js';
+import { counterOrigins } from '/docs/ako/moves.js';
 import { records } from '/docs/ako/runtime/action-records.js';
 const byPage = new Map(),
   byId = new Map();

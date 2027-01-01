@@ -86,4 +86,14 @@ export const meleeHit5 = {
   gathers: { from: 0, until: 10, flow: [0, 10], size: 0.66 },
   // room for the sword above her head
   overhead: { anchorY: 0.659, nearScale: 1.43 },
+  // what it does in the live fight
+  moves: {
+    'melee.5': {
+      name: '일반 공격 5타',
+      does: ['commanded', 'chains', 'steers', 'melee'],
+      pull: 0.115,
+      restartsAt: 90,
+      handsPoseTo: 'melee.1',
+    },
+  },
 };

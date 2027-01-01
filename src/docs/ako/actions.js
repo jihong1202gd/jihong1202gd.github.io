@@ -1,3 +1,4 @@
+import { answers } from '/docs/ako/actions/answers.js';
 import { definitions } from '/docs/ako/actions/index.js';
 
 // Everything that draws or simulates asks here. What an action is lives in its
@@ -12,12 +13,7 @@ export const paperOf = (action) => definitionOf(action).paper ?? [540, 243];
 
 // A trait names what several actions share, such as 'swingsSword'. Every action
 // answers every trait with true or false.
-const traitNames = [...new Set(definitions.flatMap((d) => d.traits))];
-const answers = (list) =>
-  Object.freeze(Object.fromEntries(traitNames.map((name) => [name, list.includes(name)])));
-const traits = new Map(definitions.map((d) => [d.id, answers(d.traits)]));
-const noTraits = answers([]);
-export const traitsOf = (action) => traits.get(action) ?? noTraits;
+export const traitsOf = answers(definitions.map((d) => [d.id, d.traits]));
 
 // The chapter of the document that explains the action.
 const chapters = {

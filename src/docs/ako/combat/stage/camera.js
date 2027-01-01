@@ -1,3 +1,5 @@
+import { traitsOf } from '/docs/ako/actions.js';
+import { moveDoes, moveOf } from '/docs/ako/moves.js';
 import { partnerLens } from '/docs/ako/partner.js';
 import * as T from '/docs/ako/assets/vendor/three.module.min.js';
 import { e31Shots, introCamera32 } from '/docs/ako/scene/lenses.js';
@@ -14,7 +16,7 @@ function handoffCamera(c, state) {
   // The first five intro samples are the hidden pre-entry stage. Aim the
   // camera at the target's ground position from the beginning of the cut.
   const action = live.combat.motion;
-  if (action?.id === 'intro' && action.frame < 5) {
+  if (moveDoes(action?.id).landsOnTarget && action.frame < 5) {
     const target = live.enemies.find((e) => e.id === action.target);
     if (target) {
       c.position.x += target.x - live.actor.x;
@@ -37,7 +39,7 @@ function handoffCamera(c, state) {
     const trail = live.combat.outgoing;
     // Residual moves and projectiles can postpone the start of the Outro.
     const f =
-      trail?.id === 'outro' ? trail.frame : live.combat.party.pendingOutro != null ? -1 : 100;
+      moveDoes(trail?.id).leaves ? trail.frame : live.combat.party.pendingOutro != null ? -1 : 100;
     const origin = trail || live.combat.party.pendingOutro != null ? state.actor : plan;
     const target = live.enemies.find((e) => e.id === change.target);
     shot ??= prev
@@ -204,6 +206,7 @@ function e31LiveCamera(c, state, motion = state.live.combat.motion) {
     e31LiveCameras.delete(c);
     return;
   }
+  const does = moveDoes(p?.id);
   const token = p?.id ?? '',
     family = token.split('.')[0],
     i = Number(token.slice(-1));
@@ -212,7 +215,7 @@ function e31LiveCamera(c, state, motion = state.live.combat.motion) {
   const prev = tick > 0 && prior && tick >= prior.tick && tick - prior.tick <= 12 ? prior : null;
   let key = 'free',
     f = -1;
-  const intro = token === 'intro' && p.source;
+  const intro = does.landsOnTarget && p.source;
   if (intro) {
     key = 'intro';
     f = p.frame;
@@ -268,9 +271,9 @@ function e31LiveCamera(c, state, motion = state.live.combat.motion) {
         ? shot.fov
         : (360 / Math.PI) * Math.atan((Math.tan((shot.fov * Math.PI) / 360) * 1.15) / c.aspect);
   }
-  const success = token === 'blink.success',
-    counter = family === 'counter';
-  const reply = counter || ((i === 4 || token === 'enhanced.3') && !!(prev?.reply || prev?.arc));
+  const success = does.answers,
+    counter = does.counters;
+  const reply = counter || (does.mayFollowReply && !!(prev?.reply || prev?.arc));
   const tracking = success || counter ? blinkCamera33(c, s, prev, success, counter) : null;
   if (tracking) key = 'blink-camera';
   let blend = intro || success ? null : prev?.blend;
@@ -293,12 +296,12 @@ function e31LiveCamera(c, state, motion = state.live.combat.motion) {
       size < 0.4
         ? null
         : {
-            tick,
-            d,
-            q,
-            zoom,
-            n: prev.ground ? 32 : Math.min(18, Math.max(prev.reply ? 12 : 3, Math.ceil(size))),
-          };
+          tick,
+          d,
+          q,
+          zoom,
+          n: prev.ground ? 32 : Math.min(18, Math.max(prev.reply ? 12 : 3, Math.ceil(size))),
+        };
   }
   if (blend) {
     const u = Math.min(1, (tick - blend.tick) / blend.n),
@@ -310,7 +313,8 @@ function e31LiveCamera(c, state, motion = state.live.combat.motion) {
   }
   // The final ranged landing can put the feet below the viewport.
   // Leave a small margin for the feet and contact ring at the bottom.
-  if (token === 'ranged.5' && p.frame >= 83 && p.frame <= 102) {
+  const { footRoom } = moveOf(token);
+  if (footRoom && p.frame >= footRoom[0] && p.frame <= footRoom[1]) {
     c.updateProjectionMatrix();
     c.updateMatrixWorld();
     const foot = c.position.clone().set(a.x, a.y, a.z).project(c);
@@ -358,7 +362,7 @@ export function camera({ camera: c, hooks }, state) {
   if (flight) c.fov += 3 * tilt;
   c.position.set(a.x - x * 5.45 - z * 0.84, height, a.z - z * 5.45 + x * 0.84);
   c.lookAt(a.x + x * 2.2 - z * 0.84, 1.03 - view.pitch * 0.72 + high, a.z + z * 2.2 + x * 0.84);
-  if (!swapped && imported && (imported.hit === 5 || imported.kind === 'sk2')) {
+  if (!swapped && imported && (imported.hit === 5 || traitsOf(state.p.actionId).entersField)) {
     const f = imported.frame,
       cast = imported.hit === 5;
     const fade = (a, b) => T.MathUtils.smoothstep(f, a, b);

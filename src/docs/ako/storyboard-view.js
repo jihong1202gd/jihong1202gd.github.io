@@ -256,7 +256,7 @@ export class StoryboardView extends AkoBackView {
     state = withAttack(poseState(state));
     this.topState = state.live ? null : state;
     if (this.akoRig) this.akoRig.top = this.topState ? { strokes: [] } : null;
-    if (state.imported?.kind === 'sk2') {
+    if (state.imported && traitsOf(state.p.actionId).entersField) {
       // A seek to 8F must resolve exactly the same start as a normal replay.
       const combat = state.live?.combat,
         first = combat ? null : state.f === 0 ? state : frameAt?.(0);
@@ -309,7 +309,7 @@ export class StoryboardView extends AkoBackView {
     this.attackEffects.strike(state, this, frameAt, display);
     if (state.imported && state.imported.kind !== 'ranged') {
       this.prop.visible = this.heart.visible = this.weapon.visible = this.orb.visible = false;
-      if (state.imported.kind === 'lib') this.aura.visible = false;
+      if (traitsOf(p.actionId).isCutscene) this.aura.visible = false;
       if (display?.volumeOnly) {
         this.boulder.visible =
           this.drill.visible =
@@ -319,7 +319,7 @@ export class StoryboardView extends AkoBackView {
         if (this.attackEffects.drillRibbon) this.attackEffects.drillRibbon.visible = false;
         if (this.attackEffects.stone) this.attackEffects.stone.visible = false;
       }
-      if (state.imported.kind === 'sk1' && this.beam.visible) {
+      if (traitsOf(p.actionId).firesBeam && this.beam.visible) {
         // Keep the range trace throughout active contact, including the tail of the jet.
         this.beam.material.opacity *= 0.24;
       }
@@ -327,7 +327,7 @@ export class StoryboardView extends AkoBackView {
       for (const mesh of [this.attackEffects.glimmer, this.attackEffects.flash])
         if (mesh) mesh.visible = false;
     }
-    if (state.imported?.kind === 'sk2') {
+    if (state.imported && traitsOf(state.p.actionId).entersField) {
       // The imported heel contact already paints the crown, star and spray.
       // Top view reads the original attack form, history and contact sets.
       this.attackEffects.cylinder.visible = false;

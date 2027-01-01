@@ -72,4 +72,12 @@ export const meleeHit4 = {
   hitSize: () => 0.86,
   // the lines it adds to the reach of its attack
   strokes: 'whip',
+  // what it does in the live fight
+  moves: {
+    'melee.4': {
+      name: '일반 공격 4타',
+      does: ['commanded', 'chains', 'steers', 'melee', 'lashes', 'mayFollowReply'],
+      pull: 0.115,
+    },
+  },
 };

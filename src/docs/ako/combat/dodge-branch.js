@@ -1,3 +1,4 @@
+import { moveDoes, moveOf } from '/docs/ako/moves.js';
 import { arrivalFor } from '/docs/ako/combat/blink-rules.js';
 import { facing } from '/docs/ako/combat/strike.js';
 
@@ -15,18 +16,19 @@ export class DodgeBranch {
     const { timeline } = this.s;
     const a = timeline.current(t);
     if (
-      a?.id === 'blink' &&
+      moveDoes(a?.id).waits &&
       (input.x || input.z) &&
       !input.commands.some((c) => c.type.startsWith('party') && a.canSwap)
     )
       timeline.interrupt(t, 'direction', emit);
-    if (this.s.events.some((e) => e.id === 'blink' && e.reason === 'end'))
+    if (this.s.events.some((e) => moveDoes(e.id).waits && e.reason === 'end'))
       timeline.start('blink.expiry', t, 'ako', emit);
   }
   defense(run) {
     if (this.pending) return { invulnerable: true };
-    if (run?.id === 'blink.success') return { invulnerable: run.frame < 18 };
-    if (run?.id !== 'blink') return;
+    const { invulnerableUntil } = moveOf(run?.id);
+    if (invulnerableUntil) return { invulnerable: run.frame < invulnerableUntil };
+    if (!moveDoes(run?.id).waits) return;
     const [lo, hi] = run.spec.window;
     if (run.frame >= lo && run.frame < hi) return { fog: this.s.catalog.practice.fogRadius };
   }
@@ -76,7 +78,7 @@ export class DodgeBranch {
     if (s.events.some((e) => e.type === 'evade-contact')) this.success = true;
     if (s.events.some((e) => e.type === 'hit')) {
       this.clear();
-      if (run?.id === 'blink') {
+      if (moveDoes(run?.id).waits) {
         s.timeline.interrupt(t, 'hit', emit);
         return true;
       }
@@ -84,7 +86,7 @@ export class DodgeBranch {
     // Preserve first contact in the field's stable event order. Owner is the
     // attacking body for a melee volume and the originating body for a shot.
     const hit = s.events.find((e) => e.type === 'mist-contact');
-    if (!hit || run?.id !== 'blink') return false;
+    if (!hit || !moveDoes(run?.id).waits) return false;
     const attacker = field.enemies.find((e) => e.id === hit.owner);
     if (!attacker) return false;
     const source = hit.direct ? 'direct' : 'projectile';

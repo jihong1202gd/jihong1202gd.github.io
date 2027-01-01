@@ -1,3 +1,4 @@
+import { moveOf } from '/docs/ako/moves.js';
 // R3 data boundary. An embedding sheet owns its DOM, scene, camera and HUD.
 const portraits = Object.freeze({
   ako: 'assets/portraits/ako-portrait.png',
@@ -12,7 +13,7 @@ export function partyFrame(state) {
   const entry = party.lastChange;
   const age = entry ? tick - entry.at : null;
   // R3 page 33 last cut starts at 83f.
-  const fade = residual?.id === 'outro' ? Math.max(0, (residual.frame - 83) / 17) : 0;
+  const fade = moveOf(residual?.id).fade?.(residual.frame) ?? 0;
   return {
     pilot: owner,
     cameraTarget: actor,

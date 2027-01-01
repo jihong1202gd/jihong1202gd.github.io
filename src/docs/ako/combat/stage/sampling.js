@@ -1,3 +1,4 @@
+import { moveDoes, moveOf } from '/docs/ako/moves.js';
 import { bloodFocus } from '/docs/ako/fx/blink-center.js';
 import { volumeAt } from '/docs/ako/combat/attack-volumes.js';
 import { catalog } from '/docs/ako/frame-source.js';
@@ -23,9 +24,10 @@ export function sample(s, instance, data, hits, offset = 0, lensOnly = false) {
     pose = s.combat.motion ?? s.combat.outgoing,
     id = pose?.id;
   const spec = data.actions[id];
-  const counterPages = { 'counter.melee': 23, 'counter.ranged': 27, 'counter.enhanced': 31 };
-  const { p, modes } = catalog.scene(counterPages[id] ?? spec?.internal ?? 21);
-  const second = /^(ranged|enhanced)\.(2|4)$/.test(id);
+  const { drawnAs, drill } = moveOf(id);
+  const does = moveDoes(id);
+  const { p, modes } = catalog.scene(drawnAs ?? spec?.internal ?? 21);
+  const second = does.continuesTake;
   const mode = (!second && modes.find((m) => m.id === 'solo')) || modes[0];
   const f = Math.max(
     0,
@@ -63,12 +65,12 @@ export function sample(s, instance, data, hits, offset = 0, lensOnly = false) {
   let form =
     base.form && pose
       ? {
-          ...base.form,
-          center: adjust(base.form.center),
-          caster: adjust(base.form.caster),
-          launch: adjust(base.form.launch),
-          yaw: actor.yaw,
-        }
+        ...base.form,
+        center: adjust(base.form.center),
+        caster: adjust(base.form.caster),
+        launch: adjust(base.form.launch),
+        yaw: actor.yaw,
+      }
       : null;
   let bomb = base.bomb && adjust(base.bomb);
   if (form && pose.volume) {
@@ -91,23 +93,23 @@ export function sample(s, instance, data, hits, offset = 0, lensOnly = false) {
     form.launch = proj.origin;
     form.yaw = Math.atan2(proj.destination.x - proj.origin.x, proj.destination.z - proj.origin.z);
   }
-  const rock = pose?.rock ?? (id === 'enhanced.2' ? proj?.point : null);
+  const rock = pose?.rock ?? (does.throwsRock ? proj?.point : null);
   const boulder = rock
     ? {
-        ...base.boulder,
-        ...rock,
-        lift: Math.max(0, rock.y - spec.projectile.origin[1]),
-        yaw: actor.yaw,
-      }
+      ...base.boulder,
+      ...rock,
+      lift: Math.max(0, rock.y - spec.projectile.origin[1]),
+      yaw: actor.yaw,
+    }
     : null;
-  const impact = id === 'enhanced.2' ? (proj?.destination ?? pose.impact) : null;
+  const impact = does.throwsRock ? (proj?.destination ?? pose.impact) : null;
   if (form && impact && ['cube', 'boulder'].includes(form.type)) form.center = impact;
   // Prediction for wind-up and fade samples. Only the session can award a hit.
   let drillProjection = null;
-  if (id === 'enhanced.3' || (id === 'enhanced.4' && pose.frame <= 25)) {
-    const shot = data.actions['enhanced.3'];
+  const shot = drill && data.actions[drill.of];
+  const at = drill?.frame(pose.frame, shot.trajectory.startAt) ?? null;
+  if (at !== null) {
     const { startAt, travelFrames } = shot.trajectory;
-    const at = id === 'enhanced.3' ? Math.max(startAt, pose.frame) : Infinity;
     drillProjection =
       pose.volume?.type === 'cone'
         ? pose.volume
@@ -127,7 +129,7 @@ export function sample(s, instance, data, hits, offset = 0, lensOnly = false) {
   }
   // The carried bomb disappears on contact. Keep the release location for
   // its landing sphere and rupture even after the flight list is cleared.
-  if (form && id === 'ranged.5' && release?.destination && f >= p.attacks[0].frame) {
+  if (form && does.dropsBomb && release?.destination && f >= p.attacks[0].frame) {
     const end = release.destination;
     form.center = { ...target, x: end.x, y: end.y - spec.projectile.endHeight, z: end.z };
   }
@@ -156,12 +158,12 @@ export function sample(s, instance, data, hits, offset = 0, lensOnly = false) {
     contact: { current: hits, past: new Set(), first: new Map() },
     blink: exit
       ? {
-          success: true,
-          from: exit.from,
-          to: actor,
-          attacker: attacker ?? exit.retained ?? target,
-          contact: 0,
-        }
+        success: true,
+        from: exit.from,
+        to: actor,
+        attacker: attacker ?? exit.retained ?? target,
+        contact: 0,
+      }
       : null,
     poseFrom: null,
   };

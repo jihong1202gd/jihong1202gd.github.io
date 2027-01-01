@@ -54,4 +54,19 @@ export const enhancedHit34 = {
   chooseTake: ({ mode }) => (mode.n === 2 ? 0 : 1),
   // the lines it adds to the reach of its attack
   strokes: 'drill',
+  // what it does in the live fight
+  moves: {
+    'enhanced.3': {
+      name: '강화 일반 공격 3타',
+      does: ['commanded', 'chains', 'steers', 'enhanced', 'mayFollowReply'],
+      pull: 0.118,
+      drill: { of: 'enhanced.3', frame: (frame, startAt) => Math.max(startAt, frame) },
+    },
+    'enhanced.4': {
+      name: '강화 일반 공격 4타',
+      does: ['commanded', 'chains', 'steers', 'enhanced', 'continuesTake', 'mayFollowReply'],
+      pull: 0.118,
+      drill: { of: 'enhanced.3', frame: (frame) => (frame <= 25 ? Infinity : null) },
+    },
+  },
 };

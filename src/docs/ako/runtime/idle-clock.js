@@ -1,3 +1,4 @@
+import { moveDoes } from '/docs/ako/moves.js';
 import { traitsOf } from '/docs/ako/actions.js';
 import { slotsById } from '/docs/ako/runtime/motion-plan.js';
 // One source per stance. Stage offsets and the clip clock are shared by both readers.
@@ -42,6 +43,6 @@ export function blinkPose(frame, branch = 0) {
 }
 export function isWaiting(s) {
   if (!traitsOf(s.p.actionId).waitsForBlow || s.blink?.success) return false;
-  if (s.live) return (s.live.combat.motion ?? s.live.combat.outgoing)?.id === 'blink';
+  if (s.live) return moveDoes((s.live.combat.motion ?? s.live.combat.outgoing)?.id).waits;
   return !s.practice || s.practice.action === 'blink';
 }

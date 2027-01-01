@@ -59,4 +59,14 @@ export const resonance = {
   strokes: 'release',
   // how its blood flows
   flows: 'pressure',
+  // what it does in the live fight
+  moves: {
+    skill: {
+      name: '공명 스킬',
+      does: ['commanded', 'steers', 'regular'],
+      command: 'skill',
+      walksOut: ({ frame }, { recoilEnd }) => frame >= recoilEnd,
+      pull: 0.22,
+    },
+  },
 };

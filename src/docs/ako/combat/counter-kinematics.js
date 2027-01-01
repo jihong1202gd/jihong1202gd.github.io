@@ -1,7 +1,8 @@
+import { moveDoes } from '/docs/ako/moves.js';
 // All times are local to the follow-up, not to the blink that led into it.
 // The field still limits this requested displacement against actual bodies.
 export function counterAdvanceAt(action, localFrame) {
-  if (action?.id !== 'counter.melee' || !Number.isFinite(localFrame))
+  if (!moveDoes(action?.id).rushes || !Number.isFinite(localFrame))
     throw new TypeError('Melee counter and local frame required');
   const { advanceStart, advanceEnd, advance } = action.movement;
   const u = Math.max(0, Math.min(1, (localFrame - advanceStart) / (advanceEnd - advanceStart)));
@@ -11,7 +12,7 @@ export function counterAdvanceAt(action, localFrame) {
 // Distance is measured in 3D from the collision origin to the target point
 // locked at release. A swept contact may occur before the full trip finishes.
 export function counterFlightFrames(action, distance) {
-  if (action?.id !== 'counter.ranged' || !Number.isFinite(distance) || distance < 0)
+  if (!moveDoes(action?.id).fliesToTarget || !Number.isFinite(distance) || distance < 0)
     throw new TypeError('Ranged counter and non-negative distance required');
   const ticks = distance / action.contacts[0].shape.speed;
   const nearest = Math.round(ticks);

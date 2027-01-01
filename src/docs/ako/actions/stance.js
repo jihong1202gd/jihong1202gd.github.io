@@ -50,4 +50,15 @@ export const stance = {
   strokes: 'heart',
   // how its blood flows
   flows: 'heart',
+  // what it does in the live fight
+  moves: {
+    heavy: {
+      name: '강공격',
+      does: ['commanded', 'steers', 'regular'],
+      command: 'heavy',
+      walksOut: () => true,
+      take: ({ initialStance }) => (initialStance === 'ranged' ? 'heavy.near' : 'heavy.far'),
+      primedStance: 'ranged',
+    },
+  },
 };

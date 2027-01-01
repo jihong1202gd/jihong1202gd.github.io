@@ -38,4 +38,17 @@ export const rangedHit34 = {
   copy: {
     solo: { hit: '오른손으로 반경 2m의 혈액구를 던짐. 도표의 43f는 접촉 예시' },
   },
+  // what it does in the live fight
+  moves: {
+    'ranged.3': {
+      name: '일반 공격 3타',
+      does: ['commanded', 'chains', 'steers', 'ranged'],
+      take: ({ linked }) => (linked ? 'ranged.link.3' : 'ranged.3'),
+    },
+    'ranged.4': {
+      name: '일반 공격 4타',
+      does: ['commanded', 'chains', 'steers', 'ranged', 'continuesTake', 'mayFollowReply'],
+      runsInto: 'ranged.5',
+    },
+  },
 };

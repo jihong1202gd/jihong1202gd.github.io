@@ -1,3 +1,4 @@
+import { moveDoes, moveFor, moveOf } from '/docs/ako/moves.js';
 import { partnerSeat, partnerPlan } from '/docs/ako/combat/partner-seat.js';
 import { endTravel } from '/docs/ako/runtime/route-travel.js';
 import { ContactLedger } from '/docs/ako/combat/timeline.js';
@@ -11,9 +12,7 @@ import { moveAttack, nextPath, playback } from '/docs/ako/combat/attack-movement
 import { Party, party } from '/docs/ako/combat/party.js';
 import { land } from '/docs/ako/combat/intro.js';
 export { party };
-const supported = (id) =>
-  ['heavy', 'skill', 'liberation', 'counter.melee', 'counter.ranged'].includes(id) ||
-  /^(melee|ranged|enhanced)\.[1-5]$/.test(id);
+const { replies } = moveOf('blink.success');
 // Page 19. The entering Ako uses the selected live target within 12 metres.
 // Only the departing pilot's gauge at the request tick can enable an intro.
 // Partners are practice stand-ins. They share the acquisition range and use
@@ -154,17 +153,17 @@ export function basicPolicy(catalog) {
     };
   }
   function update(run, a, emit) {
-    if (run.id === 'blink.success' && session.field.blink) {
+    if (moveDoes(run.id).answers && session.field.blink) {
       const b = session.field.blink;
       run.target = b.retained ?? session.field.enemies.find((e) => e.id === b.owner) ?? run.target;
     }
     run.frame = a.frame;
     run.linked = Boolean(
       run.spec.motion.linked &&
-        session.timeline.pending?.id === run.spec.next &&
-        a.owner === session.owner
+      session.timeline.pending?.id === run.spec.next &&
+      a.owner === session.owner
     );
-    if (run.id === 'outro') {
+    if (moveDoes(run.id).leaves) {
       run.anchor ??= { x: run.body.x, z: run.body.z, yaw: run.body.yaw ?? 0 };
       moveAttack(run, a.frame, session.field);
       Object.assign(run.body, run.anchor, { y: 0 });
@@ -209,7 +208,7 @@ export function basicPolicy(catalog) {
       if (emission ? !sustained || index !== volume.index : at !== frame) return;
       const end = emission ? (spec.contacts[index + 1]?.at ?? emission[1]) - 1 : at;
       // A missing owner never turns into the nearest surviving opponent.
-      if (id === 'blink.success' && session.field.blink?.retained) {
+      if (moveDoes(id).answers && session.field.blink?.retained) {
         if (frame === end)
           emit({ type: 'strike-miss', owner, id, execution, index, reason: 'target-lost' });
         return;
@@ -223,15 +222,14 @@ export function basicPolicy(catalog) {
     });
   }
   function select(cmd, active) {
-    if (cmd.type !== 'attack')
-      return ['skill', 'liberation', 'heavy'].includes(cmd.type) ? cmd.type : null;
-    const enhanced = meter.enhanced && active?.id !== 'enhanced.5';
+    if (cmd.type !== 'attack') return moveFor(cmd.type);
+    const enhanced = meter.enhanced && !moveDoes(active?.id).endsEnhanced;
     if (cmd.air) return (enhanced ? 'enhanced' : stance) + '.1';
-    if (active?.id === 'blink.success' || (!active && dodge.success && session.evadeFX))
-      return enhanced ? 'enhanced.3' : 'counter.' + stance;
+    if (moveDoes(active?.id).answers || (!active && dodge.success && session.evadeFX))
+      return replies[enhanced ? 'enhanced' : stance];
     const family = enhanced ? 'enhanced' : stance;
     const next = catalog.actions[active?.id]?.next;
-    return next?.startsWith(family + '.') ? next : family + '.1';
+    return catalog.actions[next]?.family === family ? next : family + '.1';
   }
   function createRun(a, inherit, body = session.field.actor) {
     const { field } = session;
@@ -259,7 +257,7 @@ export function basicPolicy(catalog) {
   }
   function requiredEnd(spec) {
     // Blink waiting contains no attack. Intro, in contrast, still owes its landing.
-    if (spec.id === 'blink') return 0;
+    if (moveDoes(spec.id).waits) return 0;
     return spec.movement.landAt ?? spec.actionEnd;
   }
   return {
@@ -277,9 +275,9 @@ export function basicPolicy(catalog) {
     },
     resolve: select,
     reselect: (cmd, a) => (cmd.type === 'attack' ? select(cmd, a) : cmd.id),
-    eligible: (id) => session.owner === 'ako' && supported(id) && meter.ready(id),
+    eligible: (id) => session.owner === 'ako' && moveDoes(id).commanded && meter.ready(id),
     onEvent(e, emit) {
-      if (e.type === 'finish' && e.id === 'intro' && run?.execution === e.execution)
+      if (e.type === 'finish' && moveDoes(e.id).landsOnTarget && run?.execution === e.execution)
         land(run, session.field);
       meter.receive(e, emit);
       if (['owner', 'start', 'dodge', 'jump'].includes(e.type)) dodge.success = false;
@@ -322,7 +320,7 @@ export function basicPolicy(catalog) {
         const a = residual.action;
         const frame = t - a.started;
         if (frame >= requiredEnd(residual.spec)) {
-          if (residual.id === 'intro') land(residual, session.field);
+          if (moveDoes(residual.id).landsOnTarget) land(residual, session.field);
           if (frame === residual.spec.movement.recoilEnd)
             moveAttack(residual, frame, session.field);
           emit({ type: 'finish', ...a, frame, reason: 'residual-end' });
@@ -379,7 +377,7 @@ export function basicPolicy(catalog) {
         );
         if (
           run.path &&
-          run.id !== 'intro' &&
+          !moveDoes(run.id).landsOnTarget &&
           done &&
           ['replace', 'end'].includes(done.reason) &&
           !session.dash &&
@@ -388,7 +386,7 @@ export function basicPolicy(catalog) {
           if (a) {
             if (run.spec.next === a.id && run.spec.motion?.linked && done.frame === run.spec.cancel)
               run.linked = true;
-            if (run.id === 'ranged.4' && a.id === 'ranged.5' && done.frame === run.spec.cancel)
+            if (moveOf(run.id).runsInto === a.id && done.frame === run.spec.cancel)
               run.joinedEndpoint = a.id;
             moveAttack(run, done.frame, field);
           }
@@ -407,7 +405,7 @@ export function basicPolicy(catalog) {
             until: session.timeline.linkUntil(done),
           };
         }
-        if (a && run.id === 'blink.success') inherit = run.target;
+        if (a && moveDoes(run.id).answers) inherit = run.target;
         if (
           a &&
           run.spec.next === a.id &&
@@ -420,7 +418,7 @@ export function basicPolicy(catalog) {
           inherit = run.target;
           carry = nextPath(run);
         }
-        isBlinkChain = !!(a && run.id === 'blink.success' && !field.blink?.retained);
+        isBlinkChain = !!(a && moveDoes(run.id).answers && !field.blink?.retained);
         endTravel(run.body);
         if (!session.dash && session.jumpAt === null) run.body.y = 0;
         run = null;
@@ -448,7 +446,7 @@ export function basicPolicy(catalog) {
         run = null;
         const entryFrom = swap.to === 'ako' ? { x: field.actor.x, z: field.actor.z } : null;
         const relay =
-          swap.from !== 'ako' && swap.to !== 'ako' && !!(team.waiting || residual?.id === 'outro');
+          swap.from !== 'ako' && swap.to !== 'ako' && !!(team.waiting || moveDoes(residual?.id).leaves);
         if ((swap.from === 'ako' || relay) && swap.to !== 'ako') {
           swap.plan = partnerPlan(
             field.actor,

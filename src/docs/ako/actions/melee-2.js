@@ -43,4 +43,12 @@ export const meleeHit2 = {
   traced: () => [5, 15],
   // the crest along the cut: the stretch it covers, how clear, how high, how deep
   crest: { rails: [[0.12, 0.91]], rise: 1.14 },
+  // what it does in the live fight
+  moves: {
+    'melee.2': {
+      name: '일반 공격 2타',
+      does: ['commanded', 'chains', 'steers', 'melee'],
+      pull: 0.115,
+    },
+  },
 };

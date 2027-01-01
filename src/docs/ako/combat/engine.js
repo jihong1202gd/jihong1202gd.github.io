@@ -1,3 +1,4 @@
+import { isRegular, moveDoes, moveFor, moveOf } from '/docs/ako/moves.js';
 import { InputPort } from '/docs/ako/combat/input.js';
 import { due } from '/docs/ako/combat/clock.js';
 import { Timeline } from '/docs/ako/combat/timeline.js';
@@ -428,7 +429,7 @@ export class CombatSession {
       !locked &&
       this.owner === 'ako' &&
       this.jumpAt === null &&
-      input.commands.find((cmd) => cmd.type === 'liberation' && this.timeline.acceptsFromIdle(cmd));
+      input.commands.find((cmd) => moveDoes(moveFor(cmd.type)).isFilm && this.timeline.acceptsFromIdle(cmd));
     if (ultimate) {
       this.timeline.interrupt(t, 'liberation', emit);
       this.dash = this.evadeFX = this.airStrike = null;
@@ -436,7 +437,7 @@ export class CombatSession {
     }
     const commands = ultimate
       ? []
-      : active?.id === 'blink' && active.canSwap && input.commands.some(isSwap)
+      : moveDoes(active?.id).waits && active.canSwap && input.commands.some(isSwap)
         ? [...input.commands.filter(isSwap), ...input.commands.filter((cmd) => !isSwap(cmd))]
         : input.commands;
     for (let cmd of commands) {
@@ -451,7 +452,7 @@ export class CombatSession {
       }
       if (frozen) {
         const end = active.started + this.catalog.actions[active.id].end;
-        if (end - t <= liberationLead && ['attack', 'heavy', 'skill'].includes(cmd.type))
+        if (end - t <= liberationLead && isRegular(cmd.type))
           this.timeline.defer(cmd, 'liberation', end);
         continue;
       }
@@ -545,19 +546,19 @@ export class CombatSession {
           const carried =
             previousStep && !previousStep.air && this.jumpAt === null
               ? {
-                  dashAge:
-                    previousStep.poseAge ??
-                    (previousStep.at == null ? -1 : t - 1 - previousStep.at),
-                  hitAge: previousStep.contact == null ? -1 : t - 1 - previousStep.contact,
-                  walk: previousStep.walk,
-                  slowing: previousStep.slowing,
-                  heading: previousStep.facing,
-                  brake: previousStep.brake,
-                  leadLeft: previousStep.leadLeft,
-                  gait: previousStep.gait,
-                  mode: previousStep.mode,
-                  stop: previousStep.stop,
-                }
+                dashAge:
+                  previousStep.poseAge ??
+                  (previousStep.at == null ? -1 : t - 1 - previousStep.at),
+                hitAge: previousStep.contact == null ? -1 : t - 1 - previousStep.contact,
+                walk: previousStep.walk,
+                slowing: previousStep.slowing,
+                heading: previousStep.facing,
+                brake: previousStep.brake,
+                leadLeft: previousStep.leadLeft,
+                gait: previousStep.gait,
+                mode: previousStep.mode,
+                stop: previousStep.stop,
+              }
               : null;
           this.travel = {
             ...this.dash,
@@ -613,18 +614,13 @@ export class CombatSession {
       this.airStrike &&
       (!playing ||
         playing.frame !== t - this.airStrike.at ||
-        !['melee.1', 'ranged.1', 'enhanced.1'].includes(playing.id))
+        !moveDoes(playing.id).opensString)
     )
       this.airStrike = null;
     // Commit a queued link before releasing recovery to a directional step.
     if (length && !isSwapped && !wasInterrupted && playing?.canCancel && !this.timeline.pending) {
       const m = this.catalog.actions[playing.id].movement;
-      if (
-        this.timeline.isString(playing) ||
-        playing.id === 'heavy' ||
-        (playing.id === 'skill' && playing.frame >= m.recoilEnd) ||
-        (playing.phase === 'performance' && playing.id.startsWith('blink.'))
-      ) {
+      if (this.timeline.isString(playing) || moveOf(playing.id).walksOut?.(playing, m)) {
         this.timeline.interrupt(t, 'walk', emit);
         playing = null;
       }
@@ -751,8 +747,8 @@ export class CombatSession {
             : Math.min(1, Math.max(0, weight + (running ? 0.143 : -0.143)));
       const brake = braking
         ? easeStep((t - foot.stop.at + 1) / 13) *
-          (1 - easeStep((t - foot.stop.at - 34) / 22)) *
-          Math.min(1, foot.stop.v / runSpeed)
+        (1 - easeStep((t - foot.stop.at - 34) / 22)) *
+        Math.min(1, foot.stop.v / runSpeed)
         : Math.max(0, (prior?.brake ?? 0) - 0.17);
       if (retain || walk > 0 || landing || brake > 0) {
         const theta = turnGoal;
@@ -798,7 +794,7 @@ export class CombatSession {
   }
 }
 
-export function replay(catalog, log, policy, observe = () => {}) {
+export function replay(catalog, log, policy, observe = () => { }) {
   policy = resolveReplayPolicy(catalog, log, policy);
   const game = new CombatSession(catalog, { ...log.options, record: false }, policy);
   for (const packet of log.packets) {
@@ -829,7 +825,7 @@ export class PracticeDriver {
     this.maxSteps = maxSteps;
     this.origin = null;
   }
-  advance(ms, observe = () => {}) {
+  advance(ms, observe = () => { }) {
     if (!Number.isFinite(ms)) throw RangeError('Time');
     if (this.session.paused) return 0;
     this.origin ??= ms - (this.session.tick * 1000) / this.fps;
@@ -844,8 +840,8 @@ export class PracticeDriver {
       // A press from 132F reaches the existing 300ms threshold exactly
       // at 150F. Resolve that hold before the slot is read for the last time.
       const filmOpen =
-        current?.id === 'liberation' &&
-        this.session.catalog.actions[current.id].end - current.frame <= liberationLead
+        moveDoes(current?.id).isFilm &&
+          this.session.catalog.actions[current.id].end - current.frame <= liberationLead
           ? 'open'
           : this.session.timeline.pending?.gate === 'liberation'
             ? 'release'
@@ -854,8 +850,8 @@ export class PracticeDriver {
         this.input.drain(
           at,
           this.session.owner === 'ako' &&
-            this.session.jumpAt !== null &&
-            this.session.tick < this.session.landingTick(),
+          this.session.jumpAt !== null &&
+          this.session.tick < this.session.landingTick(),
           this.session.evadeFX && this.session.tick - this.session.evadeFX.at <= evadeLast
             ? this.session.tick - this.session.evadeFX.at < evadeFirst
               ? 'closed'

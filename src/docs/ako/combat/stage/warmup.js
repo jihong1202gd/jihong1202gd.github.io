@@ -1,3 +1,4 @@
+import { moveDoes, moveOf } from '/docs/ako/moves.js';
 import { finished } from '/docs/ako/runtime/gpu-fence.js';
 import { rockAt } from '/docs/ako/combat/attack-volumes.js';
 import { submitPrograms } from '/docs/ako/combat/programs.js';
@@ -16,6 +17,8 @@ export async function prime(view, data, instance, current, feedback) {
   const canvas = view.canvas,
     gl = view.renderer.getContext();
   const yieldFrame = () => canvas.turn?.() ?? new Promise((r) => requestAnimationFrame(r));
+  // [move, frame, pilot]. The order of the first draws settles how overlapping blood
+  // is layered, so add new frames at the end.
   const samples = [['melee.1',20],['blink',18],['blink.success',4],['blink.success',15],['blink.success',18],
     ['skill',28],['ranged.1',22],['heavy',23],['heavy',30],['skill',37],['intro',45],['liberation',52],['liberation',121],['outro',51],['intro',21],['liberation',75],['melee.1',1],['melee.1',9],['melee.1',16],['melee.3',1],['melee.3',2],['melee.3',8],['melee.3',27],['melee.4',11],['melee.4',17],['melee.4',24],['melee.5',53],['melee.5',56],['melee.5',109],['ranged.5',66],
     ['enhanced.1',28],['enhanced.2',32],['enhanced.3',35],['enhanced.4',42],['enhanced.5',33],['outro',46],['intro',25],['melee.1',22],['ranged.1',1],['ranged.1',8],['ranged.1',16],['ranged.3',1],['ranged.3',3],['ranged.3',9],['ranged.3',0],['ranged.3',39],['ranged.5',70],
@@ -32,7 +35,7 @@ export async function prime(view, data, instance, current, feedback) {
       // Exercise its mesh and vine materials before the first lift.
       const p = spec.projectile;
       let rock;
-      if (id === 'enhanced.2') {
+      if (moveDoes(id).throwsRock) {
         const [x, y, z] = p.origin;
         rock = rockAt({ start: { x, y, z }, end: { x: p.side, y, z: 2.6 } }, p, frame);
       }
@@ -43,7 +46,7 @@ export async function prime(view, data, instance, current, feedback) {
         actor: { ...state.actor, yaw: 0 },
         combat: {
           ...state.combat,
-          stance: id === 'heavy' ? 'ranged' : state.combat.stance,
+          stance: moveOf(id).primedStance ?? state.combat.stance,
           motion: {
             id,
             clip: clip.id,
@@ -62,7 +65,7 @@ export async function prime(view, data, instance, current, feedback) {
       feedback.blinkStrike = null;
       if (hitting) feedback.hits.set('A', frame);
       const q = sample(s, instance, data, new Set(feedback.hits.keys()));
-      if (id === 'blink.success' && frame === 18)
+      if (moveDoes(id).answers && hitting)
         q.blinkStrike = { tick: s.tick, body: s.enemies[0] };
       view.paint(q, (t) => sample(s, instance, data, new Set(), t - q.f), [], phase);
       return q;

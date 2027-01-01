@@ -1,22 +1,7 @@
+import { moveOf } from '/docs/ako/moves.js';
 import { assetPath } from '/common/document-resources.js';
 const title = { ako: '아코', sanhua: '산화', verina: '벨리나' };
-const moves = {
-  intro: '변주 스킬',
-  outro: '반주 스킬',
-  skill: '공명 스킬',
-  liberation: '공명 해방',
-  heavy: '강공격',
-  blink: '블러드 블링크',
-  'blink.success': '회피 성공',
-  'blink.expiry': '회피 종료',
-  counter: '회피 반격',
-};
-function move(id) {
-  if (!id) return '대기';
-  if (moves[id]) return moves[id];
-  const [kind, step] = id.split('.');
-  return moves[kind] ?? (kind === 'enhanced' ? '강화 ' : '') + '일반 공격 ' + step + '타';
-}
+const move = (id) => (id ? moveOf(id).name : '대기');
 const put = (el, text) => {
   if (el.textContent !== text) el.textContent = text;
 };
@@ -87,12 +72,12 @@ export function createHud(game) {
         e.type === 'strike'
           ? move(e.id) + ' 적중 · ' + e.target
           : {
-              hit: '피격',
-              'evade-contact': '회피 성공',
-              'blink-success': '회피 성공',
-              owner: '교대',
-              recharge: '회피 1회 회복',
-            }[e.type];
+            hit: '피격',
+            'evade-contact': '회피 성공',
+            'blink-success': '회피 성공',
+            owner: '교대',
+            recharge: '회피 1회 회복',
+          }[e.type];
       if (info) {
         put(message, info);
         until = s.tick + 30;
@@ -140,7 +125,8 @@ export function createHud(game) {
                           ? '아코 초상화로 교대'
                           : '아코로 교대 · 1'
     );
-    const follow = motion?.id === 'blink.success' && motion.frame >= 18 && motion.frame < 39;
+    const [from, until] = moveOf(motion?.id).replyWindow ?? [Infinity, 0];
+    const follow = motion?.frame >= from && motion.frame < until;
     put(
       extra,
       ako && !motion && s.evadeWindow === 'closed'
@@ -149,7 +135,7 @@ export function createHud(game) {
           ? '30F에 반격'
           : ako && !motion && (s.evadeFX || s.jumpAt != null)
             ? (game.classList.contains('touch') ? '공격 → ' : '클릭 → ') +
-              (s.evadeWindow === 'buffer' ? '반격 예약' : s.evadeFX ? '회피 반격' : '점프 공격')
+            (s.evadeWindow === 'buffer' ? '반격 예약' : s.evadeFX ? '회피 반격' : '점프 공격')
             : follow
               ? game.classList.contains('touch')
                 ? '공격 터치 → 3타'

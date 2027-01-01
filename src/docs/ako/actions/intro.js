@@ -61,4 +61,11 @@ export const intro = {
   splash: { sprite: 'BloodStepImpact', airborne: true },
   // where the lens stands from the pair
   lens: () => ({ side: -4.05, back: -1.65, height: 2.75 }),
+  // what it does in the live fight
+  moves: {
+    intro: {
+      name: '변주 스킬',
+      does: ['landsOnTarget', 'ownsLens'],
+    },
+  },
 };

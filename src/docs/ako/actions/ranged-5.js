@@ -55,4 +55,14 @@ export const rangedHit5 = {
   activeLift: 1.1,
   // how its blood flows
   flows: 'bomb',
+  // what it does in the live fight
+  moves: {
+    'ranged.5': {
+      name: '일반 공격 5타',
+      does: ['commanded', 'chains', 'steers', 'ranged', 'dropsBomb'],
+      restartsAt: 108,
+      handsPoseTo: 'ranged.1',
+      footRoom: [83, 102],
+    },
+  },
 };

@@ -45,4 +45,13 @@ export const enhancedHit5 = {
   strokes: 'thorns',
   // the flowers that open
   flowers: 'thicket',
+  // what it does in the live fight
+  moves: {
+    'enhanced.5': {
+      name: '강화 일반 공격 5타',
+      does: ['commanded', 'chains', 'steers', 'enhanced', 'endsEnhanced'],
+      pull: 0.118,
+      restartsAt: 66,
+    },
+  },
 };

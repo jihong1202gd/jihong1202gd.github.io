@@ -1,3 +1,4 @@
+import { moveDoes, moveOf } from '/docs/ako/moves.js';
 import { $ } from '/docs/ako/solo/ui.js';
 import { positionLabel, timeToContact, attackerName, challenger } from '/docs/ako/combat/blink-rules.js';
 
@@ -22,7 +23,7 @@ export function createPracticeHud(desk) {
         distance: e.distance,
       };
     }
-    if (e.type === 'strike' && e.id === 'blink.success' && desk.report && e.target === desk.report.id)
+    if (e.type === 'strike' && moveDoes(e.id).answers && desk.report && e.target === desk.report.id)
       desk.report.hit = s.tick - desk.report.start;
   }
   function trialStatus(s) {
@@ -51,8 +52,8 @@ export function createPracticeHud(desk) {
             : p?.frame >= 12
               ? '압축'
               : '포획');
-    } else if (p?.id === 'blink') status = '블링크 대기 · ' + p.frame + 'F';
-    else if (p?.id === 'blink.expiry') status = '대기 만료';
+    } else if (moveDoes(p?.id).waits) status = '블링크 대기 · ' + p.frame + 'F';
+    else if (moveDoes(p?.id).lapses) status = '대기 만료';
     desk.text('lesson-label', label);
     desk.text('lesson-status', status);
   }
@@ -63,7 +64,7 @@ export function createPracticeHud(desk) {
       const e = s.enemies.find((e) => e.id === t.id);
       return e?.direct || (e && Math.hypot(e.x - s.actor.x, e.z - s.actor.z) < 7);
     });
-    const waiting = motion?.id === 'blink';
+    const waiting = moveDoes(motion?.id).waits;
     const warning = wind.length > 0 || eta < Infinity;
     const urgent = (close || eta <= 45) && !waiting && active;
     let txt = !active
@@ -79,7 +80,7 @@ export function createPracticeHud(desk) {
             : '투사체 접근 중';
     desk.show(
       threat,
-      warning && !s.combat.resources.invulnerable && !s.pursuit && motion?.id !== 'blink.success'
+      warning && !s.combat.resources.invulnerable && !s.pursuit && !moveDoes(motion?.id).answers
     );
     desk.flag(threat, 'urgent', urgent);
     if (warning) desk.text('threat', txt);
@@ -90,23 +91,7 @@ export function createPracticeHud(desk) {
     desk.flag($('event'), 'good', good);
     desk.toastUntil = (desk.latest?.tick || 0) + frames;
   }
-  const labelMap = {
-    intro: '변주 스킬',
-    skill: '공명 스킬',
-    heavy: '강공격',
-    liberation: '공명 해방',
-    outro: '반주 스킬',
-    blink: '블러드 블링크',
-    'blink.expiry': '블링크 종료',
-    'blink.success': '자동 반격',
-  };
-  function move(id) {
-    if (labelMap[id]) return labelMap[id];
-    const [k, i] = id.split('.');
-    return k === 'counter'
-      ? '회피 반격'
-      : (k === 'enhanced' ? '강화 ' : '') + '일반 공격 ' + i + '타';
-  }
+  const move = (id) => moveOf(id).soloName ?? moveOf(id).name;
   const drops = [...document.querySelectorAll('.drops i')];
   const cueBar = $('chain'),
     opening = $('opening'),
@@ -116,8 +101,8 @@ export function createPracticeHud(desk) {
       prev = a?.id ?? s.link,
       id = s.pending?.id;
     const spec = desk.data.actions[prev],
-      follow = prev === 'blink.success';
-    const basic = /^(melee|ranged|enhanced|counter)\./.test(prev || '');
+      follow = moveDoes(prev).answers;
+    const basic = moveDoes(prev).chains;
     const restart = s.pending?.restartFrom;
     const length = restart == null ? spec?.cancel : s.pending.readyAt - restart;
     const limit = basic
@@ -177,7 +162,7 @@ export function createPracticeHud(desk) {
       s.enemies.reduce(
         (q, e) =>
           !q ||
-          Math.hypot(e.x - s.actor.x, e.z - s.actor.z) < Math.hypot(q.x - s.actor.x, q.z - s.actor.z)
+            Math.hypot(e.x - s.actor.x, e.z - s.actor.z) < Math.hypot(q.x - s.actor.x, q.z - s.actor.z)
             ? e
             : q,
         null
@@ -271,7 +256,7 @@ export function createPracticeHud(desk) {
           : s.evadeWindow === 'queued'
             ? '30F에 반격'
             : (touch ? '공격 터치 → ' : '클릭 → ') +
-              (s.evadeWindow === 'buffer' ? '반격 예약' : '회피 반격')
+            (s.evadeWindow === 'buffer' ? '반격 예약' : '회피 반격')
         : active && s.jumpAt != null
           ? touch
             ? '공격 터치 → 점프 공격'
@@ -284,7 +269,7 @@ export function createPracticeHud(desk) {
                   ? '아코 · 변주 스킬'
                   : '1 · 아코 변주 스킬'
                 : '적과 12m 이내에서 아코 변주 가능'
-            : motion?.id === 'blink'
+            : moveDoes(motion?.id).waits
               ? '이동하면 블링크 대기가 끝납니다.'
               : r.enhanced
                 ? '공격을 연속 입력해 강화 5타까지 이어 보세요.'
