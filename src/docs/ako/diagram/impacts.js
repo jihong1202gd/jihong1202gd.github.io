@@ -1,4 +1,4 @@
-import { actionOf, definitionOf } from '/docs/ako/actions.js';
+import { actionOf, definitionOf, traitsOf } from '/docs/ako/actions.js';
 import { ease, mix } from '/docs/ako/geometry.js';
 import { impactMarks, bombSpray, closingJets } from '/docs/ako/impact-model.js';
 
@@ -135,7 +135,7 @@ export function createImpacts(plan) {
     for (const [i, ray] of rays.entries()) {
       const [base, tip] = ray.map(plan.screen);
       let start = base;
-      if (kind === 'pressure' || actionOf(page) === 'intro')
+      if (kind === 'pressure' || traitsOf(actionOf(page)).entersField)
         start = [mix(x, base[0], 0.35), mix(y, base[1], 0.35)];
       const width = kind === 'pressure' ? Math.max(2.6, span * 0.105) : Math.max(1.4, span * 0.07);
       plan.streak(start, tip, width, i % 3 === 0 ? plan.fxInk : plan.fxRose, true);
@@ -197,7 +197,7 @@ export function createImpacts(plan) {
           drawPetals(mark, age, sourcePage);
           break;
         case 'geyser':
-          if (actionOf(sourcePage) === 'melee.5') drawGeyserJets(event, state.form);
+          if (traitsOf(actionOf(sourcePage)).erupts) drawGeyserJets(event, state.form);
           else if (event.burstRadius) {
             const jets = bombSpray(event);
             plan.ctx.globalAlpha = 1 - ease((age - 0.67) / 0.33);

@@ -1,9 +1,10 @@
+import { ease } from '/docs/ako/actions/ease.js';
 import { held } from '/docs/ako/actions/material.js';
 
 export const counter = {
   id: 'counter',
   sheet: 15,
-  traits: ['blink', 'leavesBlade', 'usesStudio', 'mergesEvents', 'cutsFollowMode', 'hasNoNext'],
+  traits: ['blink', 'leavesBlade', 'usesStudio', 'mergesEvents', 'cutsFollowMode', 'hasNoNext', 'keepsHeight', 'answersBlow'],
   // body clips, and the source frames they cover
   takes: [{ "label": "성공 타격", "first": 0, "last": 39, "origin": 0, "fps": 60, "clip": 4 }, { "label": "미입력 복귀", "first": 39, "last": 107, "origin": 0, "fps": 60, "clip": 4 }],
   // [strength, x, y] of the kick in the lens on contact
@@ -14,6 +15,7 @@ export const counter = {
       : [0.45, 0.84, 0.26]),
   // when blood gathers into a weapon and when it scatters
   material: {
+    thrown: (s, { release }) => held(s.f, [release - 10, release], null, 'counter'),
     blade: (s) => held(s.f, [24, 30], [59, 66]),
   },
   // the top view
@@ -40,4 +42,22 @@ export const counter = {
     if (f !== p.attacks[0].frame) return;
     emit('pressure', position(counter.focus, counter.focus.y), 1.7);
   },
+  // the simple body that stands in for her model
+  stand: {
+    pose: ({ f, mode }, pose, { poses, blend }) => {
+      if (mode.follow === 'melee' && f >= 24)
+        return blend(poses.dragSword, poses.risingBlade, ease((f - 44) / 7));
+      if (mode.follow === 'ranged' && f >= 24)
+        return blend(poses.pitchReady, poses.pitch, ease((f - 51) / 12));
+      if (f >= 39) return f < 64 ? poses.blow : f < 99 ? poses.adjust : poses.service;
+      return blend(poses.charge, poses.lookHand, ease((f - 12) / 6));
+    },
+    winks: [102, 111],
+    sword: { shown: ({ f, mode }) => mode.follow === 'melee' && f >= 24 },
+  },
+  // which of the clips plays
+  chooseTake: ({ f }) => (f > 39 ? 1 : 0),
+  // the frame of the clip to show
+  clipAt: ({ f, mode }, take) =>
+    f > 39 ? 39 + ((f - 39) * (take.last - 39)) / (mode.end - 39) : f,
 };

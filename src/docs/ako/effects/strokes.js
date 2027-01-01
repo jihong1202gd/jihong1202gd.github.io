@@ -8,10 +8,9 @@ export const tint = 0xd85677;
 const up = new THREE.Vector3(0, 1, 0);
 const vec = (point, y) => new THREE.Vector3(point.x, y, point.z);
 
-// The lines that each action adds to the reach of its attack. The sheet and the
-// live fight read the same table, so a new action only needs an entry here.
+// Lines that add to the reach of an attack. An action names the ones it draws.
 export const strokes = {
-  resonance(fx, state) {
+  release(fx, state) {
     const { f, actor } = state;
     if (f !== 26) return;
     const source = at(actor, 0, 1.42, 0.62);
@@ -19,7 +18,7 @@ export const strokes = {
     fx.show(fx.glimmer, source, [0.09, 0.09, 0.1], 0.95);
     fx.path(0, [source, at(actor, 0, 1.42, 1.02)], 0.9, 0xfa658e);
   },
-  stance(fx, state) {
+  heart(fx, state) {
     const { f, actor } = state;
     if (f < 20 || f >= 30) return;
     const t = ease((f - 20) / 10);
@@ -35,7 +34,7 @@ export const strokes = {
       0.92 * (1 - t)
     );
   },
-  'melee.1'(fx, state) {
+  slam(fx, state) {
     const { p, f, actor, form } = state;
     const strike = p.attacks[0].frame;
     const age = f - strike;
@@ -50,7 +49,7 @@ export const strokes = {
       fx.path(0, [from, to], strength);
     }
   },
-  'melee.4'(fx, state, { rig }) {
+  whip(fx, state, { rig }) {
     const { p, f, actor, target } = state;
     if (f <= 4 || f >= 42) return;
     const { reverse, progress } = whipPhase(f, p.attacks[0].ticks);
@@ -86,7 +85,7 @@ export const strokes = {
       fx.path(1 + index, tail, 0.76 * (1 - fade), tint);
     }
   },
-  'enhanced.12'(fx, state, { rig, frameAt, volumeOnly }) {
+  claws(fx, state, { rig, frameAt, volumeOnly }) {
     if (volumeOnly) return;
     const { p, f, actor } = state;
     const hit = p.attacks[0].frame;
@@ -139,7 +138,7 @@ export const strokes = {
       );
     }
   },
-  'enhanced.34'(fx, state, { frameAt, volumeOnly }) {
+  drill(fx, state, { frameAt, volumeOnly }) {
     if (volumeOnly) return;
     const { p, f, actor, form, mode } = state;
     if (!state.attack && f > 6 && frameAt) {
@@ -212,7 +211,7 @@ export const strokes = {
       }
     }
   },
-  'enhanced.5'(fx, state, { volumeOnly }) {
+  thorns(fx, state, { volumeOnly }) {
     if (volumeOnly) return;
     const { p, f, actor } = state;
     if (f < p.cuts[0] || f >= 48) return;
@@ -237,7 +236,7 @@ export const strokes = {
       fx.path(j, stem, 0.69 * (1 - ease((f - 34) / 14)));
     }
   },
-  outro(fx, state, { rig }) {
+  farewell(fx, state, { rig }) {
     const { p, f, actor } = state;
     if (f < p.cuts[1] || f >= p.cuts[3]) return;
     for (let j = 0; j < 3; j++) {
@@ -250,7 +249,7 @@ export const strokes = {
       fx.path(j, points, 0.62 * mix(0.28, 1, ease((f - p.cuts[1]) / (p.cuts[2] - p.cuts[1]))));
     }
   },
-  liberation(fx, state, { rig }) {
+  candles(fx, state, { rig }) {
     const { f, actor } = state;
     if (f < 40 || f >= 150) return;
     const origin = { ...actor, yaw: rig.ako.root.rotation.y };

@@ -3,7 +3,7 @@ import { held, mark, swordId } from '/docs/ako/actions/material.js';
 export const resonance = {
   id: 'resonance',
   sheet: 19,
-  traits: ['shootsBlood', 'flashesMuzzle', 'strongFlow', 'framesAction', 'midRange', 'warmsThirdCut', 'usesStudio'],
+  traits: ['shootsBlood', 'flashesMuzzle', 'strongFlow', 'framesAction', 'midRange', 'warmsThirdCut', 'usesStudio', 'keepsHeight', 'hidesTrails', 'firesBeam'],
   // metres to the first opponent at the start
   distance: 4,
   // how the action camera places the pair
@@ -14,6 +14,7 @@ export const resonance = {
   recoil: () => [0.38, 0.52, 0.13],
   // when blood gathers into a weapon and when it scatters
   material: {
+    pressure: (s) => held(s.f, [0, 10]),
     heart: (s) => held(s.f, [0, 8], [20, 26]),
     residue: () => [mark('BloodHeart', swordId, 23, 9, 'palms', 0.25)],
   },
@@ -45,4 +46,17 @@ export const resonance = {
   },
   // true once it has earned a blood drop
   earnsDrop: (s) => s.contact.current.size > 0 || s.contact.past.size > 0,
+  // the heart of blood
+  heart: {
+    shown: ({ f }) => f < 26,
+    place: (state, { palms, ahead }) => ({ anchor: palms.addScaledVector(ahead, 0.14) }),
+  },
+  // where the lens stands from the pair
+  lens: () => ({ side: -4.55, back: -2.4, height: 2.5 }),
+  // last frame she follows the target
+  turnsUntil: (p) => p.attacks[0].swap,
+  // the lines it adds to the reach of its attack
+  strokes: 'release',
+  // how its blood flows
+  flows: 'pressure',
 };

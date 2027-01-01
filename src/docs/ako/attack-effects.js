@@ -210,7 +210,7 @@ export class AttackEffects {
     const { p, f, mode } = state;
     const windows = traitsOf(p.actionId).trailsSword
       ? meleeWindows(p.page, p.attacks[0])
-      : p.move === 'blinkSuccess' && mode.follow === 'melee'
+      : traitsOf(p.actionId).answersBlow && mode.follow === 'melee'
         ? [[44, 51, 7]]
         : [];
     for (const [i, [start, end, fade, , memory]] of windows.entries()) {
@@ -256,7 +256,7 @@ export class AttackEffects {
         kind = 'cube';
       }
     }
-    if (p.move === 'shot' && form?.active && form.launch && f < attack.frame + 8) {
+    if (traitsOf(p.actionId).shoots && form?.active && form.launch && f < attack.frame + 8) {
       const muzzle = position(form.launch, form.caster.y + definitionOf(p.actionId).wrist[1]);
       const tip = position(form.center, form.altitude);
       const tail = muzzle.clone().lerp(tip, ease((f - attack.frame) / 8) * 0.58);
@@ -272,7 +272,7 @@ export class AttackEffects {
       }
     }
     this.swordTrails(state, rig, frameAt);
-    strokes[p.actionId]?.(this, state, { rig, frameAt, volumeOnly: display?.volumeOnly });
+    strokes[definitionOf(p.actionId).strokes]?.(this, state, { rig, frameAt, volumeOnly: display?.volumeOnly });
     const { counter } = state;
     if (counter) {
       const { part, focus, projectile } = counter;

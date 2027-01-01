@@ -1,4 +1,4 @@
-import { actionOf } from '/docs/ako/actions.js';
+import { actionOf, definitionOf, traitsOf } from '/docs/ako/actions.js';
 import * as T from '/docs/ako/assets/vendor/three.module.min.js';
 import { clamp, ease } from '/docs/ako/geometry.js';
 
@@ -229,13 +229,13 @@ function pitchRecovery(kit, fx, s) {
       const point =
         j < 2
           ? mouth
-              .clone()
-              .addScaledVector(fx.cameraRight, -(0.09 + k * 0.35))
-              .addScaledVector(up, 0.34 * k)
+            .clone()
+            .addScaledVector(fx.cameraRight, -(0.09 + k * 0.35))
+            .addScaledVector(up, 0.34 * k)
           : actorPoint
-              .clone()
-              .addScaledVector(fx.cameraRight, j % 2 ? 0.38 : -0.36)
-              .addScaledVector(up, 0.23 + 1.39 * k);
+            .clone()
+            .addScaledVector(fx.cameraRight, j % 2 ? 0.38 : -0.36)
+            .addScaledVector(up, 0.23 + 1.39 * k);
       const size = j < 2 ? 0.22 + 0.33 * k : 0.33;
       fx.particles.put(
         'mist',
@@ -351,25 +351,17 @@ function bomb(kit, fx, s) {
   }
 }
 
+const flows = {
+  pressure,
+  heart: gatherHeart,
+  drips: heartDrips,
+  orb: (kit, fx, s) => (s.ranged ? pitchCharge : pitchRecovery)(kit, fx, s),
+  bomb,
+};
+
 export function paintRange(kit, fx, s, impacts, frameAt) {
   for (const event of impacts) {
-    if (actionOf(event.sourcePage) === 'intro' && event.kind === 'splash') step(kit, fx, event);
+    if (traitsOf(actionOf(event.sourcePage)).entersField && event.kind === 'splash') step(kit, fx, event);
   }
-  switch (s.p.actionId) {
-    case 'resonance':
-      pressure(kit, fx, s);
-      break;
-    case 'stance':
-      gatherHeart(kit, fx, s);
-      break;
-    case 'ranged.12':
-      heartDrips(kit, fx, s);
-      break;
-    case 'ranged.34':
-      s.ranged ? pitchCharge(kit, fx, s) : pitchRecovery(kit, fx, s);
-      break;
-    case 'ranged.5':
-      bomb(kit, fx, s);
-      break;
-  }
+  flows[definitionOf(s.p.actionId).flows]?.(kit, fx, s);
 }

@@ -1,9 +1,10 @@
+import { ease, mix } from '/docs/ako/actions/ease.js';
 import { held } from '/docs/ako/actions/material.js';
 
 export const meleeHit5 = {
   id: 'melee.5',
   sheet: 25,
-  traits: ['melee', 'finisher', 'swingsSword', 'leavesBlade', 'trailsSword', 'shattersFloor', 'inheritsTrail', 'glintsAlongCut', 'framesAction', 'closeRange', 'sideLens', 'drawsOwnVolume', 'rigDrawsBlade', 'warmsThirdCut'],
+  traits: ['melee', 'finisher', 'swingsSword', 'leavesBlade', 'trailsSword', 'shattersFloor', 'inheritsTrail', 'glintsAlongCut', 'framesAction', 'closeRange', 'sideLens', 'drawsOwnVolume', 'rigDrawsBlade', 'warmsThirdCut', 'usesStrikeForms', 'erupts', 'cutsThrice'],
   firstHit: 5,
   // metres to the first opponent at the start
   distance: 0.96,
@@ -36,6 +37,7 @@ export const meleeHit5 = {
   },
   // the top view
   diagram: {
+    trailWidth: ({ form }, trails) => (trails < 5 && form?.latest === 51 ? 0.31 : undefined),
     sword: [1.91, 0.52],
     captions: [[0, '혈검 준비'], [27, '첫 타격'], [30, '혈검 되돌림'], [33, '두 번째 타격'], [36, '막타 준비'], [51, '막타·간헐천'], [60, '정돈·복귀']],
     scale: 32,
@@ -53,4 +55,35 @@ export const meleeHit5 = {
     const center = at(actor, finishing ? 0.03 : -0.21, 0.08, finishing ? 1.24 : 0.78);
     emit(finishing ? 'geyser' : 'splash', center, finishing ? 2.4 : 0.74);
   },
+  // the simple body that stands in for her model
+  stand: {
+    pose: ({ f }, pose, { poses, blend }) => {
+      if (f >= 60) return pose;
+      // Two short cycles and a longer third wind-up follow the timed impacts.
+      const hit = f <= 29 ? 27 : f <= 42 ? 33 : 51;
+      const lead = hit === 51 ? 8 : 3;
+      const slash =
+        f <= hit ? ease((f - hit + lead) / lead) : 1 - ease((f - hit) / (hit === 51 ? 9 : 3));
+      return blend(poses.heavyReady, poses.heavyDrop, slash);
+    },
+    sword: {
+      shown: ({ f }) => f < 60,
+      growth: (f) => 0.25 + 0.75 * ease(f / 9),
+      length: 1.46,
+      // [aside, up] of the blade from the hand
+      aim: (f, hand) => [-0.28, mix(0.72, -0.9, ease((1.86 - hand[1]) / 1.2))],
+    },
+  },
+  // [before, after] each hit, the frames its blade is traced
+  traced: (hit) => [hit === 2 ? 8 : 3, 0],
+  // ground debris: the frames the blade touches the floor, the size there, and whether it waits for the third cut
+  debris: { frames: (attack) => attack.ticks, sizes: [0.79, 0.79, 1.08] },
+  // size of the burst on contact
+  hitSize: (tick) => (tick < 51 ? 0.64 : 1),
+  // [frame, size] of each splash off the blade
+  splashes: (attack) => attack.ticks.map((t, i) => [t, i === 2 ? 1.18 : 0.81]),
+  // blood streaming into the sword hand
+  gathers: { from: 0, until: 10, flow: [0, 10], size: 0.66 },
+  // room for the sword above her head
+  overhead: { anchorY: 0.659, nearScale: 1.43 },
 };

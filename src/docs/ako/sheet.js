@@ -1,5 +1,5 @@
 import { only } from '/common/ports.js';
-import { actionOf, chapterOf, traitsOf } from '/docs/ako/actions.js';
+import { actionOf, chapterOf, definitionOf, traitsOf } from '/docs/ako/actions.js';
 import { assetPath } from '/common/document-resources.js';
 import { gateFeedback } from '/common/gate-feedback.js';
 import { StoryboardBuffer } from '/docs/ako/runtime/storyboard-buffer.js';
@@ -339,7 +339,7 @@ export function mountStoryboard(root, initialPage, shared, go, services = {}) {
   Object.assign(sheet, { presenter });
   function addTabs() {
     tabs.replaceChildren();
-    const cycle = ui.p.move === 'cycle';
+    const cycle = traitsOf(ui.p.actionId).playsCycle;
     const single = traitsOf(ui.p.actionId).playsOnce;
     tabs.setAttribute('role', single ? 'group' : 'tablist');
     tabs.setAttribute(
@@ -356,15 +356,15 @@ export function mountStoryboard(root, initialPage, shared, go, services = {}) {
     }
     const options = cycle
       ? cycleKinds
-      : ui.p.actionId === 'wait'
+      : traitsOf(ui.p.actionId).waitsForBlow
         ? ui.modes.filter((mode) => mode.swap === undefined)
         : ui.modes;
     for (const { id, title } of options) {
       const label =
-        ui.p.actionId === 'expiry'
+        traitsOf(ui.p.actionId).lapses
           ? sheet.blinkComparisonCopy.expiry[id === 'branchA' ? 0 : 1].title
           : single
-            ? (ui.p.actionId === 'liberation' ? '컷신' : '교대 후 발동') + ' 첫 프레임으로'
+            ? definitionOf(ui.p.actionId).copy.restart + ' 첫 프레임으로'
             : title;
       const button = make('button', single ? 'mode-reset' : '', label);
       identify(button, (cycle ? 'cycle-kind-' : 'mode-') + id);
@@ -378,7 +378,7 @@ export function mountStoryboard(root, initialPage, shared, go, services = {}) {
       });
       tabs.append(button);
     }
-    if (ui.p.actionId === 'counter') sheet.buildBlinkSuccessRows();
+    if (traitsOf(ui.p.actionId).answersBlow) sheet.buildBlinkSuccessRows();
   }
   if (sheet.fortePanel) {
     listen(document.querySelector('[data-open-rotation]'), 'click', (event) => {
@@ -406,13 +406,14 @@ export function mountStoryboard(root, initialPage, shared, go, services = {}) {
       return;
     }
     const action = actionOf(page),
-      chapter = chapterOf(action);
+      chapter = chapterOf(action),
+      { copy = {} } = definitionOf(action);
     scene = source.actions.scene(page, { stance: cycleKind, path: blinkAttackPath.value });
     const initialIndex = traitsOf(action).branchesOnWait ? shared.blinkBranch : 0;
-    const defaultId = action === 'rotation' ? 'rotation' : (scene.modes[initialIndex] ?? scene.modes[0]).id;
+    const defaultId = traitsOf(action).playsCycle ? 'rotation' : (scene.modes[initialIndex] ?? scene.modes[0]).id;
     const initial = scene.modes.find((mode) => mode.id === preferredMode)?.id ?? defaultId;
     ui.selectMode(scene, initial, { lead: shared.blinkBranch, frame: targetFrame, match });
-    $('blinkAttackControl').hidden = action !== 'wait';
+    $('blinkAttackControl').hidden = !traitsOf(action).waitsForBlow;
     $('blinkHostileLegend').hidden = !traitsOf(action).blink;
     $('intentView').scrollTop = 0;
     diagram.setPage(page);
@@ -422,33 +423,28 @@ export function mountStoryboard(root, initialPage, shared, go, services = {}) {
     query('.doc-header span').textContent =
       chapter.header + ' · ' + displayPage;
     query('.kicker').textContent =
-      action === 'rotation'
+      traitsOf(action).playsCycle
         ? '한 번의 출전 사이클 · ' +
         cycleKinds.find((kind) => kind.id === cycleKind).title +
         ' 모드'
         : chapter.kicker;
-    query('.zone-action').textContent = action === 'wait' ? '선행 구간' : '액션 통제 구간';
-    query('.zone-performance').textContent = action === 'wait' ? '무적 연기 구간' : '캐릭터 연기 구간';
+    query('.zone-action').textContent = copy.action ?? '액션 통제 구간';
+    query('.zone-performance').textContent = copy.performance ?? '캐릭터 연기 구간';
     for (const swatch of ['.hit-swatch', '.hit-dot'])
       query('.legend ' + swatch).parentElement.hidden =
-        (chapter.part !== '4' && !traitsOf(action).mergesEvents) || action === 'liberation';
+        (chapter.part !== '4' && !traitsOf(action).mergesEvents) || traitsOf(action).isCutscene;
     if (branchNavigation) {
       branchNavigation.replaceChildren();
       branchNavigation.hidden = false;
       const paths =
-        action === 'wait'
-          ? [
-            [15, '공격이 닿으면 성공 · 16쪽 →'],
-            [16, '72f까지 닿지 않으면 만료 · 17쪽 →'],
-          ]
-          : [[14, '대기 연기 · 15쪽 →']];
+        copy.paths ?? [[14, '대기 연기 · 15쪽 →']];
       for (const [destination, label] of paths) {
         const button = make('button', 'expiry-link', label);
         button.type = 'button';
         button.dataset.destination = destination;
         if (destination === 16) identify(button, 'expiryLink');
         button.addEventListener('click', () => {
-          if (action === 'wait') {
+          if (traitsOf(action).waitsForBlow) {
             shared.blinkBranch = ui.mode.branch;
             shared.blinkFocusPage = destination;
           }
@@ -463,9 +459,9 @@ export function mountStoryboard(root, initialPage, shared, go, services = {}) {
       identify(frozen, 'frozenLegend');
       query('.legend').append(frozen);
     }
-    frozen.hidden = action !== 'liberation';
+    frozen.hidden = !traitsOf(action).isCutscene;
     query('.doc-footer span').textContent =
-      displayPage + ' / 34 · ' + (action === 'rotation' ? 'CHARACTER PROPOSAL' : 'ACTION SPECIFICATION');
+      displayPage + ' / 34 · ' + (copy.footer ?? 'ACTION SPECIFICATION');
     query('h1').textContent = ui.p.title;
     $('storyboard').setAttribute('aria-label', ui.p.title);
     let bombLegend = $('bombLegend');
@@ -475,12 +471,11 @@ export function mountStoryboard(root, initialPage, shared, go, services = {}) {
       bombLegend.append(make('i', 'bomb-swatch'), document.createTextNode('혈액구'));
       query('.legend .hit-swatch').parentElement.before(bombLegend);
     }
-    bombLegend.hidden = action !== 'ranged.5';
+    bombLegend.hidden = !traitsOf(action).lobsBomb;
     const release = query('.legend .aim-line').parentElement;
     query('.legend .next-dot').parentElement.hidden = traitsOf(action).hasNoNext;
     release.hidden =
-      ['outro', 'heading', 'blinkWait', 'blinkExpiry', 'liberation'].includes(ui.p.move) ||
-      action === 'enhanced.5';
+      traitsOf(action).hidesAim;
     surface.resetActors();
     if (!traitsOf(action).cutsFollowMode) sheet.addFigures();
     sheet.addIntent();
@@ -506,13 +501,13 @@ export function mountStoryboard(root, initialPage, shared, go, services = {}) {
   function syncMode(focus) {
     sheet.firstPanel = undefined;
     const id = ui.mode.id;
-    if (ui.p.actionId === 'counter') successLeadBranch = shared.blinkBranch;
+    if (traitsOf(ui.p.actionId).answersBlow) successLeadBranch = shared.blinkBranch;
     if (ui.mode.branch !== undefined) {
       carryBranch = ui.mode.branch;
-      if (focus && ui.p.actionId === 'wait') shared.blinkBranch = carryBranch;
+      if (focus && traitsOf(ui.p.actionId).waitsForBlow) shared.blinkBranch = carryBranch;
     }
-    const cycle = ui.p.move === 'cycle';
-    const selectedId = ui.p.actionId === 'wait' ? id.replace(/^swap/, '') : id;
+    const cycle = traitsOf(ui.p.actionId).playsCycle;
+    const selectedId = traitsOf(ui.p.actionId).waitsForBlow ? id.replace(/^swap/, '') : id;
     const selectedTab = cycle ? 'cycle-kind-' + cycleKind : 'mode-' + selectedId;
     if (traitsOf(ui.p.actionId).branchesOnWait) sheet.updateBlinkComparison();
     for (const button of tabs.children) {
@@ -653,7 +648,7 @@ export function mountStoryboard(root, initialPage, shared, go, services = {}) {
       if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
       event.preventDefault();
       const direction = event.key === 'ArrowLeft' ? -1 : 1;
-      if (ui.p.move === 'cycle') {
+      if (traitsOf(ui.p.actionId).playsCycle) {
         const next =
           direction < 0 ? event.target.previousElementSibling : event.target.nextElementSibling;
         if (next) {
@@ -732,9 +727,9 @@ export function mountStoryboard(root, initialPage, shared, go, services = {}) {
             : branch;
       setPage(initialPage, false, choice);
     }
-    if (ui.p.actionId === 'counter' && shared.blinkBranch !== successLeadBranch)
+    if (traitsOf(ui.p.actionId).answersBlow && shared.blinkBranch !== successLeadBranch)
       setMode(ui.mode.id, false, false);
-    if (ui.p.actionId === 'expiry' && shared.blinkBranch !== carryBranch) {
+    if (traitsOf(ui.p.actionId).lapses && shared.blinkBranch !== carryBranch) {
       carryBranch = shared.blinkBranch;
       setPage(16);
     }

@@ -4,7 +4,7 @@ import { mark } from '/docs/ako/actions/material.js';
 export const enhancedHit12 = {
   id: 'enhanced.12',
   sheet: 30,
-  traits: ['enhanced', 'heavyForms', 'framesAction', 'midRange', 'sideLens', 'warmsThirdCut', 'usesStudio'],
+  traits: ['enhanced', 'heavyForms', 'framesAction', 'midRange', 'sideLens', 'warmsThirdCut', 'usesStudio', 'hidesMist', 'hurlsBoulder'],
   firstHit: 1,
   // metres to the first opponent at the start
   distance: 5.05,
@@ -53,4 +53,22 @@ export const enhancedHit12 = {
   // marks that stay while it lasts
   lingering: ({ p, f, actor }, { at, event }) =>
     f < p.cuts[2] ? [event('mist', at(actor, 0, 0.1, 0.04), 2.04, ease(f / 12) * 0.37 + 0.09)] : [],
+  // the simple body that stands in for her model
+  stand: {
+    pose: ({ p, f, mode }, pose, { poses, blend, throwing }) => {
+      const [claw, toss] = p.attacks;
+      if (f < claw.cancel) return blend(poses.overhead, poses.claw, ease((f - claw.frame + 7) / 7));
+      return mode.n > 1 ? throwing(f, claw, toss) : pose;
+    },
+    // how far the throwing arm leaves the plain elbow
+    throwArm: ({ p, f, mode }) => {
+      const [claw, toss] = p.attacks;
+      if (f < claw.cancel || mode.n <= 1) return 0;
+      return ease((f - claw.cancel) / 8) * (1 - ease((f - toss.cancel) / (mode.end - toss.cancel)));
+    },
+  },
+  // which of the clips plays
+  chooseTake: ({ mode }) => (mode.n === 2 ? 0 : 1),
+  // the lines it adds to the reach of its attack
+  strokes: 'claws',
 };

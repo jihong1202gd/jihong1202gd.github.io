@@ -1,5 +1,5 @@
 import { definitionOf } from '/docs/ako/actions.js';
-import { incomingRanged, held } from '/docs/ako/actions/material.js';
+import { held } from '/docs/ako/actions/material.js';
 // One material can outlive a view, a mesh and a shape. These are visual cues
 // in local action frames; the combat rules remain the sole source of hits.
 export const bladeSize = 0.6126542901234567;
@@ -29,11 +29,8 @@ export class MaterialLifecycle {
 function orbit(s, { slot = 0 }) {
   const id = 'orbit-' + slot;
   const f = s.f;
-  if (s.p.actionId === 'stance')
-    return incomingRanged(s) ? held(f, null, [0, 13], id) : held(f, [30, 40], null, id);
-  if (s.p.actionId === 'ranged.5')
-    return f < 7 ? held(f, null, [0, 7], id) : held(f, [s.mode.end - 10, s.mode.end], null, id);
-  const first = s.p.actionId === 'ranged.12' ? 0 : 2;
+  const { orbit: own, firstSlot: first = 2 } = definitionOf(s.p.actionId).material ?? {};
+  if (own) return own(s, id);
   const attack = s.p.attacks.slice(0, s.mode.n === 2 ? 2 : 1)[slot - first];
   const returning = attack && f >= attack.cancel;
   const draining =
@@ -66,21 +63,19 @@ const shapes = {
   BloodWhip: (s) => held(s.f, [4, 13], s.motionEnd === 30 ? [27, 30] : [31, 42]),
   BloodOrbIdle: orbit,
   BloodOrbThrown: (s, props) =>
-    s.p.actionId === 'counter'
-      ? held(s.f, [props.release - 10, props.release], null, 'counter')
-      : orbit(s, props),
-  BloodOrbPressure: (s, props) => (s.p.actionId === 'resonance' ? held(s.f, [0, 10]) : orbit(s, props)),
+    definitionOf(s.p.actionId).material?.thrown?.(s, props) ?? orbit(s, props),
+  BloodOrbPressure: (s, props) =>
+    definitionOf(s.p.actionId).material?.pressure?.(s, props) ?? orbit(s, props),
   BloodOrbBomb: (s) => held(s.f, [0, 8], [66, 70], 'orbit-combined'),
   BloodClaws: (s, { index }) => held(s.f, [5, 18], [30, 36], 'paw-' + index),
   ThornTether: (s, { release }) => held(s.f, [36, 43], [release, release + 5], 'tether'),
   BloodDrill: (s) => held(s.f, [9, 29], [40, 50], 'drill'),
   DrillSpiral: (s) => held(s.f, [12, 30], [40, 50], 'helix'),
-  RoseThornSpiral: (s) =>
-    s.p.actionId === 'outro' ? held(s.f, [15, 23], [51, 59], 'stem') : held(s.f, [0, 9], [29, 34], 'stem'),
+  RoseThornSpiral: (s) => definitionOf(s.p.actionId).material.stem(s),
   BloodRose: (s, { index, start }) =>
     index == null
       ? held(s.f, [56, 61], [62, 66], 'flower')
-      : held(s.f, [start, start + 5], s.p.actionId === 'outro' ? [53, 59] : [30, 34], 'bud-' + index),
+      : held(s.f, [start, start + 5], definitionOf(s.p.actionId).material.budsFall, 'bud-' + index),
 };
 
 export class BloodActionCatalog {

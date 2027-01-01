@@ -133,32 +133,32 @@ function mirrorPose([left, right, pitch, knee]) {
 }
 function rangedPose(state, fallback) {
   const { p, ranged, f, mode } = state;
-  const gun = p.move === 'shot';
-  const ready = gun ? poses.shotReady : poses.pitchReady;
-  const release = gun ? poses.shotRight : poses.pitch;
+  const { arm } = definitionOf(p.actionId).stand;
+  const ready = poses[arm.ready];
+  const release = poses[arm.release];
   if (!ranged) {
     const last = p.attacks[mode.n - 1];
-    const end = gun && mode.soloEnd ? mode.soloEnd : last.cancel;
+    const end = (definitionOf(p.actionId).handRestsAlone && mode.soloEnd) || last.cancel;
     const previous = mode.n === 2 ? mirrorPose(release) : release;
     return interpolate(previous, fallback, ease((f - end) / 6));
   }
   const { attack, start, end, hand } = ranged;
   const from = hand === 'left' ? mirrorPose(ready) : ready;
   const to = hand === 'left' ? mirrorPose(release) : release;
-  if (gun && hand === 'left') to[3] = -0.33;
+  if (arm.leftKnee && hand === 'left') to[3] = arm.leftKnee;
   if (f < start + 7) {
     return interpolate(start ? release : poses.idle, from, ease((f - start) / 7));
   }
-  const swing = gun ? 7 : 12;
-  if (f <= attack.frame) return interpolate(from, to, ease((f - attack.frame + swing) / swing));
-  const settle = gun ? 0.55 : 0.82;
+  if (f <= attack.frame) return interpolate(from, to, ease((f - attack.frame + arm.swing) / arm.swing));
   return interpolate(
     to,
     poses.recover,
-    settle * ease((f - attack.frame - 2) / (end - attack.frame - 2))
+    arm.settle * ease((f - attack.frame - 2) / (end - attack.frame - 2))
   );
 }
 // Display proportions estimated from the storyboard cuts, in metres.
+
+const during = (range, f) => range !== undefined && f >= range[0] && f < range[1];
 
 // The simple body that stands in for the rig, and the poses the top view reads.
 export class ProxyActor {
@@ -168,7 +168,7 @@ export class ProxyActor {
   diagramBladePoint(page, [x, y]) {
     const { weapon } = this.view;
     const [length, width] = definitionOf(actionOf(page)).diagram?.sword ?? [1.19, 0.22];
-    const growth = actionOf(page) === 'expiry' ? weapon.scale.y : (this.diagramGrowth ?? 1);
+    const growth = this.diagramGrowth ?? 1;
     return weapon.localToWorld(
       new THREE.Vector3(
         (x * width * growth) / (0.22 * weapon.scale.x),
@@ -277,7 +277,7 @@ export class ProxyActor {
         if (start && end) pose.parasol = [world(start), world(end)];
       }
     }
-    if (state.p.actionId === 'liberation' && drawn.lamp) {
+    if (drawn.lamp) {
       const { center, wicks, span } = drawn.lamp;
       pose.tray = {
         rim: Array.from({ length: 20 }, (_, i) => {
@@ -321,7 +321,7 @@ export class ProxyActor {
     if (weapon.visible && this.diagramGrowth !== 0) {
       const outlinePoint = (point) => this.diagramBladePoint(page, point);
       blade = { perimeter: swordOutline.map(outlinePoint), ridge: swordRidge.map(outlinePoint) };
-    } else if (actionOf(page) === 'melee.4' && this.transferScale > 0) {
+    } else if (this.transferScale > 0) {
       const hand = arms[1].hand;
       const point = ([x, y]) =>
         local(
@@ -415,7 +415,7 @@ export class ProxyActor {
       }
       m.opacity = base.opacity * fade;
     }
-    if (p.move === 'beam') {
+    if (traitsOf(p.actionId).firesBeam) {
       const body = this.view.ako;
       body.root.position.set(actor.x, actor.y, actor.z);
       body.root.rotation.set(0, actor.yaw, 0);
@@ -427,6 +427,7 @@ export class ProxyActor {
       this.view.akoRing.material.opacity = state.swapped ? 0.48 : 0.9;
       this.view.prop.visible = false;
       this.view.weapon.visible = false;
+      this.transferScale = 0;
       return;
     }
     const index =
@@ -439,89 +440,13 @@ export class ProxyActor {
     const a = poses[p.poses[index]],
       previous = poses[p.poses[priorIndex]];
     let pose = interpolate(previous, a, ease((phaseFrame - p.cuts[index] + 4) / 7));
-    if (mode.branch !== undefined) {
-      const base = poses[p.poses[mode.branch]];
-      if (p.move === 'blinkWait') pose = interpolate(poses.idle, base, ease((state.f - 28) / 7));
-      else
-        pose = interpolate(
-          state.f < 35 ? poses.charge : base,
-          state.f < 35 ? base : poses.idle,
-          state.f < 35 ? 0 : ease((state.f - 70) / 20)
-        );
-    }
-    if (p.actionId === 'melee.1' && state.f >= p.attacks[0].frame - 3 && state.f < p.cuts[2]) {
-      const hit = p.attacks[0].frame;
-      pose = interpolate(poses.overhead, poses.slam, ease((state.f - hit + 3) / 3));
-    }
-    if (p.move === 'whip' && state.f >= p.attacks[0].frame - 7 && state.f < p.cuts[3]) {
-      const { reverse, progress } = whipPhase(state.f, p.attacks[0].ticks);
-      pose = interpolate(
-        reverse ? poses.whipRight : poses.whipReady,
-        reverse ? poses.whipLeft : poses.whipRight,
-        progress
-      );
-    }
-    let throwArmBlend = 0;
-    if (p.move === 'boulder') {
-      const [claw, throwAttack] = p.attacks;
-      const frame = state.f;
-      if (frame < claw.cancel) {
-        pose = interpolate(poses.overhead, poses.claw, ease((frame - claw.frame + 7) / 7));
-      } else if (mode.n > 1) {
-        pose = boulderThrowPose(frame, claw, throwAttack);
-        throwArmBlend =
-          ease((frame - claw.cancel) / 8) *
-          (1 - ease((frame - throwAttack.cancel) / (mode.end - throwAttack.cancel)));
-      }
-    }
-    if (p.move === 'rising' && state.f < 42) {
-      const swing = ease((state.f - 19) / 8);
-      pose = interpolate(poses.dragSword, poses.risingBlade, swing);
-    }
-    if (p.move === 'triple' && state.f < 60) {
-      const f = state.f;
-      // Two short cycles and a longer third wind-up follow the timed impacts.
-      const hit = f <= 29 ? 27 : f <= 42 ? 33 : 51;
-      const lead = hit === 51 ? 8 : 3;
-      const slash =
-        f <= hit ? ease((f - hit + lead) / lead) : 1 - ease((f - hit) / (hit === 51 ? 9 : 3));
-      pose = interpolate(poses.heavyReady, poses.heavyDrop, slash);
-    }
-    if (definitionOf(p.actionId).wrist) pose = rangedPose(state, pose);
-    if (p.move === 'bomb' && state.f < 75) {
-      const f = state.f;
-      pose =
-        f < 15
-          ? interpolate(poses.idle, poses.overhead, ease((f + 3) / 18))
-          : f < 56
-            ? interpolate(poses.overhead, poses.arch, ease((f - 15) / 31))
-            : f < 66
-              ? interpolate(poses.arch, poses.slam, ease((f - 56) / 10))
-              : interpolate(poses.slam, poses.recover, ease((f - 66) / 9));
-    }
-    const intro = p.move === 'stomp';
-    const flipStart = intro ? p.cuts[3] : 0;
-    const landAt = intro ? p.cuts[4] : 0;
-    const flipProgress = intro ? clamp((state.f - flipStart) / (landAt - flipStart)) : 0;
-    if (intro && state.f >= flipStart && state.f < landAt) {
-      pose = interpolate(poses.turn, poses.flipTuck, Math.sin(Math.PI * flipProgress) ** 2);
-    } else if (intro && state.f >= landAt && state.f < landAt + 6) {
-      pose = interpolate(poses.stompLand, pose, ease((state.f - landAt) / 6));
-    }
-    if (p.move === 'blinkWait' && state.f >= 30 && mode.branch === 1) {
-      const tremor = Math.sin(state.f * 1.72) * 0.022;
-      pose = pose.map((value, i) => (i < 2 ? [value[0] + tremor, value[1], value[2]] : value));
-    }
-    if (p.move === 'blinkSuccess') {
-      const f = state.f;
-      if (mode.follow === 'melee' && f >= 24)
-        pose = interpolate(poses.dragSword, poses.risingBlade, ease((f - 44) / 7));
-      else if (mode.follow === 'ranged' && f >= 24)
-        pose = interpolate(poses.pitchReady, poses.pitch, ease((f - 51) / 12));
-      else if (f >= 39) pose = f < 64 ? poses.blow : f < 99 ? poses.adjust : poses.service;
-      else pose = interpolate(poses.charge, poses.lookHand, ease((f - 12) / 6));
-    }
-    if (done) pose = p.actionId === 'stance' ? poses.contempt : poses.idle;
+    const { stand = {}, wrist } = definitionOf(p.actionId);
+    const flipProgress = stand.flip?.(state) ?? 0;
+    const throwArmBlend = stand.throwArm?.(state) ?? 0;
+    const tools = { poses, blend: interpolate, whipPhase, throwing: boulderThrowPose, flip: flipProgress };
+    if (wrist) pose = rangedPose(state, pose);
+    else if (stand.pose) pose = stand.pose(state, pose, tools);
+    if (done) pose = poses[stand.rest ?? 'idle'];
     const [poseLeft, poseRight, pitch, knee] = pose;
     const left = [-poseLeft[0], poseLeft[1], poseLeft[2]];
     const right = [-poseRight[0], poseRight[1], poseRight[2]];
@@ -562,33 +487,26 @@ export class ProxyActor {
     const turning = traitsOf(p.actionId).turnsRound;
     const spin = turning ? 2 * Math.PI * ease((f - (attack?.frame ?? 0) + 5) / 20) : 0;
     let rotation = actor.yaw + spin;
-    if (p.move === 'shot' && state.ranged?.hand === 'left') {
-      const progress = clamp(
-        (f - state.ranged.start) / (state.ranged.attack.frame - state.ranged.start)
-      );
-      rotation += Math.PI * Math.sin(Math.PI * progress) ** 2;
-    }
-    if (p.move === 'liberation') rotation = 2 * Math.PI * ease((f - 70) / 40);
+    if (stand.turn) rotation = stand.turn(state, rotation);
     body.root.rotation.set(0, rotation, 0);
     const flipAngle = -2 * Math.PI * ease(flipProgress);
     if (flipProgress > 0 && flipProgress < 1) body.root.rotateX(flipAngle);
-    this.view.prop.visible = p.move === 'liberation' && f >= 40 && !state.done;
+    this.view.prop.visible = f >= stand.carriesFrom && !state.done;
     this.view.prop.position.set(left[0], left[1] + 0.14, left[2] + 0.12);
     this.view.prop.rotation.z = f >= 70 ? 0.13 : -0.23;
     const wink =
-      (p.move === 'liberation' && f >= 15 && f < 27) ||
-      (p.move === 'blinkSuccess' && f >= 102 && f < 111) ||
+      during(stand.winks, f) ||
       (traitsOf(p.actionId).endsWithWink &&
         !done &&
         cut === p.sections.length - 1 &&
         f % 36 < 9);
-    body.eyes[0].scale.y = wink ? 0.1 : p.move === 'blinkWait' && mode.branch === 0 ? 0.42 : 0.75;
+    body.eyes[0].scale.y = wink ? 0.1 : (stand.eyes?.(state) ?? 0.75);
     body.root.position.set(actor.x, actor.y, actor.z);
     if (flipProgress > 0 && flipProgress < 1) {
       // Keep the pelvis over the shared actor position while the rig turns around it.
       body.root.position.add(hipPivot).sub(hipPivot.clone().applyQuaternion(body.root.quaternion));
     }
-    if (report && intro) {
+    if (report && stand.flip) {
       const head = body.head.getWorldPosition(new THREE.Vector3());
       const feet = body.legs.map((leg) => leg.shoe.getWorldPosition(new THREE.Vector3()).y);
       Object.assign(this.view.canvas.dataset, {
@@ -615,37 +533,19 @@ export class ProxyActor {
     this.view.akoRing.visible = body.root.visible;
     this.view.akoRing.position.set(actor.x, 0.012, actor.z);
     this.view.akoRing.material.opacity = state.swapped ? 0.48 : 0.9;
-    this.view.heart.visible =
-      (p.actionId === 'stance' && f < 34) || (p.move === 'liberation' && f >= 12 && f < 40);
-    this.view.heart.position.set(
-      p.move === 'liberation' ? 0.2 : 0,
-      p.move === 'liberation' ? 1.88 : 1.44,
-      0.53
-    );
+    const { frames: heartFrames, at: [heartX, heartY] = [0, 1.44] } = stand.heart ?? {};
+    this.view.heart.visible = during(heartFrames, f);
+    this.view.heart.position.set(heartX, heartY, 0.53);
     this.view.heart.scale.setScalar(mix(0.38, 1.05, ease(f / 19)));
-    this.view.charge.visible = p.actionId === 'stance' && f >= 20;
-    const rising = p.move === 'rising',
-      triple = p.move === 'triple';
-    const reform = p.move === 'blinkExpiry' && f >= 15 && f < 90;
-    this.transferScale = p.actionId === 'melee.4' ? Math.sqrt(1 - ease(f / 10)) : 0;
-    this.diagramGrowth =
-      p.actionId === 'melee.5'
-        ? 0.25 + 0.75 * ease(f / 9)
-        : p.actionId === 'melee.1'
-          ? f < 9
-            ? 0
-            : 0.28 + 0.72 * ease((f - 9) / 6)
-          : 1;
-    this.view.weapon.visible =
-      (p.actionId === 'melee.1' && f < 77) ||
-      (p.actionId === 'melee.2' && f <= p.segments.find((s) => s.performance).start) ||
-      (rising && f < 42) ||
-      (triple && f < 60) ||
-      reform ||
-      (p.move === 'blinkSuccess' && mode.follow === 'melee' && f >= 24);
+    this.view.charge.visible = f >= stand.chargesFrom;
+    const held = stand.sword ?? {};
+    this.transferScale = stand.transfer?.(f) ?? 0;
+    this.diagramGrowth = held.growth?.(f) ?? 1;
+    this.view.weapon.visible = held.shown?.(state) ?? false;
+    const gathering = held.opacity && this.view.weapon.visible;
     this.view.weapon.traverse((o) => {
       if (o.material) {
-        const opacity = reform ? ease((f - 15) / 20) : 1;
+        const opacity = gathering ? held.opacity(f) : 1;
         if (o.material.transparent !== opacity < 1) {
           o.material.transparent = opacity < 1;
           o.material.needsUpdate = true;
@@ -653,30 +553,24 @@ export class ProxyActor {
         o.material.opacity = opacity;
       }
     });
-    if (rising || triple) {
+    if (held.aim) {
       const grip = new THREE.Vector3(...right);
-      const blade = new THREE.Vector3(
-        rising ? -mix(-0.48, 0.53, ease((f - 19) / 8)) : -0.28,
-        triple
-          ? mix(0.72, -0.9, ease((1.86 - right[1]) / 1.2))
-          : mix(-0.85, 0.72, ease((f - 19) / 8)),
-        0.54
-      ).normalize();
-      this.view.weapon.position.copy(grip).addScaledVector(blade, 0.4 * (triple ? 1.46 : 1.2));
+      const blade = new THREE.Vector3(...held.aim(f, right), 0.54).normalize();
+      this.view.weapon.position.copy(grip).addScaledVector(blade, 0.4 * held.length);
       this.view.weapon.quaternion.setFromUnitVectors(vertical, blade);
-      this.view.weapon.scale.set(1.35, triple ? 1.46 : 1.2, 1.15);
+      this.view.weapon.scale.set(1.35, held.length, 1.15);
     } else {
       this.view.weapon.scale.set(1, 1, 1);
-      this.view.weapon.rotation.set(pitch * 1.8 + 0.72, 0, p.actionId === 'melee.2' ? 1.12 : 0.19);
+      this.view.weapon.rotation.set(pitch * 1.8 + 0.72, 0, held.tilt ?? 0.19);
       const grip = new THREE.Vector3(...right);
       const handOffset = new THREE.Vector3(0, -0.43, 0).applyQuaternion(this.view.weapon.quaternion);
       this.view.weapon.position.copy(grip).sub(handOffset);
-      if (p.actionId === 'melee.1' && f >= p.attacks[0].frame - 3 && f < 36) {
-        const drop = ease((f - p.attacks[0].frame + 3) / 3);
+      const drop = held.planted?.(state);
+      if (drop != null) {
         this.view.weapon.position.lerp(plantedSword, drop);
         this.view.weapon.quaternion.slerp(plantedRotation, drop);
       }
-      if (reform) this.view.weapon.scale.setScalar(mix(0.14, 1, ease((f - 15) / 20)));
+      if (gathering) this.view.weapon.scale.setScalar(this.diagramGrowth);
     }
   }
 }

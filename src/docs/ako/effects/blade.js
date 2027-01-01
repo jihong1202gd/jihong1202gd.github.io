@@ -1,4 +1,4 @@
-import { actionOf, traitsOf } from '/docs/ako/actions.js';
+import { actionOf, definitionOf, traitsOf } from '/docs/ako/actions.js';
 import { legacyFormation } from '/docs/ako/runtime/formation-options.js';
 import { incomingRanged } from '/docs/ako/actions/material.js';
 import { bladeSize } from '/docs/ako/blood-action-catalog.js';
@@ -18,7 +18,7 @@ export class BladeEffects {
     const rig = this.fx.view.akoRig,
       blade = this.fx.assets.get('BloodSword');
     if (
-      actionOf(event.sourcePage) === 'melee.4' &&
+      traitsOf(actionOf(event.sourcePage)).lashes &&
       event.kind === 'thorns' &&
       event.tick != null &&
       frameAt &&
@@ -86,10 +86,8 @@ export class BladeEffects {
     )
       return event.center;
     const strike = frameAt(event.tick);
-    const contactTick =
-      actionOf(event.sourcePage) === 'melee.5'
-        ? event.tick
-        : event.tick - strike.f + (actionOf(event.sourcePage) === 'melee.1' ? strike.p.attacks[0].frame : 17);
+    const { frames, waits } = definitionOf(actionOf(event.sourcePage)).debris;
+    const contactTick = waits ? event.tick - strike.f + frames(strike.p.attacks[0])[0] : event.tick;
     let points = this.bladeContacts.get(strike.mode);
     if (!points) {
       points = new Map();
@@ -114,6 +112,7 @@ export class BladeEffects {
   }
   impacts(state, impacts, frameAt) {
     const { p, actor, f } = state;
+    const { splash = {} } = definitionOf(p.actionId);
     const map = {
       shards: 'BloodCrystals',
       thorns: 'BloodCrystals',
@@ -122,7 +121,7 @@ export class BladeEffects {
       petals: 'BloodPetalBurst',
       pool: 'BloodPool',
       pressure: 'BloodRupture',
-      splash: p.actionId === 'intro' ? 'BloodStepImpact' : 'BloodImpact',
+      splash: splash.sprite ?? 'BloodImpact',
       mist: 'FelineAura',
     };
     for (const event of impacts) {
@@ -130,11 +129,11 @@ export class BladeEffects {
       const center = this.contact(state, event, frameAt);
       if (
         kind === 'rings' &&
-        ((p.actionId === 'ranged.34' && actionOf(event.sourcePage) === 'ranged.34') ||
-          (p.actionId === 'counter' && state.mode?.id === 'ranged'))
+        ((traitsOf(p.actionId).pitches && traitsOf(actionOf(event.sourcePage)).pitches) ||
+          (traitsOf(p.actionId).answersBlow && state.mode?.id === 'ranged'))
       )
         continue;
-      if (p.actionId === 'enhanced.12' && kind === 'mist') continue;
+      if (kind === 'mist' && traitsOf(p.actionId).hidesMist) continue;
       // The transport emits global ticks on a cycle and local ticks on a sheet.
       const age =
         event.tick === undefined || (['shards', 'thorns'].includes(kind) && event.age != null)
@@ -173,7 +172,7 @@ export class BladeEffects {
           { floor: true, yaw }
         );
         // Sample at contact: the cycle can advance while the plume is still falling.
-        const cast = actionOf(event.sourcePage) === 'melee.5' ? (frameAt?.(event.tick)?.form ?? state.form) : null;
+        const cast = traitsOf(actionOf(event.sourcePage)).erupts ? (frameAt?.(event.tick)?.form ?? state.form) : null;
         if (show && cast?.caster) {
           for (const [index, { base, h, phase }] of closingJets(cast, center, age).entries()) {
             const width = size * h * [0.67, 0.6, 0.68, 0.72][index];
@@ -211,7 +210,7 @@ export class BladeEffects {
             [0.61, 0.43, 0.94],
             [0.16, 0.98, 0.73],
           ].entries()) {
-            const delay = actionOf(event.sourcePage) === 'melee.5' ? j * 0.16 : 0;
+            const delay = traitsOf(actionOf(event.sourcePage)).erupts ? j * 0.16 : 0;
             if (age < delay) continue;
             const point = center
               .clone()
@@ -235,14 +234,14 @@ export class BladeEffects {
       const floor = ['splash', 'pool', 'stone'].includes(kind);
       const extent = kind === 'thorns' ? size * 0.43 : size;
       const point = center.clone();
-      if (floor && !(kind === 'splash' && p.actionId === 'intro')) point.y = Math.max(0.027, point.y);
+      if (floor && !(kind === 'splash' && splash.airborne)) point.y = Math.max(0.027, point.y);
       const baseAlpha =
         kind === 'pool' ? 0.65 : kind === 'mist' ? 0.69 : 0.9 * (1 - ease((age - 0.63) / 0.37));
       const phase = ['splash', 'stone', 'petals', 'pressure'].includes(kind)
         ? burstPhase(0.46, age)
         : age;
       this.fx.sprite(sprite, point, extent, extent, phase, baseAlpha, {
-        floor: floor && p.actionId !== 'intro',
+        floor: floor && !splash.airborne,
         yaw,
         axis: kind === 'rings' ? forward(actor.yaw) : undefined,
         order: kind === 'mist' ? 1 : 2,
@@ -268,7 +267,7 @@ export class BladeEffects {
     const rig = this.fx.view.akoRig;
     if (!prop || !rig || !frameAt) return null;
     const hits =
-      p.actionId === 'counter'
+      traitsOf(p.actionId).answersBlow
         ? mode.events
           .filter((event) => event.additional && event.kind === 'hit')
           .map((event) => event.frame)
@@ -287,9 +286,9 @@ export class BladeEffects {
     const key = origin + ':' + p.page + ':' + attackIndex;
     if (!traces.has(key)) {
       const samples = [];
-      const lead = p.actionId === 'melee.5' ? (attackIndex === 2 ? 8 : 3) : p.actionId === 'melee.2' ? 5 : 8;
-      const start = hit - lead;
-      const end = hit + (p.actionId === 'melee.2' ? 15 : 0);
+      const [before = 8, after = 0] = definitionOf(p.actionId).traced?.(attackIndex) ?? [];
+      const start = hit - before;
+      const end = hit + after;
       for (let frame = start; frame <= end; frame += 0.5) {
         const sample = frameAt(origin + frame);
         if (sample.p !== p || sample.f !== frame) break;
@@ -436,8 +435,9 @@ export class BladeEffects {
           { bodyClock: authored.bodyClock, space: authored.space }
         );
       } else if (!authored) {
-        const [height, width] = p.actionId === 'expiry' ? [1.66, 0.33] : [1.6, 0.37];
-        const scale = legacyFormation && p.actionId === 'expiry' ? this.fx.standIns.heightOf('weapon') : 1;
+        const { plainSword } = definitionOf(p.actionId);
+        const [height, width] = plainSword ?? [1.6, 0.37];
+        const scale = legacyFormation && plainSword ? this.fx.standIns.heightOf('weapon') : 1;
         const grip = view.akoRig?.grip(1) ?? this.fx.rigHand(state, 1);
         const rotation = this.fx.standIns.rotationOf('weapon', new T.Quaternion());
         sword = this.fx.model('BloodSword', grip, rotation, 1);
@@ -452,75 +452,48 @@ export class BladeEffects {
     if (traitsOf(p.actionId).swingsSword) {
       this.fx.standIns.replaceLines(0, 3, { hidden: false });
       this.fx.melee.paint(this.fx, state, frameAt, sword);
-    } else if (p.actionId === 'counter' && state.counter?.part === 'melee') {
+    } else if (traitsOf(p.actionId).answersBlow && state.counter?.part === 'melee') {
       if (sword && frameAt) {
         this.fx.standIns.replaceLines(0, 3, { hidden: false });
         this.fx.melee.paint(this.fx, state, frameAt, sword);
       }
     }
-    const showHeart =
-      (this.fx.standIns.shows('heart') && p.actionId !== 'resonance') ||
-      (p.actionId === 'resonance' && f < 26) ||
-      (p.actionId === 'ranged.12' && state.cut === p.sections.length - 1 && !state.done);
-    if (showHeart) {
-      const hand = this.fx.rigHand(state, 1).lerp(this.fx.rigHand(state, 0), 0.5);
-      // A hand heart follows both palms. The liberation wink is a small
-      // floating accent on the face, independent of the prop's wrist.
-      const rig = view.akoRig;
-      let anchor = this.fx.standIns.positionOf('heart', v(0, 0, 0)),
-        size = 0.46,
-        phase = clamp(f / 26);
-      if (p.actionId === 'resonance') anchor = hand.addScaledVector(forward(actor.yaw), 0.14);
-      if (p.actionId === 'ranged.12') {
-        const t = state.phaseFrame ?? f,
-          bloom = ease(normalizedRange(t, 104, 116));
-        const back = view.camera
-          .getWorldDirection(v(0, 0, 0))
-          .setY(0)
-          .normalize();
-        identity.copy(yawRotation(Math.atan2(back.x, back.z)));
-        anchor = at(actor, 0, 0.97 + 0.11 * bloom, 0).addScaledVector(back, 0.5);
-        size =
-          (0.42 + 1.28 * bloom) *
-          (legacyFormation ? 1 - 0.91 * ease(normalizedRange(t, 138, 145)) : 1);
-        phase = normalizedRange(t, 105, 144);
-      }
-      if (p.actionId === 'stance') {
-        const palms = rig ? rig.grip(0).lerp(rig.grip(1), 0.5) : hand;
-        anchor = palms.addScaledVector(forward(actor.yaw), 0.045);
-        size = legacyFormation
-          ? 0.2 * ease(normalizedRange(f, 2, 15)) * (1 - ease(normalizedRange(f, 30, 34)))
-          : 0.2;
-        phase = normalizedRange(f, 10, 30);
-      }
-      if (p.actionId === 'liberation') {
-        const head =
-          rig?.root.getObjectByName('mixamorigHead') ?? rig?.root.getObjectByName('mixamorig:Head');
-        if (head) {
-          const face = head.getWorldPosition(v(0, 0, 0));
-          anchor = face
-            .addScaledVector(this.fx.cameraRight, 0.145)
-            .addScaledVector(this.fx.cameraUp, 0.08)
-            .addScaledVector(forward(actor.yaw), 0.12);
-        }
-        size = legacyFormation ? 0.078 * (1 - ease(normalizedRange(f, 28, 40))) : 0.078;
-        phase = normalizedRange(f, 12, 39);
-      }
-      this.heartPoint = anchor;
-      if (
-        this.fx.orbs.liquid(
-          p.actionId === 'liberation' ? 'head' : p.actionId === 'ranged.12' ? 'gesture' : 'palms',
-          'BloodHeart',
-          anchor,
-          p.actionId === 'liberation' ? view.camera.quaternion : identity,
-          size,
-          phase
-        )
-      )
-        this.fx.standIns.replace('heart');
-    }
-    if (p.actionId === 'melee.4' && !state.meleeTake) this.whipTransition(state, frameAt);
-    if (p.actionId === 'stance' && !legacyFormation) this.stanceTransition(state);
+    const { heart } = definitionOf(p.actionId);
+    if (heart?.shown ? heart.shown(state) : this.fx.standIns.shows('heart')) this.heart(state, heart);
+    if (traitsOf(p.actionId).lashes && !state.meleeTake) this.whipTransition(state, frameAt);
+    if (traitsOf(p.actionId).switchesStance && !legacyFormation) this.stanceTransition(state);
+  }
+  // A hand heart follows both palms. The liberation wink is a small
+  // floating accent on the face, independent of the prop's wrist.
+  heart(state, heart) {
+    const { actor, f } = state;
+    const { view } = this.fx,
+      rig = view.akoRig;
+    const palms = this.fx.rigHand(state, 1).lerp(this.fx.rigHand(state, 0), 0.5);
+    const tools = {
+      palms,
+      grips: () => (rig ? rig.grip(0).lerp(rig.grip(1), 0.5) : palms),
+      ahead: forward(actor.yaw),
+      // what the lens sees from behind her
+      back: () => view.camera.getWorldDirection(v(0, 0, 0)).setY(0).normalize(),
+      face: () =>
+        (
+          rig?.root.getObjectByName('mixamorigHead') ?? rig?.root.getObjectByName('mixamorig:Head')
+        )?.getWorldPosition(v(0, 0, 0)),
+      right: this.fx.cameraRight,
+      up: this.fx.cameraUp,
+      lens: view.camera.quaternion,
+      at,
+      yawRotation,
+      melts: legacyFormation,
+    };
+    const placed = heart?.place?.(state, tools) ?? {};
+    const anchor = placed.anchor ?? this.fx.standIns.positionOf('heart', v(0, 0, 0));
+    const { slot = 'palms', size = 0.46, phase = clamp(f / 26) } = placed;
+    this.heartPoint = anchor;
+    const facing = placed.facing ?? yawRotation(actor.yaw);
+    if (this.fx.orbs.liquid(slot, 'BloodHeart', anchor, facing, size, phase))
+      this.fx.standIns.replace('heart');
   }
   stanceTransition(state) {
     const { actor, f } = state;

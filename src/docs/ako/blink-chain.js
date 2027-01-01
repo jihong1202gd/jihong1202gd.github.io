@@ -1,3 +1,4 @@
+import { traitsOf } from '/docs/ako/actions.js';
 import { pages } from '/docs/ako/pages-data.js';
 import { blinkAttackPreview, enemiesAt, frameState, modesFor } from '/docs/ako/geometry.js';
 
@@ -6,8 +7,8 @@ const wait = pages[14];
 // The scene clock starts at neutral dodge. The page clock reaches zero only
 // when the live attack connects (success) or the wait expires (expiry).
 export function createBlinkChain(page, mode, sharedBranch = 0) {
-  const success = page.move === 'blinkSuccess';
-  if (!success && page.move !== 'blinkExpiry') return null;
+  const success = traitsOf(page.actionId).answersBlow;
+  if (!success && !traitsOf(page.actionId).lapses) return null;
 
   const encounter = blinkAttackPreview(success ? 'direct' : 'across');
   const prefix = success ? encounter.contact : wait.end;
@@ -25,10 +26,10 @@ export function createBlinkChain(page, mode, sharedBranch = 0) {
   const after = success
     ? page
     : {
-        ...page,
-        field: (frame) => enemiesAt(page, prefix + frame),
-        anchor: { ...page.anchor, x: terminal.actor.x, z: terminal.actor.z },
-      };
+      ...page,
+      field: (frame) => enemiesAt(page, prefix + frame),
+      anchor: { ...page.anchor, x: terminal.actor.x, z: terminal.actor.z },
+    };
   const contact = success
     ? { ...terminal.blink, start: encounter.start - prefix, contact: 0 }
     : null;

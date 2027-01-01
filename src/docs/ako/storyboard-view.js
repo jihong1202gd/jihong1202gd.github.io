@@ -1,3 +1,4 @@
+import { traitsOf } from '/docs/ako/actions.js';
 import { resetPartner } from '/docs/ako/partner.js';
 import { withAttack } from '/docs/ako/skilltakes/attack-clock.js';
 import { poseState } from '/docs/ako/performance/melee-clock.js';
@@ -230,7 +231,7 @@ export class StoryboardView extends AkoBackView {
           ? state.blink.attacker.yaw
           : Math.PI + actor.yaw);
       if (e.id === 'A') {
-        const stride = p.move === 'beam' ? Math.sin((f * Math.PI) / 20) * 0.1 : 0;
+        const stride = traitsOf(p.actionId).firesBeam ? Math.sin((f * Math.PI) / 20) * 0.1 : 0;
         dummy.limbs[0].rotation.x = stride;
         dummy.limbs[1].rotation.x = -stride;
       }
@@ -273,7 +274,7 @@ export class StoryboardView extends AkoBackView {
     if (this.contactBeat?.zoom > 1) this.camera.updateProjectionMatrix();
     this.contactBeat = contactBeat(state, frameAt);
     const highlighted = visibleHitEnemies(state);
-    const cutsceneActive = p.move === 'liberation' && !state.done;
+    const cutsceneActive = traitsOf(p.actionId).isCutscene && !state.done;
     const ids = enemies.map((e) => e.id);
     if ([...this.dummies.keys()].some((id) => !ids.includes(id))) this.resetActors();
     this.proxy.pose(state);
@@ -282,7 +283,7 @@ export class StoryboardView extends AkoBackView {
       this.ako.root.visible = false;
       this.akoRing.visible = false;
     }
-    const entryMotion = p.actionId === 'intro';
+    const entryMotion = traitsOf(p.actionId).entersField;
     if (entryMotion) this.akoRig?.update(state);
     const parasol =
       entryMotion && !state.imported ? this.integratedEffects?.props.parasolPlacement(state) : null;
@@ -292,7 +293,7 @@ export class StoryboardView extends AkoBackView {
       this.incoming.root.visible = true;
       this.swapEntry.visible = false;
     }
-    if (p.move === 'outro') {
+    if (traitsOf(p.actionId).leavesField) {
       this.incoming.root.visible = true;
       this.swapEntry.visible = false;
     }

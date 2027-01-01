@@ -1,3 +1,4 @@
+import { traitsOf } from '/docs/ako/actions.js';
 import { isWaiting, reveal } from '/docs/ako/runtime/idle-clock.js';
 import { clamp, ease, mix } from '/docs/ako/geometry.js';
 
@@ -29,7 +30,7 @@ function arrival(at, age, capturing = false) {
 // Presentation only. The actor, collision, and attack frames come from frameState.
 export function blinkStaging(state) {
   const { p, f, actor, blink } = state;
-  if (p.move !== 'blinkWait' && p.move !== 'blinkSuccess') return null;
+  if (!traitsOf(p.actionId).waitsForBlow && !traitsOf(p.actionId).answersBlow) return null;
   if (blink?.success) {
     const age = f - blink.contact;
     if (age >= 19) return clear;
@@ -43,11 +44,11 @@ export function blinkStaging(state) {
           mix(2.2, 3.1, ease(age / 15)),
           clamp(age / 17)
         ),
-        arrival(blink.to, age, p.move === 'blinkSuccess'),
+        arrival(blink.to, age, traitsOf(p.actionId).answersBlow),
       ],
     };
   }
-  if (p.move === 'blinkSuccess') {
+  if (traitsOf(p.actionId).answersBlow) {
     if (f >= 17) return clear;
     return { bodyOpacity: mix(0.23, 1, ease(f / 9)), fog: [arrival(actor, f, true)] };
   }

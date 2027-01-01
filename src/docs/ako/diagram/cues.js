@@ -1,4 +1,4 @@
-import { definitionOf } from '/docs/ako/actions.js';
+import { definitionOf, traitsOf } from '/docs/ako/actions.js';
 import { blinkShotFrame } from '/docs/ako/geometry.js';
 
 export const cuesNeeds = {
@@ -30,7 +30,7 @@ export function createCues(plan) {
       if (f < ranged.attack.frame) return hand + ready;
       if (f === ranged.attack.frame) return hand + launch;
       const current = [...contact.current];
-      if (p.move === 'pitch' && form?.latest > ranged.attack.frame && f === form.latest) {
+      if (traitsOf(p.actionId).pitches && form?.latest > ranged.attack.frame && f === form.latest) {
         return current.length ? '후속 타격 · 접촉 ' + current.join(' · ') : '후속 타격';
       }
       if (current.length) return '투사체 접촉 · ' + current.join(' · ');

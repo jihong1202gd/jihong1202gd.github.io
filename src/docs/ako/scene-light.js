@@ -1,4 +1,4 @@
-import { actionOf } from '/docs/ako/actions.js';
+import { actionOf, traitsOf } from '/docs/ako/actions.js';
 import * as T from '/docs/ako/assets/vendor/three.module.min.js';
 import { beamPoint } from '/docs/ako/hit-light.js';
 import { lightSource } from '/docs/ako/ink.js';
@@ -73,7 +73,7 @@ export class BattleLight {
     const { p, actor, f } = state;
     this.index = 0;
     for (const m of this.planes) m.visible = false;
-    const cut = p.move === 'liberation' && !state.done;
+    const cut = traitsOf(p.actionId).isCutscene && !state.done;
     if (rig?.root.visible && !cut) {
       const h = Math.max(0, actor.y || 0);
       this.mark(actor, 1.56 + h * 0.56, 0.95 + h * 0.38, 0.3 / (1 + 0.8 * h), 0x211829, actor.yaw);
@@ -159,7 +159,7 @@ export class BattleLight {
         if (
           ['splash', 'geyser', 'stone', 'petals'].includes(hit.kind) &&
           hit.center.y < 0.75 &&
-          actionOf(hit.sourcePage) !== 'ranged.5'
+          !traitsOf(actionOf(hit.sourcePage)).lobsBomb
         ) {
           const spread = hit.size * (0.6 + 0.87 * clamp(dt / 6));
           this.mark(
@@ -179,7 +179,7 @@ export class BattleLight {
           power = echo;
         }
       }
-      if (p.actionId === 'ranged.5' && active?.center && f >= p.attacks[0].ticks[0] && !state.done) {
+      if (traitsOf(p.actionId).lobsBomb && active?.center && f >= p.attacks[0].ticks[0] && !state.done) {
         const t = f - p.attacks[0].ticks[1];
         if (t < 12) {
           point.set(active.center.x, 1.34, active.center.z);

@@ -1,4 +1,4 @@
-import { actionOf } from '/docs/ako/actions.js';
+import { actionOf, traitsOf } from '/docs/ako/actions.js';
 
 export const blinkChoiceNeeds = {
   reads: [
@@ -42,7 +42,7 @@ export function createBlinkChoice(sheet) {
     ],
   };
   function addBlinkComparison(page, wrapper) {
-    const waiting = actionOf(page) === 'wait';
+    const waiting = traitsOf(actionOf(page)).waitsForBlow;
     let comparison = sheet.$('blinkComparison');
     if (!comparison) {
       comparison = sheet.make('div', 'blink-comparison');
@@ -94,7 +94,7 @@ export function createBlinkChoice(sheet) {
     sheet.tabs.setAttribute('aria-label', '감정선 재생');
   }
   function selectBlinkBranch(id) {
-    const swap = sheet.ui.p.actionId === 'wait' && sheet.ui.mode.swap !== undefined;
+    const swap = traitsOf(sheet.ui.p.actionId).waitsForBlow && sheet.ui.mode.swap !== undefined;
     sheet.setMode(swap ? 'swap' + id : id, true, false);
   }
   function updateBlinkComparison() {

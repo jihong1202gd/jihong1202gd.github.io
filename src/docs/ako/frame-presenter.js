@@ -1,3 +1,4 @@
+import { traitsOf } from '/docs/ako/actions.js';
 import { ImpactHistory } from '/docs/ako/frame-source.js';
 
 // One packet per integer sample. Fractional drawing is confined to the diagram,
@@ -98,10 +99,10 @@ export class FramePresenter {
           // Returning from a cinematic brings the HUD, labels, storyboard,
           // legend and stats back together. Reserve a display opportunity on
           // the last authored sample; never move a cue to another sample.
-          const film = state.p.move === 'liberation' && !state.done;
+          const film = traitsOf(state.p.actionId).isCutscene && !state.done;
           const restore =
             prior?.route === route &&
-            prior.state.p.move === 'liberation' &&
+            traitsOf(prior.state.p.actionId).isCutscene &&
             !prior.state.done &&
             !film;
           const lastFilm = film && state.f + 1 === (state.motionEnd ?? route.last);

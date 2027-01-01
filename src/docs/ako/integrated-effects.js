@@ -392,13 +392,13 @@ class IntegratedEffects {
     const special = state.imported && state.imported.kind !== 'ranged';
     if (!special) this.props.parasol(parasol);
     this.view.meleeActive = !!state.meleeTake;
-    if (state.p.actionId !== 'liberation' && !state.meleeTake) this.blade.impacts(state, impacts, frameAt);
+    if (!traitsOf(state.p.actionId).isCutscene && !state.meleeTake) this.blade.impacts(state, impacts, frameAt);
     if (!special) this.blade.paint(state, impacts, frameAt);
     this.melee.release(this, state, frameAt);
     if (!special) this.orbs.paint(state, frameAt);
     if (traitsOf(state.p.actionId).flashesMuzzle && this.assets.has('BloodMuzzleFlash')) {
       this.standIns.replaceBurst('launch');
-      if (state.p.actionId === 'resonance' && state.form?.active) this.standIns.replaceLines(0, 1);
+      if (traitsOf(state.p.actionId).firesBeam && state.form?.active) this.standIns.replaceLines(0, 1);
     }
     if (!special) this.props.paint(state);
     if (!special) this.enhanced.heavy(state, frameAt);

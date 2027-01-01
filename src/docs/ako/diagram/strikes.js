@@ -1,4 +1,4 @@
-import { traitsOf } from '/docs/ako/actions.js';
+import { definitionOf, traitsOf } from '/docs/ako/actions.js';
 import { bindCapture } from '/docs/ako/fx/blink-center.js';
 import { actorRadius, boulderFlightFrames, clamp, ease, mix, ringPoints, drillEnvelope, drillSpiral } from '/docs/ako/geometry.js';
 import { meleeWindows } from '/docs/ako/impact-model.js';
@@ -175,8 +175,8 @@ export function createStrikes(plan) {
   function drawStrikeTrails(state, trails, pose) {
     const { p, f, actor, form, counter, bomb, attack } = state;
     const landed = attack?.type === 'boulder' && f >= attack.frame;
-    const traces = p.move === 'liberation' || p.move === 'beam' || landed ? [] : trails;
-    if (p.actionId === 'melee.3' && pose?.source !== 'rig') {
+    const traces = traitsOf(p.actionId).hidesTrails || landed ? [] : trails;
+    if (traitsOf(p.actionId).lifts && pose?.source !== 'rig') {
       drawRisingSlash(state);
       return;
     }
@@ -186,7 +186,7 @@ export function createStrikes(plan) {
       if (!end) continue;
       // A vertical strike shares the same ground position.
       const vertical = points.every(([x, y]) => Math.hypot(x - end[0], y - end[1]) < 2);
-      const cross = p.actionId === 'enhanced.34' && attack?.type === 'box' && i < 2;
+      const cross = traitsOf(p.actionId).drills && attack?.type === 'box' && i < 2;
       let path = points;
       if (cross) {
         // Separate the two rising strokes along the attack axis, at their authored origin.
@@ -199,18 +199,10 @@ export function createStrikes(plan) {
       } else if (vertical) {
         path = points.map(([x, y], j) => [x, y - Math.max(0, trace.points[j].y) * 15]);
       }
-      const drillCharge = p.actionId === 'enhanced.34' && !attack;
-      const width =
-        p.move === 'whip' || drillCharge
-          ? plan.meter * 0.13
-          : traces.length >= 5
-            ? plan.meter * 0.16
-            : p.actionId === 'melee.2'
-              ? plan.meter * 0.28
-              : p.actionId === 'melee.5' && state.form?.latest === 51
-                ? plan.meter * 0.31
-                : 7.8;
-      if (p.actionId === 'enhanced.5') {
+      const drillCharge = traitsOf(p.actionId).drills && !attack;
+      const wide = definitionOf(p.actionId).diagram?.trailWidth?.(state, traces.length);
+      const width = wide || traces.length >= 5 ? plan.meter * (wide ?? 0.16) : 7.8;
+      if (traitsOf(p.actionId).bursts) {
         drawBramble(path, i, trace.opacity, f < p.cuts[1]);
         continue;
       }
@@ -222,16 +214,16 @@ export function createStrikes(plan) {
         path,
         plan.swift.motion,
         1.9,
-        p.actionId !== 'melee.1' && !drillCharge && (traces.length < 4 || i === 0 || i === 3)
+        !traitsOf(p.actionId).slams && !drillCharge && (traces.length < 4 || i === 0 || i === 3)
       );
       if (traitsOf(p.actionId).marksTip && i === 0 && path.length >= 2) {
         plan.circle(...path.at(-1), 2.8, '#fff8fb', plan.fxInk, 1.2);
       }
       plan.ctx.restore();
     }
-    if (p.actionId === 'melee.1' || (pose?.source === 'rig' && traitsOf(p.actionId).rigDrawsBlade)) return;
-    if (p.actionId === 'stance' && f >= p.cuts[1] && f < 32) drawHeartGather(state);
-    if (p.move === 'beam' && f >= p.attacks[0].frame && f < 41) {
+    if (traitsOf(p.actionId).slams || (pose?.source === 'rig' && traitsOf(p.actionId).rigDrawsBlade)) return;
+    if (traitsOf(p.actionId).switchesStance && f >= p.cuts[1] && f < 32) drawHeartGather(state);
+    if (traitsOf(p.actionId).firesBeam && f >= p.attacks[0].frame && f < 41) {
       const along = (d) =>
         plan.screen({ x: actor.x + Math.sin(actor.yaw) * d, z: actor.z + Math.cos(actor.yaw) * d });
       const source = along(0.62),
@@ -261,7 +253,7 @@ export function createStrikes(plan) {
       const start = plan.screen(form.launch),
         end = plan.screen(form.center);
       const strength = clamp(0.42 + form.alpha);
-      if (p.move === 'shot') {
+      if (traitsOf(p.actionId).shoots) {
         const tail = [
           mix(start[0], end[0], form.age * 0.45),
           mix(start[1], end[1], form.age * 0.45),
@@ -290,7 +282,7 @@ export function createStrikes(plan) {
       plan.arrowPath(path, plan.swift.motion, 1.9);
       return;
     }
-    if (p.move === 'bomb' && bomb?.flight > 0) {
+    if (traitsOf(p.actionId).lobsBomb && bomb?.flight > 0) {
       const release = p.attacks[0].frame - 10;
       const origin = plan.actionFrame(state, release).bomb;
       if (origin) {
@@ -325,7 +317,7 @@ export function createStrikes(plan) {
     }
   }
   function quickTripleHit({ p, form }) {
-    return p.actionId === 'melee.5' && form?.latest < p.attacks[0].ticks[2];
+    return traitsOf(p.actionId).cutsThrice && form?.latest < p.attacks[0].ticks[2];
   }
   function attackPulse(state) {
     const { form, counter, f } = state;
@@ -346,7 +338,7 @@ export function createStrikes(plan) {
     const twoQuickHits = quickTripleHit(state);
     const fill = twoQuickHits ? 0.049 * strength + 0.22 * pulse : 0.14 * strength + 0.098 * pulse;
     plan.ctx.fillStyle = 'rgba(162,47,85,' + fill + ')';
-    if (p.move === 'beam') {
+    if (traitsOf(p.actionId).firesBeam) {
       const [x, y] = plan.screen(form.center);
       const far = plan.screen({
         x: form.center.x + Math.sin(form.yaw) * form.depth,
@@ -477,7 +469,7 @@ export function createStrikes(plan) {
   function drawActionDetails(state, pose) {
     const { p, f, target, actor, counter } = state;
     plan.tintCapturedEnemy(state);
-    if (p.actionId === 'intro' && f >= 25 && f < 27) {
+    if (traitsOf(p.actionId).entersField && f >= 25 && f < 27) {
       const [x, y] = plan.screen(target);
       const size = 7 + f - 25;
       plan.polygon(
@@ -492,13 +484,13 @@ export function createStrikes(plan) {
         1.4
       );
     }
-    if (p.actionId === 'intro' && f >= 69 && f < 74) {
+    if (traitsOf(p.actionId).entersField && f >= 69 && f < 74) {
       plan.ctx.save();
       plan.ctx.globalAlpha = 1 - ease((f - 69) / 5);
       plan.circle(...plan.screen(actor), actorRadius * plan.meter + 5 + (f - 69), null, '#77818c', 1.4);
       plan.ctx.restore();
     }
-    if (p.move === 'blinkExpiry' && f >= 15 && f < 35 && pose?.blade) {
+    if (traitsOf(p.actionId).lapses && f >= 15 && f < 35 && pose?.blade) {
       const grip = plan.screen(pose.blade.perimeter[0]);
       plan.effectOrb(grip, 9, Math.sin((Math.PI * (f - 15)) / 20) * 0.77);
     }

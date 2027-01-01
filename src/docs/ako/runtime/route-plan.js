@@ -1,4 +1,4 @@
-import { actionOf } from '/docs/ako/actions.js';
+import { actionOf, traitsOf } from '/docs/ako/actions.js';
 import { bodyFrameFor } from '/docs/ako/body-motion-map.js';
 
 // FrameSource owns the itinerary. A take changes only at a step, the
@@ -12,7 +12,7 @@ export function planForRoute(page, route) {
   if (plans.has(route)) return plans.get(route);
   const { key, first, last, mode } = route;
   const ticks = new Set([first, 0]);
-  if (actionOf(page) === 'rotation' && !mode.list?.length) throw RangeError('Empty cycle ' + key);
+  if (traitsOf(actionOf(page)).playsCycle && !mode.list?.length) throw RangeError('Empty cycle ' + key);
   for (const step of mode.list ?? []) ticks.add(step.start);
   if (mode.follow) ticks.add(route.p.attacks[0].cancel);
   ticks.add(last);

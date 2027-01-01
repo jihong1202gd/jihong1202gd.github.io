@@ -1,3 +1,4 @@
+import { definitionOf, traitsOf } from '/docs/ako/actions.js';
 import { reserveApproach, spacingRadius, shorten, attackSide } from '/docs/ako/runtime/spacing.js';
 // Time-addressable placement for a single page, a linked pair or a cycle.
 // The cached rows are local to one world and can be read in any order.
@@ -102,7 +103,7 @@ function stageStart(row, p, field, group) {
     return { point: onStage(basis, row.from), yaw: basis.yaw };
   }
   const point = anchor ?? blank;
-  if (p.move === 'outro' || p.move === 'liberation') return { point, yaw: headingOf(point) };
+  if (traitsOf(p.actionId).keepsHeading) return { point, yaw: headingOf(point) };
   if (anchor?.family === row.family) return { point, yaw: headingOf(point) };
   const target = p.aimAtGroup ? group(start) : primary;
   return { point, yaw: matchHeading(row, direction(point, target)) };
@@ -130,7 +131,7 @@ function startScene(p, mode, field, group, r, reply) {
   const { point, yaw } = stageStart(row, p, field, group);
   // The outro changes recording stages on 5F. Keep the hand-off point
   // and the authored rotation, including in either branch of the cycle.
-  if (p.move === 'outro') {
+  if (traitsOf(p.actionId).leavesField) {
     const { x, z } = point;
     return (f) => ({
       x,
@@ -143,7 +144,7 @@ function startScene(p, mode, field, group, r, reply) {
       restricted: 'handoff',
     });
   }
-  const freeze = p.move === 'liberation' ? -1 : p.move === 'beam' ? p.attacks[0].swap : undefined;
+  const freeze = definitionOf(p.actionId).turnsUntil?.(p);
   const head = preview(row, point, yaw, field, r, freeze);
   if (!pair) return head;
   const split = first.cancel,
@@ -179,7 +180,7 @@ export function movementAt(p, mode, frame, enemiesAt, group, r, reply, blinkEnem
   if (!cache.has(key)) {
     const field = blinkEnemy
       ? () => [blinkEnemy]
-      : (f) => enemiesAt(p, p.move === 'liberation' ? 0 : f);
+      : (f) => enemiesAt(p, traitsOf(p.actionId).stopsTime ? 0 : f);
     cache.set(key, startScene(p, mode, field, group, r, reply));
   }
   return cache.get(key)?.(frame);

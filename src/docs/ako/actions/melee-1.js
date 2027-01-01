@@ -1,9 +1,10 @@
+import { ease } from '/docs/ako/actions/ease.js';
 import { held } from '/docs/ako/actions/material.js';
 
 export const meleeHit1 = {
   id: 'melee.1',
   sheet: 21,
-  traits: ['melee', 'swingsSword', 'leavesBlade', 'endsWithWink', 'shattersFloor', 'followsJet', 'framesAction', 'closeRange', 'warmsThirdCut'],
+  traits: ['melee', 'swingsSword', 'leavesBlade', 'endsWithWink', 'shattersFloor', 'followsJet', 'framesAction', 'closeRange', 'warmsThirdCut', 'usesStrikeForms', 'slams'],
   firstHit: 1,
   // metres to the first opponent at the start
   distance: 2.65,
@@ -34,4 +35,32 @@ export const meleeHit1 = {
     if (f !== p.cuts[2]) return;
     emit('shards', at(form?.caster ?? actor, slamContact.side, 0.045, slamContact.forward), 1.65);
   },
+  // the simple body that stands in for her model
+  stand: {
+    pose: ({ p, f }, pose, { poses, blend }) => {
+      const hit = p.attacks[0].frame;
+      return f >= hit - 3 && f < p.cuts[2]
+        ? blend(poses.overhead, poses.slam, ease((f - hit + 3) / 3))
+        : pose;
+    },
+    sword: {
+      shown: ({ f }) => f < 77,
+      growth: (f) => (f < 9 ? 0 : 0.28 + 0.72 * ease((f - 9) / 6)),
+      // how far the tip has sunk into the floor
+      planted: ({ p, f }) => {
+        const start = p.attacks[0].frame - 3;
+        return f >= start && f < 36 ? ease((f - start) / 3) : null;
+      },
+    },
+  },
+  // ground debris: the frames the blade touches the floor, the size there, and whether it waits for the third cut
+  debris: { frames: (attack) => [attack.frame], sizes: [1.25], waits: true },
+  // [frame, size] of each splash off the blade
+  splashes: (attack) => [[attack.frame, 1.36]],
+  // blood streaming into the sword hand
+  gathers: { from: 0, until: 20, flow: [1, 19], size: 0.98 },
+  // which of the clips plays
+  chooseTake: ({ p, motionEnd }) => (motionEnd <= p.attacks[0].cancel ? 0 : 1),
+  // the lines it adds to the reach of its attack
+  strokes: 'slam',
 };

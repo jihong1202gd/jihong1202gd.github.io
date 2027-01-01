@@ -1,8 +1,9 @@
+import { traitsOf } from '/docs/ako/actions.js';
 // The attacker owns this effect. The actor's exit mist and aim point do not.
 export const bloodFocus = (e) => ({ x: e.x, y: (e.y ?? 0) + e.h * 0.5, z: e.z });
 export function bindCapture(state) {
   const { practice, live, counter, target, enemies, f, p } = state;
-  if (!counter || p.move !== 'blinkSuccess') return;
+  if (!counter || !traitsOf(p.actionId).answersBlow) return;
   const motion = live?.combat.motion ?? live?.combat.outgoing;
   const id =
     motion?.target ?? practice?.encounter?.attacker?.id ?? state.blink?.attacker?.id ?? target?.id;

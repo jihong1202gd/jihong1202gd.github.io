@@ -1,3 +1,4 @@
+import { definitionOf, traitsOf } from '/docs/ako/actions.js';
 import { legacyFormation } from '/docs/ako/runtime/formation-options.js';
 import { ShapeProvider } from '/docs/ako/blood-formation.js';
 import * as T from '/docs/ako/assets/vendor/three.module.min.js';
@@ -34,7 +35,7 @@ export class PropEffects {
   }
   parasolPlacement(state) {
     const { p, f, actor } = state;
-    if (p.actionId !== 'intro' || f >= p.cuts[3] || state.akoHidden) return null;
+    if (!traitsOf(p.actionId).entersField || f >= p.cuts[3] || state.akoHidden) return null;
     const rig = this.fx.view.akoRig;
     const asset = this.fx.assets.get('AkoParasol');
     if (!asset || !rig?.root.visible) return null;
@@ -107,7 +108,7 @@ export class PropEffects {
     const view = this.fx.view;
     const orientation = yawRotation(actor.yaw);
     const start = at(actor, 0, 0.04, 0);
-    if (p.actionId === 'ranged.5' && (f < 7 || f > mode.end - 10)) {
+    if (traitsOf(p.actionId).lobsBomb && (f < 7 || f > mode.end - 10)) {
       const initial = f < 7;
       const collapse = initial ? ease(f / 7) : 1 - ease((f - (mode.end - 10)) / 10);
       const center = initial && state.bomb ? world(state.bomb) : at(actor, 0, 1.7, 0.32);
@@ -135,7 +136,7 @@ export class PropEffects {
         0.78 * opacity
       );
     }
-    if (p.move === 'blinkSuccess' && state.counter) {
+    if (traitsOf(p.actionId).answersBlow && state.counter) {
       const { focus, projectile, part } = state.counter;
       const hit = p.attacks[0].frame;
       // The Studio membrane and its rupture share the counter focus.
@@ -221,9 +222,12 @@ export class PropEffects {
         this.fx.standIns.replace('glimmer');
       }
     }
-    if (p.actionId === 'expiry' && f >= 15 && f < 30)
-      this.fx.collect(view.akoRig?.grip(1) ?? this.fx.rigHand(state, 1), f, 15, 30, 1.12);
-    if (p.actionId === 'stance' && f >= 18 && f < 36) {
+    const { gathers } = definitionOf(p.actionId);
+    if (gathers && f >= gathers.from && f < gathers.until) {
+      const [start, end] = gathers.flow;
+      this.fx.collect(view.akoRig?.grip(1) ?? this.fx.rigHand(state, 1), f, start, end, gathers.size);
+    }
+    if (traitsOf(p.actionId).switchesStance && f >= 18 && f < 36) {
       const center =
         f < 34
           ? this.fx.blade.heartPoint
@@ -241,17 +245,13 @@ export class PropEffects {
           0.84 * (1 - ease((f - 33) / 3))
         );
     }
-    if (p.actionId === 'melee.1' && f < 20)
-      this.fx.collect(view.akoRig?.grip(1) ?? this.fx.rigHand(state, 1), f, 1, 19, 0.98);
-    if (p.actionId === 'melee.5' && f < 10)
-      this.fx.collect(view.akoRig?.grip(1) ?? this.fx.rigHand(state, 1), f, 0, 10, 0.66);
-    if (p.actionId === 'intro' && f < 10)
+    if (traitsOf(p.actionId).entersField && f < 10)
       this.fx.sprite('SwapEntry', start, 1.4, 2.06, f / 10, 0.78 * (1 - f / 12));
     if (state.swapped && state.swapAge < 10 && state.swapAge >= 1) {
       const u = (state.swapAge - 1) / 9;
       this.fx.sprite('SwapEntry', world(state.incoming, 0.02), 0.89, 1.75, u, 0.68 * (1 - u));
     }
-    if (this.fx.standIns.shows('prop') && p.actionId === 'liberation') {
+    if (this.fx.standIns.shows('prop') && traitsOf(p.actionId).isCutscene) {
       const hand = view.akoRig?.grip(0) ?? this.fx.rigHand(state, 0);
       const angle = this.fx.standIns.rotationOf('prop', new T.Quaternion());
       const candle = this.fx.orbs.liquid('palm.L', 'Candelabrum', hand, angle, 1);
@@ -289,7 +289,7 @@ export class PropEffects {
         this.fx.standIns.replace('prop');
       }
     }
-    if (p.actionId === 'liberation' && f >= 70 && f < 150) {
+    if (traitsOf(p.actionId).isCutscene && f >= 70 && f < 150) {
       const u = normalizedRange(f, 70, 150);
       this.fx.sprite('BloodAura', at(actor, 0, 1, 0), 3.26, 3.13, u, 0.72 * envelope(u, 0.3, 0.8));
       if (this.fx.used.has('BloodAura')) this.fx.standIns.replace('aura');
@@ -303,6 +303,6 @@ export class PropEffects {
           0.4
         );
     }
-    if (p.actionId === 'liberation' && f >= 12 && f < 40) this.fx.collect(this.fx.blade.heartPoint, f, 17, 38, 0.28);
+    if (traitsOf(p.actionId).isCutscene && f >= 12 && f < 40) this.fx.collect(this.fx.blade.heartPoint, f, 17, 38, 0.28);
   }
 }

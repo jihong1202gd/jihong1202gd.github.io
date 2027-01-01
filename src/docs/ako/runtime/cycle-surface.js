@@ -1,4 +1,4 @@
-import { actionOf } from '/docs/ako/actions.js';
+import { actionOf, paperOf } from '/docs/ako/actions.js';
 import { FrameWindow } from '/docs/ako/runtime/frame-window.js';
 import { SurfaceAdapter } from '/docs/ako/runtime/surface-adapter.js';
 import { MotionSurface } from '/docs/ako/motion-surface.js';
@@ -28,8 +28,7 @@ class CycleSurface {
     this.window = new FrameWindow(this);
     this.labels = makeLabels(canvas);
     // Match the unscaled paper slot when mobile display:none hides its size.
-    this.width = actionOf(page) === 'rotation' ? 542 : 540;
-    this.height = actionOf(page) === 'rotation' ? 244 : 243;
+    [this.width, this.height] = paperOf(actionOf(page));
   }
   get receipt() {
     return this.last;

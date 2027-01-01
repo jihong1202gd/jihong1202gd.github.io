@@ -1,9 +1,10 @@
+import { ease, span } from '/docs/ako/actions/ease.js';
 import { held, incomingRanged } from '/docs/ako/actions/material.js';
 
 export const stance = {
   id: 'stance',
   sheet: 20,
-  traits: ['shootsBlood', 'framesAction', 'midRange', 'usesStudio'],
+  traits: ['shootsBlood', 'framesAction', 'midRange', 'usesStudio', 'switchesStance'],
   // metres to the first opponent at the start
   distance: 2.15,
   // frame at which the hand lets go of the sword
@@ -16,6 +17,8 @@ export const stance = {
   recoil: () => [0.73, 0, -1],
   // when blood gathers into a weapon and when it scatters
   material: {
+    orbit: (s, id) =>
+      incomingRanged(s) ? held(s.f, null, [0, 13], id) : held(s.f, [30, 40], null, id),
     blade: (s) => (incomingRanged(s) ? held(s.f, [30, 40]) : held(s.f, null, [0, 13])),
     heart: (s) => held(s.f, [2, 16], [30, 34]),
   },
@@ -29,4 +32,22 @@ export const stance = {
   warm: {
     samples: [10, 19, 30],
   },
+  // the simple body that stands in for her model
+  stand: {
+    rest: 'contempt',
+    heart: { frames: [0, 34], at: [0, 1.44] },
+    chargesFrom: 20,
+  },
+  // the heart of blood
+  heart: {
+    place: ({ f }, { grips, ahead, melts }) => ({
+      anchor: grips().addScaledVector(ahead, 0.045),
+      size: melts ? 0.2 * ease(span(f, 2, 15)) * (1 - ease(span(f, 30, 34))) : 0.2,
+      phase: span(f, 10, 30),
+    }),
+  },
+  // the lines it adds to the reach of its attack
+  strokes: 'heart',
+  // how its blood flows
+  flows: 'heart',
 };

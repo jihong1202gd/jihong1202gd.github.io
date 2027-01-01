@@ -1,3 +1,4 @@
+import { traitsOf } from '/docs/ako/actions.js';
 import {
   Box3,
   Group,
@@ -181,7 +182,7 @@ function setupRig(asset, proxy, canvas) {
     if (shareFade) {
       const before = mat.onBeforeCompile,
         key = mat.customProgramCacheKey();
-      mat.onBeforeCompile = function (shader, renderer) {
+      mat.onBeforeCompile = function(shader, renderer) {
         before.call(this, shader, renderer);
         shader.fragmentShader = shader.fragmentShader.replace(
           '#include <opaque_fragment>',
@@ -237,7 +238,7 @@ function setupRig(asset, proxy, canvas) {
     update(state, frameAt) {
       playback.prepareContact(state, frameAt);
       const lean = proxy.torso.rotation.x;
-      const invertedOrder = state.p.move !== 'beam';
+      const invertedOrder = !traitsOf(state.p.actionId).firesBeam;
       const proxyIndex = (index) => (invertedOrder ? 1 - index : index);
       const silhouette = blinkStaging(state)?.bodyOpacity ?? 1;
       const alpha = (state.outroAlpha ?? 1) * silhouette;
@@ -284,10 +285,10 @@ function setupRig(asset, proxy, canvas) {
 
       const reach = (local) => root.localToWorld(local.clone());
       const gripBlend =
-        state.p.move === 'beam'
+        traitsOf(state.p.actionId).firesBeam
           ? Math.min(1, clamp(state.f / 11), clamp((48 - state.f) / 7)) * 0.62
           : 0;
-      if (state.p.move !== 'beam') {
+      if (!traitsOf(state.p.actionId).firesBeam) {
         const axis = xAxis
           .clone()
           .applyQuaternion(root.quaternion)
@@ -314,7 +315,7 @@ function setupRig(asset, proxy, canvas) {
         const source = proxy.legs[proxyIndex(index)];
         const sign = index === 0 ? -1 : 1;
         const reference =
-          state.p.move === 'beam'
+          traitsOf(state.p.actionId).firesBeam
             ? new Vector3(sign * 0.13, 0.055, 0.075)
             : new Vector3(sign * 0.13, 0.08, sign * 0.07);
         const displacement = source.shoe.position.clone().sub(reference);

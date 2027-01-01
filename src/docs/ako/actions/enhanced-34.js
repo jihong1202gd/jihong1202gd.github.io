@@ -4,7 +4,7 @@ import { mark } from '/docs/ako/actions/material.js';
 export const enhancedHit34 = {
   id: 'enhanced.34',
   sheet: 31,
-  traits: ['enhanced', 'heavyForms', 'strongFlow', 'framesAction', 'midRange', 'sideLens', 'drawsOwnVolume', 'usesStudio'],
+  traits: ['enhanced', 'heavyForms', 'strongFlow', 'framesAction', 'midRange', 'sideLens', 'drawsOwnVolume', 'usesStudio', 'drills'],
   firstHit: 3,
   // metres to the first opponent at the start
   distance: 1.75,
@@ -24,6 +24,7 @@ export const enhancedHit34 = {
   },
   // the top view
   diagram: {
+    trailWidth: ({ attack }) => (attack ? undefined : 0.13),
     captions: [[0, '드릴 응축'], [30, '드릴 관통'], [40, '전방에 혈액 확산'], [73, '첫 X자 타격'], [83, '두 번째 X자 타격'], [94, '복귀']],
     scale: 29,
   },
@@ -49,4 +50,8 @@ export const enhancedHit34 = {
     const size = mix(0.7, 4.55, ease((f - p.cuts[2]) / 24));
     return [event('pool', at(actor, 0, 0.065, 0), size, 0.12 + 0.6 * ease((f - 83) / 11))];
   },
+  // which of the clips plays
+  chooseTake: ({ mode }) => (mode.n === 2 ? 0 : 1),
+  // the lines it adds to the reach of its attack
+  strokes: 'drill',
 };

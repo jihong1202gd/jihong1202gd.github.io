@@ -1,6 +1,6 @@
-import { actionOf } from '/docs/ako/actions.js';
+import { actionOf, paperOf, traitsOf } from '/docs/ako/actions.js';
 import { renderSizing } from '/docs/ako/runtime/render-sizing.js';
-import {acceptPending} from '/docs/ako/runtime/worker-inbox.js';
+import { acceptPending } from '/docs/ako/runtime/worker-inbox.js';
 // src/ako/staging/worker.mjs
 import { useBroker } from "/docs/ako/runtime/reader-bytes.js";
 import { FrameSource, ImpactHistory, catalog } from "/docs/ako/frame-source.js";
@@ -203,7 +203,7 @@ function sendFrame({ port, m, view: view2, record, source: source2, history: his
   const sample = fraction === frame ? state : route.read(fraction);
   const pose = view2.proxy.diagramPose(sample === state ? null : sample, sample.p.page);
   const traces = [];
-  if (pose?.source!=='rig' && sample.p.actionId === 'melee.3' && !sample.prelude) {
+  if (pose?.source !== 'rig' && traitsOf(sample.p.actionId).lifts && !sample.prelude) {
     const attack = sample.p.attacks[0];
     const [start] = meleeWindows2(23, attack)[0];
     for (const [from, to] of [[0, start], [start, attack.frame]]) {
@@ -261,7 +261,7 @@ async function assemble({
 }) {
   const [{ StoryboardView }, effects, { attachAkoRig }, { attachIntegratedEffects }, { prepareSurface }] = await dependencies2();
   if (!valid()) return;
-  const overlap = actionOf(page) === 'rotation' && route.mode.full;
+  const overlap = traitsOf(actionOf(page)).playsCycle && route.mode.full;
   if (!overlap) await body2();
   if (!valid()) return;
   await turn2("setup");
@@ -287,7 +287,8 @@ async function assemble({
     throw Object.assign(e, { code: "context" });
   }
   attachView(scene);
-  scene.resize(spec.width || (actionOf(page) === 'rotation' ? 542 : 540), spec.height || (actionOf(page) === 'rotation' ? 244 : 243));
+  const [paperWidth, paperHeight] = paperOf(actionOf(page));
+  scene.resize(spec.width || paperWidth, spec.height || paperHeight);
   const plan = planForRoute2(page, route);
   stage2("attach");
   const marked = (name) => (ok) => {
@@ -362,10 +363,12 @@ function practiceSettled() {
   retire();
 }
 var turn = () => stage3d.turn({ kind: "cycle" });
-var lifetime = routeLifetime({ nowGeneration: () => generation, expire: (preparing) => {
-  if (!preparing) stage("expired", "route");
-  clear();
-} });
+var lifetime = routeLifetime({
+  nowGeneration: () => generation, expire: (preparing) => {
+    if (!preparing) stage("expired", "route");
+    clear();
+  }
+});
 var source = new FrameSource();
 var history = new ImpactHistory();
 var motionPreference = { matches: false };
@@ -642,7 +645,7 @@ function connect(port) {
           if (port === index && !renderSizing.mobile)
             active.ready.then(() => {
               if (port === index && !reader && !guests.size) standby.prepare();
-            }, () => {});
+            }, () => { });
           break;
         case "draw":
           if (port === reader) {

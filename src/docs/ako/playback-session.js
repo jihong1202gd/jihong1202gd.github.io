@@ -1,3 +1,4 @@
+import { traitsOf } from '/docs/ako/actions.js';
 // A single owner of the route, cursor and clock. Neither a seek nor a mode
 // switch advances the old route. Time is supplied by the document adapter.
 export class PlaybackSession {
@@ -54,7 +55,7 @@ export class PlaybackSession {
   selectMode(scene, id, { lead = 0, frame, preview = false, match } = {}) {
     const route = this.#source.route(scene, id, lead);
     const { mode, p } = route;
-    const showSwap = preview && mode.swap !== undefined && p.move !== 'blinkWait';
+    const showSwap = preview && mode.swap !== undefined && !traitsOf(p.actionId).waitsForBlow;
     const start = match
       ? this.#source.compareMode(match.route, route, match.frame)
       : (frame ?? (showSwap ? Math.max(0, mode.swap - 6) : route.first));

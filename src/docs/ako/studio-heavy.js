@@ -1,3 +1,4 @@
+import { traitsOf } from '/docs/ako/actions.js';
 import * as T from '/docs/ako/assets/vendor/three.module.min.js';
 import { clamp, ease, boulderFlightFrames, boulderLiftFrames } from '/docs/ako/geometry.js';
 
@@ -363,10 +364,10 @@ function floorCut(kit, fx, s) {
 
 export function paintHeavy(kit, fx, s, impacts, frameAt) {
   const { p, f, mode } = s;
-  if (p.actionId === 'enhanced.12') {
+  if (traitsOf(p.actionId).hurlsBoulder) {
     if (f >= 5 && f < p.cuts[2]) feline(kit, fx, s, frameAt);
     if (mode.n > 1) throwRock(kit, fx, s, frameAt);
-  } else if (p.actionId === 'enhanced.34') {
+  } else if (traitsOf(p.actionId).drills) {
     if (f >= 9 && f < p.attacks[0].cancel + 10) screw(kit, fx, s);
     if (mode.n > 1 && f >= p.cuts[2] && f < p.attacks[1].cancel) floorCut(kit, fx, s);
   }

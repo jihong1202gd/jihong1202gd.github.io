@@ -1,4 +1,4 @@
-import { traitsOf } from '/docs/ako/actions.js';
+import { definitionOf, traitsOf } from '/docs/ako/actions.js';
 import { OrbitRig } from '/docs/ako/orbit-rig.js';
 import { legacyFormation } from '/docs/ako/runtime/formation-options.js';
 import * as T from '/docs/ako/assets/vendor/three.module.min.js';
@@ -40,7 +40,7 @@ export class OrbEffects {
     const aim = world(state.target, (state.target.y ?? 0) + state.target.h * 0.74);
     const axis = unitAxis(palm, aim);
     // The firing hand points through the pressure orb. A thrown orb sits in the palm.
-    const origin = this.orbitRig.cast(palm, axis, state.p.actionId === 'ranged.12' ? 0.18 : 0.1);
+    const origin = this.orbitRig.cast(palm, axis, definitionOf(state.p.actionId).castReach ?? 0.1);
     return { origin, axis };
   }
   // Storyboards may reuse a take. Each live projectile has its own sampled
@@ -185,7 +185,7 @@ export class OrbEffects {
   }
   flying(state, frameAt) {
     const { p, f, actor, ranged, mode, form } = state;
-    const jet = p.actionId === 'ranged.12';
+    const jet = traitsOf(p.actionId).shoots;
     const attacks = p.attacks.slice(0, mode.n === 2 ? 2 : 1);
     const recent = attacks.findLast((attack) => f >= attack.frame && f < attack.cancel);
     const active = ranged?.attack ?? recent;
@@ -340,7 +340,7 @@ export class OrbEffects {
     const { p, f, form, actor, bomb } = state;
     const view = this.fx.view;
     const heading = forward(actor.yaw);
-    const beam = p.move === 'beam';
+    const beam = traitsOf(p.actionId).firesBeam;
     // At the 33F cut the jet stops. Only the detached spray persists;
     // sample its last world path, never the incoming attack's moving hands.
     if (state.motionCycle && (traitsOf(p.actionId).followsJet) && f < 6 && frameAt) {
@@ -451,7 +451,7 @@ export class OrbEffects {
       this.flying(state, frameAt);
       const performanceFrame = state.phaseFrame ?? f;
       if (
-        p.actionId === 'ranged.12' &&
+        traitsOf(p.actionId).shoots &&
         !state.done &&
         performanceFrame >= p.cuts[2] &&
         performanceFrame < p.cuts[3] + 11
@@ -484,7 +484,7 @@ export class OrbEffects {
         // its tangent from the same path, including the fading release offset.
         const previous = frameAt?.((state.cycleFrame ?? f) - Math.min(1, bomb.flight * 10));
         let axis = forward(actor.yaw).setY(-0.66).normalize();
-        if (previous?.p.actionId === 'ranged.5' && previous.bomb) {
+        if (traitsOf(previous?.p.actionId).lobsBomb && previous.bomb) {
           const from =
             previous.bomb.flight > 0
               ? this.bombCenter(previous, frameAt)
@@ -503,7 +503,7 @@ export class OrbEffects {
         );
       } else this.fx.collect(center, f, 2, p.cuts[2] - 8, s * 2.5 + 0.28);
     }
-    if (p.actionId === 'ranged.5' && form) {
+    if (traitsOf(p.actionId).lobsBomb && form) {
       const [contact, burst] = p.attacks[0].ticks;
       if (f >= contact && f < burst) {
         const u = normalizedRange(f, contact, burst);

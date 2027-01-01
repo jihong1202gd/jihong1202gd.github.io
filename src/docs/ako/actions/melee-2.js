@@ -3,7 +3,7 @@ import { held } from '/docs/ako/actions/material.js';
 export const meleeHit2 = {
   id: 'melee.2',
   sheet: 22,
-  traits: ['melee', 'swingsSword', 'leavesBlade', 'trailsSword', 'takesSwordOver', 'turnsRound', 'dome', 'glintsAlongCut', 'framesAction', 'closeRange', 'sideLens', 'marksTip', 'drawsOwnVolume', 'rigDrawsBlade', 'warmsAfterCancel'],
+  traits: ['melee', 'swingsSword', 'leavesBlade', 'trailsSword', 'takesSwordOver', 'turnsRound', 'glintsAlongCut', 'framesAction', 'closeRange', 'sideLens', 'marksTip', 'drawsOwnVolume', 'rigDrawsBlade', 'warmsAfterCancel', 'hidesAim', 'usesStrikeForms', 'spins'],
   firstHit: 2,
   // metres to the first opponent at the start
   distance: 1.75,
@@ -24,6 +24,7 @@ export const meleeHit2 = {
   },
   // the top view
   diagram: {
+    trailWidth: (state, trails) => (trails >= 5 ? undefined : 0.28),
     sword: [1.82, 0.35],
     captions: [[0, '회전축'], [21, '대회전 타격'], [23, '회전 잔광'], [36, '관성'], [81, '복귀']],
     origin: 278,
@@ -34,4 +35,12 @@ export const meleeHit2 = {
   },
   // the shape of its reach
   volume: 'forward-dome',
+  // the simple body that stands in for her model
+  stand: {
+    sword: { shown: ({ p, f }) => f <= p.segments.find((s) => s.performance).start, tilt: 1.12 },
+  },
+  // [before, after] the hit, the frames its blade is traced
+  traced: () => [5, 15],
+  // the crest along the cut: the stretch it covers, how clear, how high, how deep
+  crest: { rails: [[0.12, 0.91]], rise: 1.14 },
 };

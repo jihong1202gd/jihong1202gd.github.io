@@ -17,7 +17,7 @@ const ease = (t) => {
 };
 export function loadStudio(p) {
   // The lash films use only the local strip shader, no additional GLB.
-  if (actionOf(p) === 'melee.4') return {};
+  if (traitsOf(actionOf(p)).lashes) return {};
   if (!traitsOf(actionOf(p)).usesStudio) return null;
   return collection('TripoSuite', () =>
     Promise.all([gltf('TripoSuite'), loadMeleeForms(21)]).then(([{ scene }, stock]) => {
@@ -275,8 +275,8 @@ export class StudioFX {
   paint(fx, s, impacts, frameAt) {
     this.eye = Z.clone().applyQuaternion(fx.view.camera.quaternion);
     const action = s.p.actionId;
-    if (action === 'counter') paintBlink(this, fx, s);
-    if (action === 'melee.4' && fx.melee.liveLash && frameAt) paintLash(this, fx, s, frameAt);
+    if (traitsOf(action).answersBlow) paintBlink(this, fx, s);
+    if (traitsOf(action).lashes && fx.melee.liveLash && frameAt) paintLash(this, fx, s, frameAt);
     if (traitsOf(action).shootsBlood) paintRange(this, fx, s, impacts, frameAt);
     if (traitsOf(action).opensFlowers) paintBloom(this, fx, s, impacts, frameAt);
     if (traitsOf(action).heavyForms) paintHeavy(this, fx, s, impacts, frameAt);

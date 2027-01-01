@@ -1,3 +1,4 @@
+import { traitsOf } from '/docs/ako/actions.js';
 import { Strands as BurstStrands } from '/docs/ako/fx/strands.js';
 import { Fog as BurstMist } from '/docs/ako/fx/ghosts.js';
 import { Sparks as BurstSparks } from '/docs/ako/skilltakes/lib-fx.js';
@@ -174,7 +175,7 @@ function resolveBloom(s) {
       age = s.live.tick - tick;
     if (age >= 0 && age < 16) return { body, age };
   }
-  if (s.p.move !== 'blinkSuccess' || !s.counter) return;
+  if (!traitsOf(s.p.actionId).answersBlow || !s.counter) return;
   const hit = s.p.attacks[0].frame,
     age = s.f - hit;
   if (age < -5 || age >= 16) return;

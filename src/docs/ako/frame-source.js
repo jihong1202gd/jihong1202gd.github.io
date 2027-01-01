@@ -1,4 +1,4 @@
-import { actionOf, definitionOf } from '/docs/ako/actions.js';
+import { actionOf, definitionOf, traitsOf } from '/docs/ako/actions.js';
 import { pages } from '/docs/ako/pages-data.js';
 import {
   frameState,
@@ -14,18 +14,18 @@ import { bodyFrameFor } from '/docs/ako/body-motion-map.js';
 import { impactEvents, impactStyle, heldImpacts } from '/docs/ako/impact-model.js';
 
 export function repeatsPitchCuts(p, mode) {
-  return p.actionId === 'ranged.34' && mode.n === 2;
+  return traitsOf(p.actionId).pitches && mode.n === 2;
 }
 
 function pageCutAt(state) {
   const { p, mode, f, cut } = state;
-  if (p.move === 'blinkSuccess' && mode.follow && cut >= 4) return 2;
+  if (traitsOf(p.actionId).answersBlow && mode.follow && cut >= 4) return 2;
   return repeatsPitchCuts(p, mode) && f >= p.attacks[0].cancel ? cut + 2 : cut;
 }
 
 function cutListFor(p, mode) {
   const cuts = p.sections;
-  if (p.move === 'blinkSuccess') {
+  if (traitsOf(p.actionId).answersBlow) {
     return mode.follow
       ? [...cuts.slice(0, 2), cuts[mode.follow === 'melee' ? 4 : 5]]
       : cuts.slice(0, 4);
@@ -65,8 +65,8 @@ function blinkSpecKind({ p, mode, f, counter }, eventKind) {
 }
 
 export function blinkChainPhase(state) {
-  if (state.p.move === 'blinkSuccess') return 'success';
-  if (state.p.move === 'blinkExpiry') return 'expiry';
+  if (traitsOf(state.p.actionId).answersBlow) return 'success';
+  if (traitsOf(state.p.actionId).lapses) return 'expiry';
   if (state.blink?.success) return 'success';
   if (state.f >= state.p.end) return 'expiry';
   if (state.f < 10) return 'activation';
@@ -103,16 +103,16 @@ export class ActionCatalog {
   }
   scene(page, { stance = 'melee', path = 'toward' } = {}) {
     const base = this.#entries.get(page);
-    checked(actionOf(page) === 'rotation' || base, 'Unknown scene ' + page);
+    checked(traitsOf(actionOf(page)).playsCycle || base, 'Unknown scene ' + page);
     const sceneId = actionOf(page);
-    const key = [this.version, sceneId, actionOf(page) === 'rotation' ? stance : '', actionOf(page) === 'wait' ? path : ''].join(
+    const key = [this.version, sceneId, traitsOf(actionOf(page)).playsCycle ? stance : '', traitsOf(actionOf(page)).waitsForBlow ? path : ''].join(
       '/'
     );
     if (!this.#actions.has(key)) {
       const p =
-        actionOf(page) === 'rotation'
+        traitsOf(actionOf(page)).playsCycle
           ? cyclePage(stance)
-          : actionOf(page) === 'wait'
+          : traitsOf(actionOf(page)).waitsForBlow
             ? { ...base, blinkPreview: blinkAttackPreview(path) }
             : base;
       const modes = modesFor(p),
@@ -150,7 +150,7 @@ export class ActionCatalog {
 export const catalog = new ActionCatalog();
 
 function indexStoryboard(p, mode, modes) {
-  if (p.move === 'cycle') {
+  if (traitsOf(p.actionId).playsCycle) {
     const cycleClips = cycleStoryboard(mode);
     return { cycleClips, cutTargets: cycleClips.map(({ frame }) => ({ mode: mode.id, frame })) };
   }
@@ -183,12 +183,12 @@ export class FrameSource {
     const { p, modes } = scene,
       mode = modes.find((m) => m.id === id);
     checked(mode, 'Unknown mode ' + id);
-    const branch = mode.branch ?? (p.actionId === 'counter' ? lead : 0);
+    const branch = mode.branch ?? (traitsOf(p.actionId).answersBlow ? lead : 0);
     const blinkChain = createBlinkChain(p, mode, branch);
     const first = blinkChain ? -blinkChain.prefix : 0;
     const read = blinkChain
       ? blinkChain.read
-      : p.move === 'cycle'
+      : traitsOf(p.actionId).playsCycle
         ? (f) => cycleAt(mode, f)
         : (f) => frameState(p, mode, f);
     if (!this.#index.has(mode)) {
@@ -253,7 +253,7 @@ export class FrameSource {
     const hitActive = state.counter ? state.counter.hit : state.form?.active;
     const active = state.prelude
       ? ''
-      : p.move === 'blinkSuccess'
+      : traitsOf(p.actionId).answersBlow
         ? blinkSpecKind(state, eventKind)
         : (eventKind ??
           (hitActive

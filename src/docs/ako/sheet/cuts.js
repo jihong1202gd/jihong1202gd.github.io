@@ -1,4 +1,4 @@
-import { actionOf, chapterOf, traitsOf } from '/docs/ako/actions.js';
+import { actionOf, chapterOf, definitionOf, traitsOf } from '/docs/ako/actions.js';
 import { portfolioCopy } from '/docs/ako/pages-data.js';
 import { repeatsPitchCuts } from '/docs/ako/frame-source.js';
 
@@ -16,7 +16,7 @@ export const cutsNeeds = {
 export function createCuts(sheet) {
   function cutFormat(page) {
     const action = actionOf(page);
-    return action === 'liberation' ? 'cutscene' : traitsOf(action).enhanced ? 'wide' : 'standard';
+    return definitionOf(action).cutFormat ?? (traitsOf(action).enhanced ? 'wide' : 'standard');
   }
   function cutFigure(cut, index, page, number, mirrored = false) {
     const action = actionOf(page);
@@ -79,9 +79,9 @@ export function createCuts(sheet) {
     sheet.cutStrip.dataset.format = cutFormat(p.page);
     for (const key of ['sourcePage', 'sourceCut', 'attack']) delete sheet.cutStrip.dataset[key];
     sheet.$('contiLabel').textContent = '콘티';
-    sheet.cycleHits.hidden = p.move !== 'cycle';
-    sheet.query('.cycle-controls').hidden = p.move !== 'cycle';
-    if (p.move === 'cycle') return;
+    sheet.cycleHits.hidden = !traitsOf(p.actionId).playsCycle;
+    sheet.query('.cycle-controls').hidden = !traitsOf(p.actionId).playsCycle;
+    if (traitsOf(p.actionId).playsCycle) return;
     sheet.ui.route.pageCuts.forEach((cut, i) => {
       sheet.cutSequence.append(cutButton(cut.title, i));
       sheet.cutStrip.append(cutFigure(cut, i, p.page, i));
@@ -128,7 +128,7 @@ export function createCuts(sheet) {
   function planCutNavigation() {
     const { p, mode } = sheet.ui;
     delete sheet.cutStrip.dataset.activeCut;
-    if (p.move === 'cycle') {
+    if (traitsOf(p.actionId).playsCycle) {
       planCycleNavigation(p, mode);
       return;
     }
@@ -157,7 +157,7 @@ export function createCuts(sheet) {
     sheet.$('cutIndex').hidden = show;
     if (!show) return;
     const segment = sheet.ui.route.segments.findLast((segment) => segment.start <= route[position].frame);
-    const kind = p.actionId === 'liberation' ? '컷신' : segment?.performance ? '연기' : '액션';
+    const kind = definitionOf(p.actionId).copy?.process ?? (segment?.performance ? '연기' : '액션');
     sheet.processHead.querySelector('.process-no').textContent = position + 1;
     sheet.processHead.querySelector('.process-kind').textContent = kind;
     sheet.processHead.setAttribute('aria-label', kind + ' ' + (position + 1) + ' / ' + route.length);
@@ -173,13 +173,13 @@ export function createCuts(sheet) {
     const index = +sheet.cutStrip.dataset.activeCut;
     // The waiting image precedes the expiry cut for the chosen A/B branch.
     // After that first step both comparison cuts remain directly accessible.
-    if (index === -1 && direction > 0 && sheet.ui.p.actionId === 'expiry') {
+    if (index === -1 && direction > 0 && traitsOf(sheet.ui.p.actionId).lapses) {
       const same = sheet.ui.route.cutTargets.findIndex(
         (target, i) => target?.mode === sheet.ui.mode.id && (!imagesOnly || sheet.ui.route.pageCuts[i].image)
       );
       if (same >= 0) return same;
     }
-    const clips = sheet.ui.p.move === 'cycle' ? sheet.ui.route.cycleClips : null;
+    const clips = traitsOf(sheet.ui.p.actionId).playsCycle ? sheet.ui.route.cycleClips : null;
     for (let i = index + direction; i >= 0 && i < sheet.ui.route.cutTargets.length; i += direction) {
       if (!sheet.ui.route.cutTargets[i]) continue;
       if (!imagesOnly || (clips ? clips[i].step : sheet.ui.route.pageCuts[i]).image) return i;
@@ -219,7 +219,7 @@ export function createCuts(sheet) {
   }
   function showCut(index) {
     const { p, mode } = sheet.ui,
-      clip = p.move === 'cycle' ? sheet.ui.route.cycleClips[index] : null;
+      clip = traitsOf(p.actionId).playsCycle ? sheet.ui.route.cycleClips[index] : null;
     const step = clip?.step ?? sheet.ui.route.pageCuts?.[index];
     if (!step) return;
     const source = clip?.source ?? p;
@@ -270,13 +270,13 @@ export function createCuts(sheet) {
         (clip ? step.caption : undefined) ??
         (captions.length === source.sections.length ? captions[sourceIndex]?.text : ''));
     const leftPitch =
-      actionOf(source.page) === 'ranged.34' && sourceIndex < 2 && (clip ? clip.attack === 4 : repeated);
+      traitsOf(actionOf(source.page)).pitches && sourceIndex < 2 && (clip ? clip.attack === 4 : repeated);
     if (caption && (clip?.mirrored || leftPitch)) caption = caption.replaceAll('오른손', '왼손');
-    if (actionOf(source.page) === 'liberation') {
+    if (traitsOf(actionOf(source.page)).isCutscene) {
       const cues = sheet.liberationDirection[sourceIndex];
       if (cues) caption = cues.map((item) => item.text).join(' · ');
     }
-    if (actionOf(source.page) === 'ranged.34' && sourceIndex < 2 && !clip) {
+    if (traitsOf(actionOf(source.page)).pitches && sourceIndex < 2 && !clip) {
       sheet.$('currentCut').textContent =
         (leftPitch ? '왼손' : '오른손') +
         (sourceIndex === 0 ? ' · 응집 준비' : leftPitch ? ' · 87f 발사' : ' · 39f 발사');

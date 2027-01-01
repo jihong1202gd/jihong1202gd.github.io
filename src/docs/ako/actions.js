@@ -8,6 +8,7 @@ const none = Object.freeze({});
 
 export const actionOf = (page) => bySheet.get(page);
 export const definitionOf = (action) => byId.get(action) ?? none;
+export const paperOf = (action) => definitionOf(action).paper ?? [540, 243];
 
 // A trait names what several actions share, such as 'swingsSword'. Every action
 // answers every trait with true or false.
@@ -25,7 +26,7 @@ const chapters = {
   action: Object.freeze({ part: '4', header: 'PART 04', kicker: '액션 연속성 명세' }),
 };
 export const chapterOf = (action) =>
-  action === 'rotation'
+  traitsOf(action).playsCycle
     ? chapters.cycle
     : traitsOf(action).blink
       ? chapters.blink

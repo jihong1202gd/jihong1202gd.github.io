@@ -1,4 +1,4 @@
-import { actionOf, definitionOf } from '/docs/ako/actions.js';
+import { actionOf, definitionOf, traitsOf } from '/docs/ako/actions.js';
 import {
   visibleHitEnemies,
   ringPoints,
@@ -25,7 +25,7 @@ const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
 export function contactBeat(state, frameAt) {
   const { p, attack, form, counter, f, practice, contact } = state;
   const out = { power: 0, dx: 0, dy: 0, zoom: 1, hits: [] };
-  if (state.done || state.prelude || p.actionId === 'liberation' || (!attack && !counter)) return out;
+  if (state.done || state.prelude || traitsOf(p.actionId).isCutscene || (!attack && !counter)) return out;
   const current = visibleHitEnemies(state);
   const sample = (t) => (t === f ? state : frameAt?.((state.cycleFrame ?? f) - f + t));
   const add = (id, tick, weight = 1) => {
@@ -56,7 +56,7 @@ export function contactBeat(state, frameAt) {
           ? 51
           : blinkShotFrame + 12;
     for (const id of current) add(id, tick);
-  } else if (p.move === 'beam') {
+  } else if (traitsOf(p.actionId).firesBeam) {
     if (!form?.active) return out;
     const first = contact?.first;
     if (first?.size) {

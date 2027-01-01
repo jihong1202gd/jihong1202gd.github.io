@@ -1,3 +1,4 @@
+import { traitsOf } from '/docs/ako/actions.js';
 import { placeLabels } from '/docs/ako/runtime/enemy-labels.js';
 import * as THREE from '/docs/ako/assets/vendor/three.module.min.js';
 import { blinkStaging } from '/docs/ako/blink-staging.js';
@@ -70,10 +71,10 @@ export class SceneReport {
     this.view.canvas.dataset.hitPolygon = JSON.stringify(
       this.view.shock.visible ? Array.from(this.view.shock.geometry.attributes.position.array) : []
     );
-    this.view.canvas.dataset.beamLength = p.move === 'beam' ? (state.form?.depth ?? 0) : '';
+    this.view.canvas.dataset.beamLength = traitsOf(p.actionId).firesBeam ? (state.form?.depth ?? 0) : '';
     this.view.canvas.dataset.beamVisible = String(this.view.beam.visible);
     this.view.canvas.dataset.beamRadius =
-      p.move === 'beam' && state.form?.active ? state.form.radius : '';
+      traitsOf(p.actionId).firesBeam && state.form?.active ? state.form.radius : '';
     this.view.canvas.dataset.drillAura = String(this.view.drillAura.visible);
     if (this.view.drillAura.visible) {
       const { x, y, z } = this.view.drillAura.position;

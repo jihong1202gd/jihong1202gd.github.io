@@ -1,9 +1,10 @@
+import { ease, mix } from '/docs/ako/actions/ease.js';
 import { held, mark, swordId } from '/docs/ako/actions/material.js';
 
 export const expiry = {
   id: 'expiry',
   sheet: 16,
-  traits: ['blink', 'branchesOnWait', 'hidesProcess', 'hasNoNext'],
+  traits: ['blink', 'branchesOnWait', 'hidesProcess', 'hasNoNext', 'hidesAim', 'lapses'],
   // metres to the first opponent at the start
   distance: 4.2,
   // frame at which the hand lets go of the sword
@@ -25,5 +26,31 @@ export const expiry = {
   // frames to draw before the reader can press play
   warm: {
     samples: [12, 16, 40],
+  },
+  // the simple body that stands in for her model
+  stand: {
+    pose: ({ p, f, mode }, pose, { poses, blend }) => {
+      if (mode.branch === undefined) return pose;
+      const base = poses[p.poses[mode.branch]];
+      return f < 35 ? blend(poses.charge, base, 0) : blend(base, poses.idle, ease((f - 70) / 20));
+    },
+    // the blade gathers out of mist
+    sword: {
+      shown: ({ f }) => f >= 15 && f < 90,
+      growth: (f) => mix(0.14, 1, ease((f - 15) / 20)),
+      opacity: (f) => ease((f - 15) / 20),
+    },
+  },
+  // [length, width] of the sword before the model holds it
+  plainSword: [1.66, 0.33],
+  // blood streaming into the sword hand
+  gathers: { from: 15, until: 30, flow: [15, 30], size: 1.12 },
+  // which of the clips plays
+  chooseTake: ({ mode }) => mode.branch ?? 0,
+  // the frame of the clip to show
+  clipAt: ({ f }, take) => f + take.first,
+  // words on its sheet
+  copy: {
+    start: '0f = 15쪽 대기 만료 72f',
   },
 };

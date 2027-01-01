@@ -1,3 +1,4 @@
+import { traitsOf } from '/docs/ako/actions.js';
 import { updateGeometry } from '/docs/ako/runtime/geometry-stream.js';
 import * as THREE from '/docs/ako/assets/vendor/three.module.min.js';
 import { blinkStaging } from '/docs/ako/blink-staging.js';
@@ -101,7 +102,7 @@ export class AttackVolumes {
     this.view.beam.visible = this.view.halo.visible = this.view.aimLine.visible = false;
     for (const { cap } of this.view.beamCaps) cap.visible = false;
     this.view.drillAura.visible = false;
-    if (p.move === 'beam') this.beam(state);
+    if (traitsOf(p.actionId).firesBeam) this.beam(state);
     this.view.orb.visible = false;
     this.view.boulder.visible = false;
     this.view.whip.visible = false;
@@ -115,7 +116,7 @@ export class AttackVolumes {
     }
     this.view.drill.visible = false;
     this.view.bombSurface.visible = false;
-    this.view.aura.visible = p.move === 'liberation' && f >= 110 && f < 150;
+    this.view.aura.visible = traitsOf(p.actionId).isCutscene && f >= 110 && f < 150;
     if (this.view.aura.visible) {
       this.view.aura.position.set(actor.x, 1, actor.z);
       const growth = ease((f - 110) / 22);
@@ -138,7 +139,7 @@ export class AttackVolumes {
       this.view.bombSurface.scale.setScalar(bomb.radius + 0.007);
       this.view.bombSurface.rotation.set(f * 0.038, f * 0.052, f * 0.026);
     }
-    const impact = p.move === 'bomb' && form?.active && f < form.frame + 8;
+    const impact = traitsOf(p.actionId).lobsBomb && form?.active && f < form.frame + 8;
     this.view.bombFragments.visible = Boolean(bomb || impact);
     if (this.view.bombFragments.visible) {
       const t = impact ? clamp((f - form.frame) / 8) : 0;
@@ -190,19 +191,19 @@ export class AttackVolumes {
     }
     const windup = state.ranged;
     const charging = windup && f >= windup.start + 7 && f < windup.attack.frame;
-    if (charging || (!attack && p.move === 'boulder' && f > 5)) {
+    if (charging || (!attack && traitsOf(p.actionId).hurlsBoulder && f > 5)) {
       const wrist = this.view.ako.arms[windup?.hand === 'left' ? 0 : 1].hand.getWorldPosition(
         new THREE.Vector3()
       );
       const local = f - (windup?.start ?? 0);
       this.view.orb.visible = true;
-      this.view.orb.scale.setScalar((p.move === 'shot' ? 0.13 : 0.33) * ease(local / 20));
+      this.view.orb.scale.setScalar((traitsOf(p.actionId).shoots ? 0.13 : 0.33) * ease(local / 20));
       this.view.orb.position.copy(wrist);
       this.view.orb.material.opacity = 0.48;
     }
     this.view.shock.visible =
       Boolean(form?.active) &&
-      p.move !== 'beam' &&
+      !traitsOf(p.actionId).firesBeam &&
       !['shot', 'drill', 'target'].includes(form?.type);
     this.view.groundArea.visible = this.view.shock.visible;
     this.view.heightEdges.visible = this.view.shock.visible && Boolean(form?.height) && form.type === 'box';

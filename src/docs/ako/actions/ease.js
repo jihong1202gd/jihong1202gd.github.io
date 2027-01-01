@@ -5,3 +5,5 @@ export const ease = (t) => {
   const u = clamp(t);
   return u * u * (3 - 2 * u);
 };
+// 0 before a, 1 after b
+export const span = (f, a, b) => clamp((f - a) / (b - a));

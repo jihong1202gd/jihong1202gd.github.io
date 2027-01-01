@@ -1,9 +1,9 @@
-import { mark } from '/docs/ako/actions/material.js';
+import { held, mark } from '/docs/ako/actions/material.js';
 
 export const enhancedHit5 = {
   id: 'enhanced.5',
   sheet: 32,
-  traits: ['enhanced', 'finisher', 'endsWithWink', 'dome', 'blast', 'blooms', 'opensFlowers', 'framesAction', 'usesStudio'],
+  traits: ['enhanced', 'finisher', 'endsWithWink', 'blast', 'blooms', 'opensFlowers', 'framesAction', 'usesStudio', 'hidesAim', 'bursts'],
   firstHit: 5,
   // metres to the first opponent at the start
   distance: 3.35,
@@ -13,6 +13,8 @@ export const enhancedHit5 = {
   recoil: () => [0.93, 0, 0.95],
   // when blood gathers into a weapon and when it scatters
   material: {
+    stem: (s) => held(s.f, [0, 9], [29, 34], 'stem'),
+    budsFall: [30, 34],
     residue: () => [mark('RoseThornSpiral', 'stem', 31, 10, 'stem', 0.71)],
   },
   // the top view
@@ -35,4 +37,12 @@ export const enhancedHit5 = {
   },
   // true once it has earned a blood drop
   earnsDrop: (s) => s.f >= 56 && s.hits.size > 0,
+  // frames over which the vines climb
+  roses: { from: 0, grown: 35, until: 34 },
+  // height of the blast in radii
+  blastHeight: 1,
+  // the lines it adds to the reach of its attack
+  strokes: 'thorns',
+  // the flowers that open
+  flowers: 'thicket',
 };

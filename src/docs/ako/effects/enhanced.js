@@ -1,4 +1,4 @@
-import { traitsOf } from '/docs/ako/actions.js';
+import { definitionOf, traitsOf } from '/docs/ako/actions.js';
 import { updateGeometry } from '/docs/ako/runtime/geometry-stream.js';
 import { legacyFormation } from '/docs/ako/runtime/formation-options.js';
 import * as T from '/docs/ako/assets/vendor/three.module.min.js';
@@ -273,7 +273,7 @@ export class EnhancedEffects {
     const view = this.fx.view;
     const heading = forward(actor.yaw);
     const q = yawRotation(actor.yaw);
-    if (p.actionId === 'enhanced.12') {
+    if (traitsOf(p.actionId).hurlsBoulder) {
       if (f >= 5 && f < p.cuts[2]) {
         this.paintClaws(state, frameAt);
       }
@@ -357,7 +357,7 @@ export class EnhancedEffects {
         }
       }
     }
-    if (p.actionId === 'enhanced.34') {
+    if (traitsOf(p.actionId).drills) {
       const start = p.attacks[0].frame;
       const wrist = view.akoRig?.grip(1) ?? this.fx.rigHand(state, 1);
       this.fx.collect(wrist, f, 9, start, 1.3);
@@ -492,10 +492,11 @@ export class EnhancedEffects {
   roses(state) {
     const { p, f, actor } = state;
     if (!traitsOf(p.actionId).blooms) return;
-    const outro = p.actionId === 'outro';
+    const outro = traitsOf(p.actionId).leavesField;
     const beats = p.attacks[0].ticks ?? [p.attacks[0].frame];
-    const ratio = outro ? normalizedRange(f, 15, 60) : normalizedRange(f, 0, 35);
-    const growth = (p.actionId === 'enhanced.5' && f < 34) || (p.actionId === 'outro' && f >= 15 && f < 59);
+    const { from, grown, until } = definitionOf(p.actionId).roses;
+    const ratio = normalizedRange(f, from, grown);
+    const growth = f >= from && f < until;
     const rig = this.fx.view.akoRig;
     if (outro && f < 24) {
       const phase = normalizedRange(f, 0, 24);
@@ -545,7 +546,7 @@ export class EnhancedEffects {
           angle.clone().multiply(yawRotation(index)),
           (legacyFormation ? 0.1 + 0.68 * open : 0.78) * size,
           open,
-          { index, start: outro ? 15 + 45 * start : 35 * start }
+          { index, start: from + (grown - from) * start }
         );
         blossom(rose, atBlossom, open, 0.11 * Math.sin(index + ratio * 4), -0.19 * beat);
       }
@@ -570,7 +571,7 @@ export class EnhancedEffects {
         );
       }
     }
-    if (p.actionId === 'enhanced.5' && f >= 33 && f < 49) {
+    if (traitsOf(p.actionId).bursts && f >= 33 && f < 49) {
       const u = normalizedRange(f, 33, 49);
       const reach = state.form?.radius ?? p.attacks[0].radius;
       this.fx.sprite(
@@ -582,12 +583,12 @@ export class EnhancedEffects {
         0.94 * (1 - ease((u - 0.53) / 0.47))
       );
     }
-    if (p.actionId === 'enhanced.5' && f >= 56 && !state.done) {
+    if (traitsOf(p.actionId).bursts && f >= 56 && !state.done) {
       const hand = rig?.grip(0) ?? this.fx.rigHand(state, 0);
       const rose = this.fx.model('BloodRose', hand, yawRotation(actor.yaw), 0.83, 0);
       handRose(rose, hand, rig, f);
     }
-    if (p.actionId === 'outro' && f >= 82 && f < 100) {
+    if (traitsOf(p.actionId).leavesField && f >= 82 && f < 100) {
       this.fx.sprite(
         'BloodFade',
         at(actor, 0, 1.07, 0),

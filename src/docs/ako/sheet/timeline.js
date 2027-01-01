@@ -1,4 +1,4 @@
-import { traitsOf } from '/docs/ako/actions.js';
+import { definitionOf, traitsOf } from '/docs/ako/actions.js';
 import { blinkShotFrame } from '/docs/ako/geometry.js';
 import { eventsFor, blinkChainPhase } from '/docs/ako/frame-source.js';
 
@@ -16,14 +16,14 @@ export function createTimeline(sheet) {
   function timelineEvents() {
     const { p, mode } = sheet.ui;
     const events = eventsFor(p, mode)
-      .filter((event) => p.move !== 'cycle' || event.kind !== 'phase')
+      .filter((event) => !traitsOf(p.actionId).playsCycle || event.kind !== 'phase')
       .map((event) => {
-        if (p.move === 'beam' && event.kind === 'hit')
+        if (traitsOf(p.actionId).firesBeam && event.kind === 'hit')
           return { ...event, label: event.frame + 'f · 분사 시작' };
-        if (p.actionId === 'counter' && event.additional) return { ...event, additional: false };
+        if (traitsOf(p.actionId).answersBlow && event.additional) return { ...event, additional: false };
         return event;
       });
-    if (p.actionId === 'counter' && sheet.ui.route.blinkContact !== null && sheet.ui.route.blinkContact !== undefined) {
+    if (traitsOf(p.actionId).answersBlow && sheet.ui.route.blinkContact !== null && sheet.ui.route.blinkContact !== undefined) {
       events.push({
         frame: sheet.ui.route.blinkContact,
         kind: 'hit',
@@ -36,7 +36,7 @@ export function createTimeline(sheet) {
     return events;
   }
   function addBlinkFlight() {
-    if (sheet.ui.p.actionId !== 'counter') return;
+    if (!traitsOf(sheet.ui.p.actionId).answersBlow) return;
     const stage = sheet.track.parentElement;
     stage.querySelector('.blink-source-flight')?.remove();
     const whole = sheet.$('storyboard');
@@ -101,7 +101,7 @@ export function createTimeline(sheet) {
       if (cls === 'boundary-action-end') b.style.left = (f / end) * 100 + '%';
       marks.append(b);
     }
-    addBoundary(0, sheet.ui.p.actionId === 'expiry' ? '0f = 15쪽 대기 만료 72f' : '0f', 'boundary-start');
+    addBoundary(0, definitionOf(sheet.ui.p.actionId).copy?.start ?? '0f', 'boundary-start');
     const performance = sheet.ui.route.segments.find((s) => s.performance);
     sheet.query('.zone-performance').hidden = !performance;
     if (performance) addBoundary(performance.start, performance.start + 'f', 'boundary-action-end');
@@ -109,7 +109,7 @@ export function createTimeline(sheet) {
     sheet.track.insertBefore(marks, sheet.timeLine);
     addBlinkFlight();
     const events = timelineEvents();
-    if (sheet.ui.p.actionId === 'rotation' && sheet.ui.mode.full) sheet.addForteMarkers();
+    if (traitsOf(sheet.ui.p.actionId).playsCycle && sheet.ui.mode.full) sheet.addForteMarkers();
     const jump = sheet.$('timelineJump');
     jump.replaceChildren(
       new Option('선택', ''),
@@ -183,7 +183,7 @@ export function createTimeline(sheet) {
     sheet.telemetry = { options, steps, markers, rows, changes, notice: sheet.query('.spec-content') };
   }
   function fitFramePins() {
-    if (sheet.ui.p.actionId === 'rotation' && sheet.ui.mode.full) return;
+    if (traitsOf(sheet.ui.p.actionId).playsCycle && sheet.ui.mode.full) return;
     const width = sheet.timeLine.clientWidth;
     if (!width) return;
     // Measure on the unscaled paper. Rotation, browser zoom and the physical
@@ -262,7 +262,7 @@ export function createTimeline(sheet) {
     const elapsed = (Math.max(0, f) / mode.end) * 100 + '%';
     const played = ((f - start) / (mode.end - start)) * 100 + '%';
     const clockText = String(f).padStart(2, '0') + ' / ' + mode.end + 'f';
-    const phase = state.prelude ? blinkChainPhase(state) : p.actionId === 'counter' ? 'success' : 'expiry';
+    const phase = state.prelude ? blinkChainPhase(state) : traitsOf(p.actionId).answersBlow ? 'success' : 'expiry';
     const label = sheet.ui.blinkChain
       ? blinkPhaseLabel[phase] + ' ' + (state.prelude ? state.f + 'f' : clockText)
       : clockText;
@@ -282,7 +282,7 @@ export function createTimeline(sheet) {
     });
     for (const marker of sheet.telemetry.markers)
       marker.node.classList.toggle('active', marker.frame === f);
-    if (p.actionId === 'counter' && mode.follow === 'ranged') {
+    if (traitsOf(p.actionId).answersBlow && mode.follow === 'ranged') {
       sheet.query('.blink-flight-cursor').style.left = elapsed;
     }
     const jumps = sheet.telemetry.options;

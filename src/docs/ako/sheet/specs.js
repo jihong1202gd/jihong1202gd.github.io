@@ -167,8 +167,8 @@ export function createSpecs(sheet) {
   function specRows() {
     const { p, mode } = sheet.ui,
       out = [];
-    if (p.move === 'blinkSuccess') return blinkSuccessSpecs(p, mode);
-    if (p.move === 'cycle') {
+    if (traitsOf(p.actionId).answersBlow) return blinkSuccessSpecs(p, mode);
+    if (traitsOf(p.actionId).playsCycle) {
       if (!mode) return out;
       const steps = mode.ranges.map((e, i) => ({
         label: e.label,
@@ -268,10 +268,7 @@ export function createSpecs(sheet) {
             'f';
         }
         if (sheet.ui.mode?.soloEnd && header === '연계 예시') continue;
-        if (p.actionId === 'ranged.34' && kind === 'hit' && sheet.ui.mode?.soloEnd)
-          text = '오른손으로 반경 2m의 혈액구를 던짐. 도표의 43f는 접촉 예시';
-        if (p.actionId === 'ranged.12' && kind === 'aim' && sheet.ui.mode?.soloEnd)
-          text = '적의 높이와 방향에 맞춰 오른손으로 발사';
+        if (sheet.ui.mode?.soloEnd) text = definitionOf(p.actionId).copy?.solo?.[kind] ?? text;
         const condensed =
           kind === 'frame' ? text.split(/(?<=f) (?=미입력|\d+f 연계 예시의)/) : [text];
         if (kind === 'hit' && chapterOf(p.actionId).part !== '4') {
@@ -280,7 +277,7 @@ export function createSpecs(sheet) {
             return (a.ticks ?? [])
               .map((frame) => {
                 const hit =
-                  p.actionId === 'ranged.5' &&
+                  traitsOf(p.actionId).lobsBomb &&
                   p.events.find((event) => event.frame === frame && event.kind === 'hit');
                 return hit ? hit.label.replace(' · ', ' ') : frame + 'f';
               })
@@ -343,7 +340,7 @@ export function createSpecs(sheet) {
   function fitSpecPreview() {
     const rows = [...sheet.specPreview.children];
     for (const row of rows) row.hidden = false;
-    if (sheet.ui.p.actionId === 'rotation' && sheet.ui.mode.full) return; // One horizontal row with two columns.
+    if (traitsOf(sheet.ui.p.actionId).playsCycle && sheet.ui.mode.full) return; // One horizontal row with two columns.
     if (!sheet.specPreview.clientWidth) return;
     // Mobile paper can rotate the sheet. Fit rows in the sheet's layout coordinates.
     const preview = getComputedStyle(sheet.specPreview);
@@ -368,7 +365,7 @@ export function createSpecs(sheet) {
       ({ row, selected }) => !selected && ['hit', 'aim', 'cycle-summary'].includes(row.dataset.kind)
     );
     const keyRow = rows.find(({ row }) =>
-      sheet.ui.p.actionId === 'liberation' ? row.querySelector('dt').textContent === '발동' : row.dataset.kind === 'hit'
+      traitsOf(sheet.ui.p.actionId).isCutscene ? row.querySelector('dt').textContent === '발동' : row.dataset.kind === 'hit'
     );
     const beginning = frame === 0 || frame === Math.max(0, sheet.ui.mode.swap - 6);
     const priority = beginning && keyRow ? [keyRow] : [];
@@ -405,7 +402,7 @@ export function createSpecs(sheet) {
     const next = prior + 1 === f && !state.prelude && !sheet.telemetry.wasPrelude;
     sheet.telemetry.wasPrelude = Boolean(state.prelude);
     if (next && sheet.telemetry.key === key && !sheet.telemetry.changes.has(f)) {
-      if (p.actionId !== 'counter') {
+      if (!traitsOf(p.actionId).answersBlow) {
         sheet.specPreview.dataset.frame = f;
         sheet.assign(sheet.specPreview.dataset, 'cut', String(cut));
       }
@@ -427,7 +424,7 @@ export function createSpecs(sheet) {
       if (!row.hidden && kind !== 'cycle-resource' && !label)
         visibleSpecs.push({ row, i, selected });
     }
-    if (p.actionId !== 'counter') {
+    if (!traitsOf(p.actionId).answersBlow) {
       if (state.prelude) {
         sheet.specPreview.dataset.frame = f;
         sheet.assign(sheet.specPreview.dataset, 'cut', String(cut));

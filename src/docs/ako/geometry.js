@@ -95,7 +95,7 @@ export function blinkAttackPreview(route) {
 
 export function modesFor(p) {
   if (p.replays) return p.replays;
-  if (p.move === 'blinkWait' || p.move === 'blinkExpiry') {
+  if (traitsOf(p.actionId).branchesOnWait) {
     const base = ['A', 'B'].map((label, branch) => ({
       id: 'branch' + label,
       title: p.sections[branch].title,
@@ -103,22 +103,22 @@ export function modesFor(p) {
       n: 0,
       branch,
     }));
-    if (p.move !== 'blinkWait') return base;
+    if (!traitsOf(p.actionId).waitsForBlow) return base;
     const contact = p.blinkPreview?.contact;
     const event =
       contact == null
         ? {
-            frame: blinkWaitEnd,
-            kind: 'phase',
-            label: '72f · 대기 만료',
-            description: '공격이 닿지 않아 대기가 끝납니다.',
-          }
+          frame: blinkWaitEnd,
+          kind: 'phase',
+          label: '72f · 대기 만료',
+          description: '공격이 닿지 않아 대기가 끝납니다.',
+        }
         : {
-            frame: contact,
-            kind: 'phase',
-            label: contact + 'f · 반격 성공',
-            description: '대기 중 투사체가 아코와 충돌해 공격자 뒤로 이동합니다.',
-          };
+          frame: contact,
+          kind: 'phase',
+          label: contact + 'f · 반격 성공',
+          description: '대기 중 투사체가 아코와 충돌해 공격자 뒤로 이동합니다.',
+        };
     const events = [...p.events, event];
     return [
       ...base.map((m) => ({ ...m, events })),
@@ -131,9 +131,9 @@ export function modesFor(p) {
       })),
     ];
   }
-  if (p.move === 'liberation') return [{ id: 'normal', title: '컷씬 재생', end: p.end, n: 0 }];
+  if (traitsOf(p.actionId).isCutscene) return [{ id: 'normal', title: '컷씬 재생', end: p.end, n: 0 }];
   const [first, second] = p.attacks;
-  if (p.move === 'outro')
+  if (traitsOf(p.actionId).leavesField)
     return [{ id: 'outro', title: '교대 후 발동', end: p.end, swap: 0, n: 1 }];
   if (!second)
     return [
@@ -180,9 +180,9 @@ export const boulderFlightFrames = 12;
 export const boulderLiftFrames = 10;
 const boulderGroundCenter = 0.95;
 function moveAt(p, mode, frame) {
-  if (p.move === 'blinkSuccess')
+  if (traitsOf(p.actionId).answersBlow)
     return blinkMotion(p, mode, frame);
-  if (p.move === 'blinkWait') {
+  if (traitsOf(p.actionId).waitsForBlow) {
     const { contact, to, attacker } = p.blinkPreview ?? {};
     const success = contact != null && frame >= contact;
     const point = blinkWaitingPosition(frame, mode.branch);
@@ -213,7 +213,7 @@ function rangedAction(p, mode, frame) {
     following = mode.n === 2 && frame >= first.cancel;
   const attack = following ? p.attacks[1] : first,
     start = following ? first.cancel : 0;
-  const end = p.move === 'shot' && mode.soloEnd ? mode.soloEnd : attack.cancel;
+  const end = (definitionOf(p.actionId).handRestsAlone && mode.soloEnd) || attack.cancel;
   return frame < end ? { attack, start, end, hand: following ? 'left' : 'right' } : null;
 }
 function boulderImpact(p, mode, attack) {
@@ -274,7 +274,7 @@ export function formAt(p, mode, attack, f) {
   const t = f - at,
     pulse = f - latest;
   if (t < 0) return null;
-  if (p.move === 'beam') {
+  if (traitsOf(p.actionId).firesBeam) {
     const emitter = moveAt(p, mode, f);
     const age = clamp(t / (attack.cancel - at));
     const depth = mix(attack.width / 2, attack.depth, age);
@@ -305,9 +305,9 @@ export function formAt(p, mode, attack, f) {
   const alpha = pulse <= displayFrames ? mix(0.85, 0.19, fade) : 0;
   let center = attack.center === 'target' ? target : caster;
   if (attack.type === 'boulder') center = boulderImpact(p, mode, attack);
-  if (p.move === 'blinkSuccess') center = target;
+  if (traitsOf(p.actionId).answersBlow) center = target;
   let launch, altitude, hand, axis;
-  if (p.move === 'bomb') altitude = attack.radius;
+  if (traitsOf(p.actionId).lobsBomb) altitude = attack.radius;
   const action = travelling ? rangedAction(p, mode, at) : null;
   if (action) {
     hand = action.hand;
@@ -524,7 +524,7 @@ function blinkCounter(frame, mode, actor, target) {
 }
 
 function bombAt(p, mode, frame) {
-  if (p.move !== 'bomb' || frame >= p.attacks[0].frame) return null;
+  if (!traitsOf(p.actionId).lobsBomb || frame >= p.attacks[0].frame) return null;
   const impact = p.attacks[0].frame;
   const release = impact - 10;
   const origin = moveAt(p, mode, Math.min(frame, release));
@@ -559,8 +559,8 @@ function beamContacts(p, mode, attack) {
 }
 
 function contactDisplay(p, mode, f, attack, form, enemies, hits) {
-  const beam = p.move === 'beam';
-  if (!beam && p.actionId !== 'ranged.12' && p.actionId !== 'ranged.34') return null;
+  const beam = traitsOf(p.actionId).firesBeam;
+  if (!beam && !traitsOf(p.actionId).throwsPair) return null;
   const current = new Set(),
     past = new Set();
   if (form?.active) {
@@ -592,14 +592,14 @@ export function storyboardState(p, mode, f) {
     cut = Math.min(p.solo[2], cut);
   }
   const ranged = rangedAction(p, mode, f);
-  if (p.move === 'pitch' && ranged) cut = f < ranged.attack.frame ? 0 : 1;
+  if (traitsOf(p.actionId).pitches && ranged) cut = f < ranged.attack.frame ? 0 : 1;
   if (mode.cuts) cut = mode.cuts.findLastIndex((start) => start <= f);
-  if (p.move === 'blinkSuccess' && mode.follow && f >= 24) cut = mode.follow === 'melee' ? 4 : 5;
+  if (traitsOf(p.actionId).answersBlow && mode.follow && f >= 24) cut = mode.follow === 'melee' ? 4 : 5;
   return { phaseFrame, cut, ranged };
 }
 
 function opponentsAt(p, mode, f, actor = moveAt(p, mode, f)) {
-  const list = blinkEnemies(p, mode) ?? enemiesAt(p, p.move === 'liberation' ? 0 : f);
+  const list = blinkEnemies(p, mode) ?? enemiesAt(p, traitsOf(p.actionId).stopsTime ? 0 : f);
   return actor.guarded ? [actor.guarded, ...list.slice(1)] : list;
 }
 export function frameState(p, mode, f) {
@@ -609,17 +609,17 @@ export function frameState(p, mode, f) {
   const attack = p.attacks.slice(0, mode.n).findLast((a) => a.frame <= f);
   const form = attack ? formAt(p, mode, attack, f) : null;
   const counter =
-    p.move === 'blinkSuccess'
+    traitsOf(p.actionId).answersBlow
       ? blinkCounter(
-          f,
-          mode,
-          mode.follow === 'ranged' && f > blinkShotFrame ? moveAt(p, mode, blinkShotFrame) : actor,
-          target
-        )
+        f,
+        mode,
+        mode.follow === 'ranged' && f > blinkShotFrame ? moveAt(p, mode, blinkShotFrame) : actor,
+        target
+      )
       : null;
   const hits = new Set();
   const travel = form?.type === 'shot' || form?.type === 'drill';
-  if (p.move === 'beam') {
+  if (traitsOf(p.actionId).firesBeam) {
     if (form?.active) {
       for (const e of enemies) {
         if (capsuleTouches(e, form)) hits.add(e.id);
@@ -636,7 +636,7 @@ export function frameState(p, mode, f) {
       if (form.type === 'drill' && !(attack.ticks ?? [attack.frame]).includes(at)) continue;
       const slice = formAt(p, mode, attack, at),
         hitEnemies = opponentsAt(p, mode, at);
-      const spherical = slice.type === 'shot' || p.move === 'bomb';
+      const spherical = slice.type === 'shot' || traitsOf(p.actionId).lobsBomb;
       const points = spherical
         ? null
         : ringPoints(slice.type === 'drill' ? drillEnvelope(slice) : slice);
@@ -647,7 +647,7 @@ export function frameState(p, mode, f) {
   }
   const contact = contactDisplay(p, mode, f, attack, form, enemies, hits);
   const heightMisses =
-    p.move === 'bomb' && form?.active
+    traitsOf(p.actionId).lobsBomb && form?.active
       ? enemies.filter((enemy) => touches(enemy, ringPoints(form)) && !sphereTouches(enemy, form))
       : [];
   const swapped = mode.swap !== undefined && f >= mode.swap;
@@ -658,7 +658,7 @@ export function frameState(p, mode, f) {
   incoming.yaw = Math.atan2(target.x - incoming.x, target.z - incoming.z);
   const { phaseFrame, cut, ranged } = storyboardState(p, mode, f);
   const bomb = bombAt(p, mode, f);
-  const throwAttack = p.move === 'boulder' && mode.n === 2 ? p.attacks[1] : null;
+  const throwAttack = traitsOf(p.actionId).hurlsBoulder && mode.n === 2 ? p.attacks[1] : null;
   const boulder =
     throwAttack && f >= p.attacks[0].cancel && f < throwAttack.ticks[1]
       ? thrownBoulder(p, mode, throwAttack, f)
@@ -677,15 +677,15 @@ export function frameState(p, mode, f) {
   const preview = p.blinkPreview;
   const blink = preview
     ? {
-        attacker: preview.attacker,
-        from: preview.from,
-        to: preview.to,
-        contact: preview.contact,
-        start: preview.start,
-        success: preview.contact !== null && f >= preview.contact,
-        projectile:
-          preview.contact === null || f <= preview.contact ? preview.projectileAt(f) : null,
-      }
+      attacker: preview.attacker,
+      from: preview.from,
+      to: preview.to,
+      contact: preview.contact,
+      start: preview.start,
+      success: preview.contact !== null && f >= preview.contact,
+      projectile:
+        preview.contact === null || f <= preview.contact ? preview.projectileAt(f) : null,
+    }
     : null;
   const poseFrom =
     mode.n > 1 && f >= p.attacks[0].cancel && f < p.attacks[0].cancel + 6
@@ -693,7 +693,7 @@ export function frameState(p, mode, f) {
       : null;
   const poseBlend = poseFrom ? ease((f - p.attacks[0].cancel) / 6) : 1;
   const outroAlpha =
-    p.move === 'outro' ? 1 - ease((f - p.cuts.at(-1)) / (p.end - p.cuts.at(-1))) : 1;
+    traitsOf(p.actionId).leavesField ? 1 - ease((f - p.cuts.at(-1)) / (p.end - p.cuts.at(-1))) : 1;
   return {
     f,
     actor,
@@ -726,7 +726,7 @@ export function frameState(p, mode, f) {
 }
 
 function blinkEnemies(p, mode) {
-  if (p.move === 'blinkSuccess') return p.field ?? [blinkAttacker];
+  if (traitsOf(p.actionId).answersBlow) return p.field ?? [blinkAttacker];
   return null;
 }
 function blinkMotion(p, mode, f) {

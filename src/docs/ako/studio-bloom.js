@@ -1,3 +1,4 @@
+import { definitionOf, traitsOf } from '/docs/ako/actions.js';
 import * as T from '/docs/ako/assets/vendor/three.module.min.js';
 import { blossom as fitBud } from '/docs/ako/special-rig.js';
 import { clamp, ease } from '/docs/ako/geometry.js';
@@ -128,7 +129,7 @@ function liberation(kit, fx, s, frameAt) {
   const handAt = (at) => {
     if (at === f || !frameAt || !rig) return palm.clone();
     const pose = frameAt(origin + at);
-    if (pose?.p?.actionId !== 'liberation') return palm.clone();
+    if (!traitsOf(pose?.p?.actionId).isCutscene) return palm.clone();
     return rig.sampleAuthored(s, [pose], (player) => player.hand(0, true))[0] ?? palm.clone();
   };
   if (candle?.container.visible && fx.props.wickGlow > 0) {
@@ -438,16 +439,8 @@ function departure(kit, fx, { p, actor, f }) {
   }
 }
 
+const flowers = { candles: liberation, thicket, departure };
+
 export function paintBloom(kit, fx, s, impacts, frameAt) {
-  switch (s.p.actionId) {
-    case 'liberation':
-      liberation(kit, fx, s, frameAt);
-      break;
-    case 'enhanced.5':
-      thicket(kit, fx, s);
-      break;
-    case 'outro':
-      departure(kit, fx, s);
-      break;
-  }
+  flowers[definitionOf(s.p.actionId).flowers]?.(kit, fx, s, frameAt);
 }

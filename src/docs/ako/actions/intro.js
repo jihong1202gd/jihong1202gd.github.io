@@ -1,9 +1,10 @@
+import { clamp, ease } from '/docs/ako/actions/ease.js';
 import { mark } from '/docs/ako/actions/material.js';
 
 export const intro = {
   id: 'intro',
   sheet: 18,
-  traits: ['endsWithWink', 'shootsBlood', 'closeRange', 'warmsThirdCut', 'usesStudio'],
+  traits: ['endsWithWink', 'shootsBlood', 'closeRange', 'warmsThirdCut', 'usesStudio', 'entersField'],
   // metres to the first opponent at the start
   distance: 7,
   // body clips, and the source frames they cover
@@ -22,6 +23,7 @@ export const intro = {
   },
   // frames to draw before the reader can press play
   warm: {
+    skin: { frame: 4 },
     samples: [4, 5, 6, 7, 8, 26, 30, 36],
     fullPasses: [4, 6],
   },
@@ -44,4 +46,19 @@ export const intro = {
   },
   // true once it has earned a blood drop
   earnsDrop: (s) => s.f >= 25 && s.hits.size > 0,
+  // the simple body that stands in for her model
+  stand: {
+    // 0 to 1 over the flip
+    flip: ({ p, f }) => clamp((f - p.cuts[3]) / (p.cuts[4] - p.cuts[3])),
+    pose: ({ p, f }, pose, { poses, blend, flip }) => {
+      const [, , , start, land] = p.cuts;
+      if (f >= start && f < land)
+        return blend(poses.turn, poses.flipTuck, Math.sin(Math.PI * flip) ** 2);
+      return f >= land && f < land + 6 ? blend(poses.stompLand, pose, ease((f - land) / 6)) : pose;
+    },
+  },
+  // how blood splashes
+  splash: { sprite: 'BloodStepImpact', airborne: true },
+  // where the lens stands from the pair
+  lens: () => ({ side: -4.05, back: -1.65, height: 2.75 }),
 };

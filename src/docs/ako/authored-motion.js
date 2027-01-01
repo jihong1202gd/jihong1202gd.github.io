@@ -107,7 +107,7 @@ export function makeAuthoredPlayback(
     // The authored clips carry their own turns, so the parent supplies only gameplay heading.
     const lift = state.imported
       ? 0
-      : state.practice || p.move === 'beam' || p.actionId === 'counter' || state.motionFrom?.p.move === 'beam'
+      : state.practice || traitsOf(p.actionId).keepsHeight || traitsOf(state.motionFrom?.p.actionId).firesBeam
         ? actor.y
         : 0;
     sceneRoot.position.set(actor.x, lift, actor.z);
@@ -132,8 +132,8 @@ export function makeAuthoredPlayback(
           (s) =>
             s &&
             !s.motionFrom &&
-            s.p.move !== 'stomp' &&
-            (s.meleeTake || s.imported || s.p.move === 'blinkWait') &&
+            !traitsOf(s.p.actionId).entersField &&
+            (s.meleeTake || s.imported || traitsOf(s.p.actionId).waitsForBlow) &&
             bodyFrameFor(s)?.clip === base.clip
         )
       ) {
@@ -166,7 +166,7 @@ export function makeAuthoredPlayback(
       planted = null;
       if (
         state.meleeTake ||
-        state.p.actionId !== 'melee.5' ||
+        !traitsOf(state.p.actionId).cutsThrice ||
         state.cycleFrame == null ||
         state.f <= 51 ||
         !frameAt
@@ -175,7 +175,7 @@ export function makeAuthoredPlayback(
       // Resolve the plant from the attack frame, even on a backward seek.
       // This actor can still yaw while the planted tip stays on the floor.
       const strike = frameAt(state.cycleFrame - state.f + 51);
-      if (strike?.p?.actionId !== 'melee.5' || strike.f !== 51 || !this.update(strike)) return;
+      if (!traitsOf(strike?.p?.actionId).cutsThrice || strike.f !== 51 || !this.update(strike)) return;
       const start = this.sword(strike);
       if (start?.visible)
         planted = swordTip
@@ -217,7 +217,7 @@ export function makeAuthoredPlayback(
       let previous = state.motionFrom;
       let blendWeight = state.poseBlend;
       const branches = state.counter?.part;
-      if (state.p.actionId === 'counter' && (branches === 'melee' || branches === 'ranged')) {
+      if (traitsOf(state.p.actionId).answersBlow && (branches === 'melee' || branches === 'ranged')) {
         const cancel = state.p.attacks[0].cancel;
         if (state.f < cancel + 6) {
           previous = { ...state, f: cancel, counter: null };
@@ -228,7 +228,7 @@ export function makeAuthoredPlayback(
         current = sample(previous);
         if (current) {
           outgoing = sourceBones.map((bone) => [bone.position.clone(), bone.quaternion.clone()]);
-          if (previous.p.actionId === 'melee.2' && state.p.actionId === 'melee.3') {
+          if (traitsOf(previous.p.actionId).spins && traitsOf(state.p.actionId).lifts) {
             place(previous);
             outgoingSword = this.sword(previous);
           }
@@ -236,7 +236,7 @@ export function makeAuthoredPlayback(
       }
       // Hand off only the outgoing first take over the existing six-frame blend.
       // Re-sample from the boundary so scrolling or seeking doesn't retain a previous world pose.
-      const firstExit = state.p.actionId === 'melee.2' && state.motionFrom?.p.actionId === 'melee.1' && blendWeight < 1;
+      const firstExit = traitsOf(state.p.actionId).spins && traitsOf(state.motionFrom?.p.actionId).slams && blendWeight < 1;
       if (firstExit) {
         const exit = { ...state.motionFrom, motionCycle: state.motionCycle };
         current = sample(exit);
@@ -250,8 +250,8 @@ export function makeAuthoredPlayback(
       // This also works when seeking directly to a frame within the handoff.
       if (
         state.motionCycle &&
-        state.p.actionId === 'melee.3' &&
-        state.motionFrom?.p.actionId === 'melee.2' &&
+        traitsOf(state.p.actionId).lifts &&
+        traitsOf(state.motionFrom?.p.actionId).spins &&
         blendWeight < 1
       ) {
         const previousSword = { ...state.motionFrom, motionCycle: state.motionCycle };
@@ -283,13 +283,13 @@ export function makeAuthoredPlayback(
       return wrist.addScaledVector(heading, 0.68).addScaledVector(normal, palmOffset);
     },
     sword(state) {
-      const reply = state.p.actionId === 'counter' && state.counter?.part === 'melee';
+      const reply = traitsOf(state.p.actionId).answersBlow && state.counter?.part === 'melee';
       if (state.meleeTake || reply) {
         const { frame, blade } = reply
           ? {
-              frame: state.f - state.p.attacks[0].cancel,
-              blade: state.f - state.p.attacks[0].cancel < 42,
-            }
+            frame: state.f - state.p.attacks[0].cancel,
+            blade: state.f - state.p.attacks[0].cancel < 42,
+          }
           : state.meleeTake;
         if (!blade) return { visible: false };
         prop21.updateWorldMatrix(true, false);
@@ -299,7 +299,7 @@ export function makeAuthoredPlayback(
           (prop21.getWorldScale(vec()).x * swordSize) / Math.max(0.00001, prop21.scale.x);
         return { visible: true, position, quaternion, scale, bodyClock: frame };
       }
-      if (state.p.actionId === 'melee.1') {
+      if (traitsOf(state.p.actionId).slams) {
         const key = bodyFrameFor(state);
         const f = key.frame;
         if (f < 9 - 1e-5 || f > 76 + 1e-5) return { visible: false };
@@ -326,7 +326,7 @@ export function makeAuthoredPlayback(
         };
       }
       const { actionId } = state.p;
-      const lift = actionId === 'melee.3';
+      const lift = traitsOf(actionId).lifts;
       const { swordHeldUntil } = definitionOf(actionId);
       if (swordHeldUntil) {
         const { f } = state;
@@ -354,7 +354,7 @@ export function makeAuthoredPlayback(
             .setY(low);
           quaternion.premultiply(new THREE.Quaternion().setFromUnitVectors(dir, corrected));
         }
-        if (actionId === 'melee.5' && f > 51 && f < 60 && planted && state.cycleFrame != null) {
+        if (traitsOf(actionId).cutsThrice && f > 51 && f < 60 && planted && state.cycleFrame != null) {
           const aim = planted.clone().sub(right).normalize();
           if (aim.y < low)
             aim

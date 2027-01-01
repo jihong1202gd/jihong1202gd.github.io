@@ -1,4 +1,4 @@
-import { actionOf, follows, traitsOf } from '/docs/ako/actions.js';
+import { actionOf, definitionOf, follows, traitsOf } from '/docs/ako/actions.js';
 import { legacyFormation } from '/docs/ako/runtime/formation-options.js';
 import { bodyFrameFor } from '/docs/ako/body-motion-map.js';
 const isHitStopped = false;
@@ -118,7 +118,7 @@ function makeTrail(parent, texture) {
 // ticks. The blade trail must still integrate the same half-frame poses and
 // measure its UV travel from the first *swing* pose, not the earlier raise.
 function strokeClock(state, start, end) {
-  if (legacyFormation || state.p.actionId !== 'melee.1' || !state.motionCycle) return null;
+  if (legacyFormation || !traitsOf(state.p.actionId).slams || !state.motionCycle) return null;
   const offset = state.cycleFrame - state.f;
   const read = (tick) => bodyFrameFor({ ...state, cycleFrame: offset + tick }).frame;
   const contact = read(end);
@@ -352,7 +352,7 @@ export class MeleeTrails {
   }
 
   lash(fx, current, frameAt, state = current) {
-    if (!state || state.p.actionId !== 'melee.4') return null;
+    if (!state || !traitsOf(state.p.actionId).lashes) return null;
     const { f, mode } = state,
       offset = (state.cycleFrame ?? f) - f;
     const key = [
@@ -373,7 +373,7 @@ export class MeleeTrails {
       if (frameAt && fx.view.akoRig) {
         for (let k = 0; k <= 42; k++) {
           const cut = frameAt(offset + k);
-          if (cut?.p.actionId !== 'melee.4' || Math.abs(cut.f - k) > 0.001) break;
+          if (!traitsOf(cut?.p.actionId).lashes || Math.abs(cut.f - k) > 0.001) break;
           samples.push(cut);
         }
       }
@@ -493,24 +493,24 @@ export class MeleeTrails {
   }
   ribbon(fx, pts, width, life, advance, page, id) {
     const seed = page * 3 + id,
-      whip = actionOf(page) === 'melee.4';
+      whip = traitsOf(actionOf(page)).lashes;
     const slot = this.count++;
     const stroke = (this.pool[slot] ??= makeTrail(this.root, fx.assets.get('BloodSlash')));
     const { position, uv, travel } = stroke.geometry.attributes;
     const uniforms = stroke.material.uniforms;
     let curve =
-      actionOf(page) === 'melee.3' && fx.view.meleeActive
+      traitsOf(actionOf(page)).lifts && fx.view.meleeActive
         ? new T.CatmullRomCurve3(
-            pts.map((s) => s.point.clone()),
-            false,
-            'centripetal'
-          )
+          pts.map((s) => s.point.clone()),
+          false,
+          'centripetal'
+        )
         : smoothPath(pts);
     const center = pts[pts.length >> 1].handle;
     const view = fx.view.camera.getWorldDirection(V());
     // The lift briefly rolls over the grip near the apex. Fit the liquid edge
     // to the rising arc, leaving the sampled start and the live tip untouched.
-    if (actionOf(page) === 'melee.3' && !fx.view.meleeActive) {
+    if (traitsOf(actionOf(page)).lifts && !fx.view.meleeActive) {
       const a = pts[0].point,
         b = pts.at(-1).point;
       const chord = b.clone().sub(a),
@@ -667,22 +667,19 @@ export class MeleeTrails {
   }
   paint(fx, state, frameAt, prop) {
     const { p, f } = state,
-      whip = p.actionId === 'melee.4';
+      whip = traitsOf(p.actionId).lashes;
     if (!frameAt || !prop || !fx.assets.has('BloodSlash')) return;
     const tip = whip ? null : prop.sockets.get('bloodswordtip')?.getWorldPosition(V());
-    if (p.actionId === 'melee.1') this.splash(fx, state, frameAt, p.attacks[0].frame, 1.36);
-    if (p.actionId === 'melee.5')
-      p.attacks[0].ticks.forEach((time, i) =>
-        this.splash(fx, state, frameAt, time, i === 2 ? 1.18 : 0.81)
-      );
-    if (p.actionId === 'melee.5' && f > 28 && f < 31) {
+    for (const [time, size] of definitionOf(p.actionId).splashes?.(p.attacks[0]) ?? [])
+      this.splash(fx, state, frameAt, time, size);
+    if (traitsOf(p.actionId).cutsThrice && f > 28 && f < 31) {
       // A fine return stroke along the actual backtrack between two chops.
       // Its release is deliberately weaker than either of the downward beats.
       const raw = this.sample(fx, state, frameAt, 28, 30, false);
       const active = raw.filter((s) => s.f <= f);
       if (active.length > 1) this.ribbon(fx, active, 0.135, 0.52 * (1 - ramp(f - 30)), 0, 25, 3);
     }
-    if (p.actionId === 'melee.3' && tip && f >= 10 && f < 20) {
+    if (traitsOf(p.actionId).lifts && tip && f >= 10 && f < 20) {
       const strength = ramp((f - 9) / 2) * (1 - ramp((f - 17) / 3));
       const scrape = this.sample(fx, state, frameAt, 10, 17, false);
       for (const s of scrape) {
@@ -705,36 +702,36 @@ export class MeleeTrails {
       }
     }
     // The counter uses the rising cut's silhouette but samples its own clip.
-    const style = p.actionId === 'counter' ? 23 : p.page;
+    const style = traitsOf(p.actionId).answersBlow ? 23 : p.page;
     const [first, second] = p.attacks[0].ticks ?? [];
     const windows =
-      p.actionId === 'counter'
+      traitsOf(p.actionId).answersBlow
         ? meleeWindows(23, {
-            frame:
-              state.practice?.followHitAt ??
-              state.mode.events.find((e) => e.additional && e.kind === 'hit')?.frame ??
-              51,
-          })
+          frame:
+            state.practice?.followHitAt ??
+            state.mode.events.find((e) => e.additional && e.kind === 'hit')?.frame ??
+            51,
+        })
         : state.meleeTake && whip
           ? [
-              [first - 3, first + 2, 2, 0.15, 1.9],
-              [second - 2.25, second + 2, 1.8, 0.11, 1.7],
-            ]
+            [first - 3, first + 2, 2, 0.15, 1.9],
+            [second - 2.25, second + 2, 1.8, 0.11, 1.7],
+          ]
           : state.meleeTake && style === 22
             ? [[p.attacks[0].frame - 4, p.attacks[0].cancel - 1, 4.5, 0.5, 8.5]]
             : state.meleeTake && style === 23
               ? [
-                  isHitStopped
-                    ? [p.attacks[0].frame - 4, p.attacks[0].frame + 6.5, 9, 0.36, 10.5]
-                    : [p.attacks[0].frame - 4, p.attacks[0].frame + 3, 11, 0.36, 7],
-                ]
+                isHitStopped
+                  ? [p.attacks[0].frame - 4, p.attacks[0].frame + 6.5, 9, 0.36, 10.5]
+                  : [p.attacks[0].frame - 4, p.attacks[0].frame + 3, 11, 0.36, 7],
+              ]
               : state.meleeTake && isHitStopped && style === 21
                 ? [[p.attacks[0].frame - 6, p.attacks[0].frame + 4, 4.5, 0.46, 10.4]]
                 : whip
                   ? [
-                      [first - 4, first + 2.5, 2.9, 0.28, 3.2],
-                      [second - 2.75, second + 2, 3.2, 0.31, 3],
-                    ]
+                    [first - 4, first + 2.5, 2.9, 0.28, 3.2],
+                    [second - 2.75, second + 2, 3.2, 0.31, 3],
+                  ]
                   : meleeWindows(style, p.attacks[0]);
     for (const [id, [start, end, decay, width, hold]] of windows.entries()) {
       if (f <= start || f >= end + decay) continue;
@@ -824,7 +821,7 @@ export class MeleeTrails {
     if (last < 0) return;
     const prev = frameAt(last);
     if (!prev || !follows(p.actionId, prev.p.actionId) || !fx.assets.has('BloodSlash')) return;
-    const lash = prev.p.actionId === 'melee.4';
+    const lash = traitsOf(prev.p.actionId).lashes;
     const key = prev.p.attacks[0];
     const [start, end, decay, width, hold] = prev.meleeTake
       ? lash

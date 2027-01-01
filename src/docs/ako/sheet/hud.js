@@ -1,3 +1,4 @@
+import { traitsOf } from '/docs/ako/actions.js';
 import { SwapPortraits } from '/docs/ako/swap-portraits.js';
 import { clamp, ease } from '/docs/ako/geometry.js';
 
@@ -44,7 +45,7 @@ export function createHud(sheet) {
       const img = idx >= 0 && sheet.cutStrip.children[idx]?.querySelector('img');
       if (img?.currentSrc) img.decode?.().catch(() => { });
     }
-    if (sheet.ui.p.actionId === 'rotation' && sheet.ui.mode.full) sheet.syncForte(state);
+    if (traitsOf(sheet.ui.p.actionId).playsCycle && sheet.ui.mode.full) sheet.syncForte(state);
     const { swapped, p } = state;
     const portr = sheet.$('hudSwapPortrait'),
       subject = { ako: '아코', sanhua: '산화', verina: '벨리나' }[pilot],
@@ -56,7 +57,7 @@ export function createHud(sheet) {
       portraits.show(portr, swapped);
     }
     const touch = clamp((state.swapAge + 1) / 8),
-      show = state.swapAge >= 0 && state.swapAge < 7 && sheet.ui.p.move !== 'outro';
+      show = state.swapAge >= 0 && state.swapAge < 7 && !traitsOf(sheet.ui.p.actionId).leavesField;
     const slot = sheet.$('hudSwapSlot');
     if (show || slot.dataset.touch === '1') {
       slot.style.setProperty('--touch-scale', 1 + 0.56 * ease(touch));
@@ -66,7 +67,7 @@ export function createHud(sheet) {
     // The pilot can change four samples after a full cycle starts. Keep
     // both sets of action glyphs in one grid cell, using visibility rather
     // than rebuilding the button layouts on the handover.
-    const retain = sheet.ui.running && sheet.ui.mode.full && sheet.ui.p.actionId === 'rotation';
+    const retain = sheet.ui.running && sheet.ui.mode.full && traitsOf(sheet.ui.p.actionId).playsCycle;
     if (retain !== sheet.hasPairedIcons) {
       for (const icon of roleIcons) {
         icon.style.gridArea = retain ? '1 / 1' : '';
@@ -94,7 +95,7 @@ export function createHud(sheet) {
       sheet.assign(supportPortrait, 'alt', pilot === 'verina' ? '교대 대기 산화' : '교대 대기 벨리나');
     }
     const hud = sheet.$('mobileHud');
-    const film = p.move === 'liberation' && !state.done;
+    const film = traitsOf(p.actionId).isCutscene && !state.done;
     // Hidden HUD sprites can lose their decoded backing during the cinematic.
     // Request fresh pixels before the authored end, without revealing a sprite
     // or delaying the transport. Reuse the same nodes and native image cache.
@@ -108,13 +109,13 @@ export function createHud(sheet) {
       film && sheet.ui.running && sheet.ui.mode.full && state.f >= (state.motionEnd ?? sheet.ui.route.last) - 9
     );
     const frozen = sheet.$('frozenLegend');
-    sheet.assign(frozen, 'hidden', p.move !== 'liberation' || !!state.done);
+    sheet.assign(frozen, 'hidden', !traitsOf(p.actionId).isCutscene || !!state.done);
     sheet.assign(
       hud.dataset,
       'skillActive',
-      String(String(p.move === 'beam' && !swapped && state.f < 41))
+      String(String(traitsOf(p.actionId).firesBeam && !swapped && state.f < 41))
     );
-    sheet.assign(hud.dataset, 'stance', String(String(p.actionId === 'stance' && state.f >= 20)));
+    sheet.assign(hud.dataset, 'stance', String(String(traitsOf(p.actionId).switchesStance && state.f >= 20)));
     sheet.assign(hud.dataset, 'forte', String(String(resources.display)));
     sheet.assign(hud.dataset, 'akoForte', String(state.akoForte ?? ''));
     sheet.attr(hud, 'aria-label', '조작 중 ' + subject + ' · 교대 대기 ' + standby + ', 벨리나');

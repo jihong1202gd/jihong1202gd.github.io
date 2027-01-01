@@ -1,7 +1,7 @@
 export const rangedHit34 = {
   id: 'ranged.34',
   sheet: 27,
-  traits: ['ranged', 'throwsPair', 'endsWithWink', 'shootsBlood', 'strongFlow', 'framesAction', 'midRange', 'sideLens', 'usesStudio', 'cutsFollowMode'],
+  traits: ['ranged', 'throwsPair', 'endsWithWink', 'shootsBlood', 'strongFlow', 'framesAction', 'midRange', 'sideLens', 'usesStudio', 'cutsFollowMode', 'pitches'],
   firstHit: 3,
   // metres to the first opponent at the start
   distance: 5.45,
@@ -18,10 +18,24 @@ export const rangedHit34 = {
   },
   // frames to draw before the reader can press play
   warm: {
+    fromEnd: [24, 23, 22, 20],
     samples: [0, 6, 40, 43, 46, 52, 53, 101],
   },
   // [side, height, ahead] of the throwing hand
   wrist: [0.23, 1.35, 0.79],
   // the mark where the orb leaves the hand
   release: { kind: 'rings', size: 1.44 },
+  // the simple body that stands in for her model
+  stand: {
+    // poses of the arm, and frames it swings before the release
+    arm: { ready: 'pitchReady', release: 'pitch', swing: 12, settle: 0.82 },
+  },
+  // which of the clips plays
+  chooseTake: ({ mode }) => (mode.n === 2 ? 1 : 0),
+  // how its blood flows
+  flows: 'orb',
+  // words on its sheet
+  copy: {
+    solo: { hit: '오른손으로 반경 2m의 혈액구를 던짐. 도표의 43f는 접촉 예시' },
+  },
 };

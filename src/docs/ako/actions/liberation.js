@@ -1,9 +1,10 @@
+import { ease, span } from '/docs/ako/actions/ease.js';
 import { held, mark } from '/docs/ako/actions/material.js';
 
 export const liberation = {
   id: 'liberation',
   sheet: 29,
-  traits: ['opensFlowers', 'sideLens', 'usesStudio', 'playsOnce', 'hasNoNext'],
+  traits: ['opensFlowers', 'sideLens', 'usesStudio', 'playsOnce', 'hasNoNext', 'hidesAim', 'keepsHeading', 'hidesTrails', 'isCutscene', 'stopsTime'],
   // metres to the first opponent at the start
   distance: 4.4,
   // body clips, and the source frames they cover
@@ -22,4 +23,37 @@ export const liberation = {
   warm: {
     samples: [8, 12, 18, 47, 88, 110],
   },
+  // the simple body that stands in for her model
+  stand: {
+    turn: ({ f }) => 2 * Math.PI * ease((f - 70) / 40),
+    winks: [15, 27],
+    heart: { frames: [12, 40], at: [0.2, 1.88] },
+    carriesFrom: 40,
+  },
+  // the heart of blood
+  heart: {
+    place: ({ f }, { face, right, up, ahead, lens, melts }) => ({
+      slot: 'head',
+      facing: lens,
+      anchor: face()
+        ?.addScaledVector(right, 0.145)
+        .addScaledVector(up, 0.08)
+        .addScaledVector(ahead, 0.12),
+      size: melts ? 0.078 * (1 - ease(span(f, 28, 40))) : 0.078,
+      phase: span(f, 12, 39),
+    }),
+  },
+  // last frame she follows the target
+  turnsUntil: () => -1,
+  // the lines it adds to the reach of its attack
+  strokes: 'candles',
+  // the flowers that open
+  flowers: 'candles',
+  // words on its sheet
+  copy: {
+    process: '컷신',
+    restart: '컷신',
+  },
+  // shape of its storyboard
+  cutFormat: 'cutscene',
 };

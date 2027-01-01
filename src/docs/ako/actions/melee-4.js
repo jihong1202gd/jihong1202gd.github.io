@@ -1,10 +1,10 @@
-import { clamp, mix } from '/docs/ako/actions/ease.js';
+import { clamp, ease, mix } from '/docs/ako/actions/ease.js';
 import { held, mark, swordId } from '/docs/ako/actions/material.js';
 
 export const meleeHit4 = {
   id: 'melee.4',
   sheet: 24,
-  traits: ['melee', 'glintsAlongCut', 'framesAction', 'closeRange', 'sideLens', 'marksTip', 'rigDrawsBlade'],
+  traits: ['melee', 'glintsAlongCut', 'framesAction', 'closeRange', 'sideLens', 'marksTip', 'rigDrawsBlade', 'usesStrikeForms', 'lashes'],
   firstHit: 4,
   // metres to the first opponent at the start
   distance: 2.9,
@@ -34,6 +34,7 @@ export const meleeHit4 = {
   },
   // the top view
   diagram: {
+    trailWidth: () => 0.13,
     captions: [[0, '채찍 연성'], [21, '첫 채찍질'], [26, '반대 방향 채찍질'], [42, '피 털기'], [87, '복귀']],
     scale: 30,
   },
@@ -53,4 +54,22 @@ export const meleeHit4 = {
     const tip = at(actor, Math.sin(sweep) * 4, height, Math.cos(sweep) * 4);
     emit('thorns', tip, 1.16, actor.yaw + sweep);
   },
+  // the simple body that stands in for her model
+  stand: {
+    pose: ({ p, f }, pose, { poses, blend, whipPhase }) => {
+      if (f < p.attacks[0].frame - 7 || f >= p.cuts[3]) return pose;
+      const { reverse, progress } = whipPhase(f, p.attacks[0].ticks);
+      return reverse
+        ? blend(poses.whipRight, poses.whipLeft, progress)
+        : blend(poses.whipReady, poses.whipRight, progress);
+    },
+    // what is left of the sword while it turns into the whip
+    transfer: (f) => Math.sqrt(1 - ease(f / 10)),
+  },
+  // the crest follows the end of the whip
+  crest: { tail: true, rise: 0.92, depth: 0.87 },
+  // size of the burst on contact
+  hitSize: () => 0.86,
+  // the lines it adds to the reach of its attack
+  strokes: 'whip',
 };

@@ -1,7 +1,7 @@
 import { actionOf, definitionOf, traitsOf } from '/docs/ako/actions.js';
 import { renderSizing } from '/docs/ako/runtime/render-sizing.js';
-import {finished} from '/docs/ako/runtime/gpu-fence.js';
-import {mirrorTarget} from '/docs/ako/runtime/mirror-target.js';
+import { finished } from '/docs/ako/runtime/gpu-fence.js';
+import { mirrorTarget } from '/docs/ako/runtime/mirror-target.js';
 // src/ako/gpu/surface.mjs
 import { BattleLight } from "/docs/ako/scene-light.js";
 import * as T3 from "/docs/ako/assets/vendor/three.module.min.js";
@@ -14,7 +14,7 @@ function* samples(scope) {
   if (!route) throw new Error("A selected playback route is required for warm-up");
   const source = new FrameSource(), history = new ImpactHistory();
   const times = /* @__PURE__ */ new Set([route.first, 0, route.last]);
-  const list = actionOf(scope.page) === 'rotation' ? route.mode.list : [{ page: scope.page, start: 0, duration: route.last }];
+  const list = traitsOf(actionOf(scope.page)).playsCycle ? route.mode.list : [{ page: scope.page, start: 0, duration: route.last }];
   for (const step of list) {
     const action = route.read(step.start).p;
     const include = (offset) => {
@@ -22,12 +22,8 @@ function* samples(scope) {
         times.add(step.start + offset);
     };
     if (traitsOf(actionOf(action.page)).warmsThirdCut) include(action.cuts[2]);
-    if (actionOf(step.page) === 'ranged.12' && step.start + step.duration === route.last) {
-      for (const left of [41, 40, 39, 26, 25, 24]) include(step.duration - left);
-    }
-    if (actionOf(step.page) === 'ranged.34' && step.start + step.duration === route.last) {
-      for (const left of [24, 23, 22, 20]) include(step.duration - left);
-    }
+    if (step.start + step.duration === route.last)
+      for (const left of definitionOf(actionOf(step.page)).warm?.fromEnd ?? []) include(step.duration - left);
     if (traitsOf(actionOf(action.page)).warmsAfterCancel) include(action.attacks[0].cancel + 1);
     for (const offset of definitionOf(actionOf(step.page)).warm?.samples ?? []) {
       if (offset <= step.duration && step.start + offset <= route.last) times.add(step.start + offset);
@@ -181,9 +177,11 @@ function privateDiagram({ view, threaded, page }) {
     trace: (...a) => view.proxy.motionTrace(...a)
   });
   diagram.setPage(page);
-  return { diagram, scratch, dispose() {
-    scratch.width = scratch.height = 0;
-  } };
+  return {
+    diagram, scratch, dispose() {
+      scratch.width = scratch.height = 0;
+    }
+  };
 }
 
 // src/ako/gpu/character.mjs
@@ -205,17 +203,20 @@ async function warmCharacter({ view, batch, compile, valid, seen, renderer, prog
     renderer.getContext().flush();
     if (valid()) progress();
   }
-  for (const [action, f] of [['intro', 4], ['outro', 75]]) {
-    const step = batch.find(({ state }) => state.p.actionId === action && state.f === f);
+  const skinned = new Set();
+  for (const step of batch) {
+    const action = step.state.p.actionId;
+    const { skin } = definitionOf(action).warm ?? {};
+    if (skin?.frame !== step.state.f || skinned.has(action)) continue;
+    skinned.add(action);
     if (!valid()) return;
-    if (!step) continue;
     view.paint(step.state, step.read, step.impacts, "stage");
     const body = new T2.Group();
     const mats = /* @__PURE__ */ new Set();
     view.akoRig.model.traverseVisible((node) => {
       if (!node.isMesh) return;
       const materials = [].concat(node.material || []);
-      if (action === 'outro' && !materials.some((m) => m.side === T2.DoubleSide)) return;
+      if (skin.twoSidedOnly && !materials.some((m) => m.side === T2.DoubleSide)) return;
       body.children.push(node);
       for (const material of materials) {
         if (material.visible) mats.add(material);
@@ -364,7 +365,7 @@ async function prepareSurface(view, scope, current, progress = () => {
     temporary?.dispose();
     temporary = null;
   };
-  const firstCycle = actionOf(page) === 'rotation' && scope.route.mode.full;
+  const firstCycle = traitsOf(actionOf(page)).playsCycle && scope.route.mode.full;
   const batch = [...samples(scope)];
   const threaded = typeof document === "undefined";
   const diagnostic = privateDiagram({ view, threaded, page });

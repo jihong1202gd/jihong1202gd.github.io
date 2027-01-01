@@ -1,3 +1,4 @@
+import { traitsOf } from '/docs/ako/actions.js';
 import { resetPartner, entryCue } from '/docs/ako/partner.js';
 import { renderSizing } from '/docs/ako/runtime/render-sizing.js';
 import { arena as practiceBounds } from '/docs/ako/combat/blink-rules.js';
@@ -56,7 +57,7 @@ export async function loadArena(
   canvas,
   data,
   current,
-  progress = () => {},
+  progress = () => { },
   beforeScene,
   provider,
   host = {}
@@ -103,7 +104,7 @@ export async function loadArena(
           host.dress?.(v, s, c);
           poseDash(v, s);
           drawDash(v, s, c);
-          if (s.p.actionId === 'liberation')
+          if (traitsOf(s.p.actionId).isCutscene)
             for (const obj of Object.values(feedback.handles).flatMap(Object.values))
               obj.visible = false;
         },
@@ -115,7 +116,7 @@ export async function loadArena(
     feedback = new Feedback(view.scene);
     if (
       !(await attachAkoRig(view, current, instance.scope, {
-        prepare: async () => ({ create: () => ({ ...instance.avatar, dispose() {} }) }),
+        prepare: async () => ({ create: () => ({ ...instance.avatar, dispose() { } }) }),
       }))
     ) {
       dispose();
@@ -217,7 +218,7 @@ export async function loadArena(
       view,
       // Everything is ready once it is built, and hits are all it needs to see.
       everyStep: false,
-      finish: async () => {},
+      finish: async () => { },
       dispose,
       resize,
       receipt() {
@@ -231,7 +232,7 @@ export async function loadArena(
         get party() {
           return instance.party;
         },
-        dispose() {},
+        dispose() { },
       },
       observe: (s) => feedback.observe(s),
       render: paint,

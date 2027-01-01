@@ -48,7 +48,7 @@ export class HitLight {
     m.count = 0;
     m.visible = false;
     this.centers.clear();
-    if (p.actionId === 'liberation' || state.done) return;
+    if (traitsOf(p.actionId).isCutscene || state.done) return;
     const targets = visibleHitEnemies(state);
     if (!targets.size) return;
     const cam = fx.view.camera;
@@ -88,7 +88,7 @@ export class HitLight {
         const height = state.counter?.focus?.y ?? h + (e.y ?? 0);
         pos.set(e.x, Math.max((e.y ?? 0) + 0.12, Math.min((e.y ?? 0) + e.h * 0.9, height)), e.z);
         const lash = fx.melee?.strikeLash;
-        if (lash && p.actionId === 'melee.4') {
+        if (lash && traitsOf(p.actionId).lashes) {
           // Read the line on the impact tick, never the receding trail.
           let best = Infinity;
           const nearest = new T.Vector3(),

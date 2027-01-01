@@ -82,10 +82,10 @@ const smooth32 = (f, lo, hi) => THREE.MathUtils.smoothstep(f, lo, hi);
 // from the beginning of the take instead of relying on last frame's camera.
 function introPage32(view, state, read) {
   const { actor: a, p, f, cycleFrame, swapped, swapAge } = state;
-  const entry = p.actionId === 'intro',
+  const entry = traitsOf(p.actionId).entersField,
     rotation = cycleFrame != null;
   const exit = entry && !rotation && swapped;
-  const skill = p.actionId === 'resonance' && rotation && f < 12 && read && cycleFrame - f === 69;
+  const skill = traitsOf(p.actionId).firesBeam && rotation && f < 12 && read && cycleFrame - f === 69;
   if ((!entry && !skill) || (exit && swapAge >= 7)) return;
   const c = view.camera;
   if (!paths31.has('intro')) paths31.set('intro', take31('intro'));
@@ -286,7 +286,7 @@ export class SceneCamera {
       !this.view.hooks.camera &&
       !state.live &&
       !state.practice &&
-      p.move === 'blinkWait' &&
+      traitsOf(p.actionId).waitsForBlow &&
       state.blink
     ) {
       // The attacker starts the shot on 32F. Ease out of the portrait in
@@ -314,7 +314,7 @@ export class SceneCamera {
       !this.view.hooks.camera &&
       !state.live &&
       !state.practice &&
-      p.move === 'blinkSuccess' &&
+      traitsOf(p.actionId).answersBlow &&
       state.chainEncounter
     ) {
       // Frame the actual landing on the same side of the field. Avoid aiming
@@ -363,7 +363,7 @@ export class SceneCamera {
       controlled.y += 0.95;
       this.view.canvas.dataset.controlledScreenX = ((controlled.project(c).x + 1) / 2).toFixed(4);
     } else if (
-      p.move === 'blinkWait' &&
+      traitsOf(p.actionId).waitsForBlow &&
       state.blink &&
       f >= state.blink.start &&
       !swapped &&
@@ -415,24 +415,21 @@ export class SceneCamera {
     const { p, actor, f, swapped, enemies, hits } = state;
     const bomb = state.bomb;
     const rise = bomb ? ease(bomb.radius / 1.75) * (1 - bomb.flight) : 0;
-    const portrait = p.move === 'blinkWait' || p.move === 'blinkExpiry';
-    const counterView = state.blink?.success || p.move === 'blinkSuccess';
+    const portrait = traitsOf(p.actionId).branchesOnWait;
+    const counterView = state.blink?.success || traitsOf(p.actionId).answersBlow;
+    const { lens, blastHeight = 2, activeLift = 0, overhead } = definitionOf(p.actionId);
     const profile = counterView
       ? { side: -2.15, back: -3.35, height: 2.35, yaw: actor.yaw }
       : state.cycleFrame !== undefined
         ? { side: -3.85, back: -2.8, height: 2.4 }
-        : p.actionId === 'intro'
-          ? { side: -4.05, back: -1.65, height: 2.75 }
-          : portrait
-            ? { side: -3.9, back: 2.8, height: 1.99 }
-            : p.actionId === 'resonance'
-              ? { side: -4.55, back: -2.4, height: 2.5 }
-              : p.actionId === 'ranged.5' && state.form?.active
-                ? { side: -4.3, back: -4.4, height: 3.2 }
-                : traitsOf(p.actionId).sideLens
-                  ? { side: -3.85, back: -2.65, height: 2.24 }
-                  : {};
-    if (p.move === 'boulder' && state.mode.n > 1 && f >= 36 && f < 74) {
+        : portrait
+          ? { side: -3.9, back: 2.8, height: 1.99 }
+          : lens?.(state)
+            ? { ...lens(state) }
+            : traitsOf(p.actionId).sideLens
+              ? { side: -3.85, back: -2.65, height: 2.24 }
+              : {};
+    if (traitsOf(p.actionId).hurlsBoulder && state.mode.n > 1 && f >= 36 && f < 74) {
       const reveal = ease((f - 36) / 12) * (1 - ease((f - 62) / 12));
       profile.side = mix(profile.side ?? -3.85, -1.95, reveal);
       profile.back = mix(profile.back ?? -2.65, -4.18, reveal);
@@ -441,13 +438,13 @@ export class SceneCamera {
     if (shape?.active && (traitsOf(p.actionId).blast)) {
       const r = shape.radius,
         { x, z } = shape.center,
-        h = p.actionId === 'enhanced.5' ? r : r * 2;
+        h = r * blastHeight;
       bounds.push(
         new THREE.Box3(new THREE.Vector3(x - r, 0, z - r), new THREE.Vector3(x + r, h, z + r))
       );
     }
     const melee = traitsOf(p.actionId).closeRange;
-    const showsEntryLine = p.actionId === 'intro' || (p.actionId === 'resonance' && state.cycleFrame !== undefined);
+    const showsEntryLine = traitsOf(p.actionId).entersField || (traitsOf(p.actionId).firesBeam && state.cycleFrame !== undefined);
     let cameraBounds = showsEntryLine
       ? bounds
       : state.cycleFrame !== undefined
@@ -507,7 +504,7 @@ export class SceneCamera {
         )
       );
     }
-    let lift = rise * (swapped ? 0.42 : 0.97) + (p.actionId === 'ranged.5' && shape?.active ? 1.1 : 0);
+    let lift = rise * (swapped ? 0.42 : 0.97) + (shape?.active ? activeLift : 0);
     const automatic =
       (!swapped || traitsOf(p.actionId).finisher) &&
       !state.blink &&
@@ -522,10 +519,9 @@ export class SceneCamera {
         body,
         new THREE.Vector3(1.08, 2.06, 1.08)
       );
-      if (p.actionId === 'melee.5' && !swapped) {
+      if (overhead && !swapped) {
         // Reserve the full rise before the overhead swing, independent of hit count.
-        profile.anchorY = 0.659;
-        profile.nearScale = 1.43;
+        Object.assign(profile, overhead);
         cameraBounds.push(
           new THREE.Box3().setFromCenterAndSize(
             new THREE.Vector3(actor.x, actor.y + 2.98, actor.z + 0.52),
@@ -536,7 +532,7 @@ export class SceneCamera {
       if (traitsOf(p.actionId).blast) {
         // Use the same optical axis through release, flight and recovery. The
         // silhouette of a sphere is tighter than its enclosing box.
-        const bombShot = p.actionId === 'ranged.5',
+        const bombShot = traitsOf(p.actionId).lobsBomb,
           attack = p.attacks[0];
         const start = attack.frame,
           radius = attack.radius;
@@ -600,7 +596,7 @@ export class SceneCamera {
           }
         }
       }
-      if (p.actionId === 'enhanced.34') {
+      if (traitsOf(p.actionId).drills) {
         // Include the flared rim during the wind-up as well as after launch.
         const start = p.attacks[0].frame;
         const held = ease((f - 3) / 14) * (1 - ease((f - start - 12) / 14));

@@ -1,6 +1,6 @@
 // Dependencies that enter only on an explicit follow-up. Keep the whole
 // group for numeric callers such as free practice where input is still open.
-import { actionOf } from '/docs/ako/actions.js';
+import { actionOf, traitsOf } from '/docs/ako/actions.js';
 const counters = {
   melee: ['BloodSword', 'BloodSlash'],
   ranged: ['BloodOrbThrown', 'BloodLiquidTrail', 'BloodSonicRing'],
@@ -125,7 +125,7 @@ export class EffectCatalog {
     const plan = page && typeof page === 'object' ? page : null;
     const scope = plan
       ? plan.effectPages
-      : actionOf(page) === 'rotation'
+      : traitsOf(actionOf(page)).playsCycle
         ? [...this.#pages.keys()].filter((i) => i >= 18)
         : [page];
     if (!Array.isArray(scope) || !scope.length) throw Error('Empty effect route');

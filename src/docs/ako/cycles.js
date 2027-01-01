@@ -107,11 +107,11 @@ function resourceEvents(list) {
         events.push(
           item.chapter === special
             ? {
-                frame: item.start + item.duration,
-                key: 'restore',
-                label: '강화 5타 종료',
-                amount: 1,
-              }
+              frame: item.start + item.duration,
+              key: 'restore',
+              label: '강화 5타 종료',
+              amount: 1,
+            }
             : { frame: item.start + lastHit, key: 'basic', label: '일반 공격 5타', amount: 1 }
         );
     }
@@ -151,15 +151,15 @@ function build(kind, id, raw, title) {
       anchor: previous?.actor,
       field: (local) => field(fieldStart + local),
       fieldThrough: fieldEnd - fieldStart,
-      aimAtGroup: base.move === 'beam',
+      aimAtGroup: traitsOf(base.actionId).firesBeam,
     };
     const result = { ...entry, base, mode, start, world, previous };
     const last = frameState(world, mode, entry.duration);
     const gesture =
-      actionOf(entry.page) === 'enhanced.5' ? last : frameState(world, mode, Math.max(0, entry.duration - 0.001));
+      traitsOf(actionOf(entry.page)).bursts ? last : frameState(world, mode, Math.max(0, entry.duration - 0.001));
     previous = { actor: last.actor, gesture };
     cursor += entry.duration;
-    if (base.move !== 'liberation') fieldCursor += entry.duration;
+    if (!traitsOf(base.actionId).isCutscene) fieldCursor += entry.duration;
     return result;
   });
   const ranges = chapterRanges(list, full);
@@ -306,7 +306,7 @@ export function cycleAt(mode, frame) {
     }
   } else if (normal.swapped) {
     normal.pilot = 'verina';
-    if (base.move === 'outro') {
+    if (traitsOf(base.actionId).leavesField) {
       const opening = frameState(world, episode.mode, 0);
       const a = opening.actor,
         e = opening.target,
@@ -368,7 +368,7 @@ function matchingRange(mode, frame) {
 export function cycleModeFrame(from, to, frame) {
   if (frame >= from.end) return to.end;
   const source = matchingRange(from, frame);
-  for (let start = 0; start < to.end; ) {
+  for (let start = 0; start < to.end;) {
     const destination = matchingRange(to, start);
     if (destination.key === source.key) {
       const progress = (frame - source.start) / Math.max(1, source.end - source.start);
@@ -413,7 +413,7 @@ export function cycleStoryboard(mode) {
       attack,
       member,
       step: { ...step, title },
-      mirrored: actionOf(source.page) === 'ranged.12' && attack % 2 === 0,
+      mirrored: traitsOf(actionOf(source.page)).shoots && attack % 2 === 0,
     });
   }
   return clips;

@@ -1,4 +1,4 @@
-import { actionOf, traitsOf } from '/docs/ako/actions.js';
+import { actionOf, definitionOf, traitsOf } from '/docs/ako/actions.js';
 import * as T from '/docs/ako/assets/vendor/three.module.min.js';
 import { gltf, collection } from '/docs/ako/asset-library.js';
 import { visibleHitEnemies } from '/docs/ako/geometry.js';
@@ -12,9 +12,11 @@ const ease = (t) => {
   return s * s * (3 - 2 * s);
 };
 const RAIL = 16;
+// The crest along a cut, unless an action shapes its own.
+const plainCrest = { rails: [[0.22, 0.88]], alpha: 0.94, rise: 0.98, depth: 0.74, tail: false };
 export function loadMeleeForms(page) {
   const action = actionOf(page);
-  if (action !== 'rotation' && action !== 'ranged.5' && !traitsOf(action).melee) return null;
+  if (!traitsOf(action).usesStrikeForms) return null;
   return collection('TripoMelee', () =>
     gltf('TripoMelee').then(({ scene }) => {
       const bank = {};
@@ -224,8 +226,7 @@ export class StudioMelee {
   // The rail follows the final, corrected ribbon. Its inward axis is
   // interpolated from the two vertices whose UV ordinates are -.24 and 1.
   sweep(fx, state) {
-    const action = state.p.actionId,
-      tail = action === 'melee.4';
+    const { rails, alpha, rise, depth, tail } = { ...plainCrest, ...definitionOf(state.p.actionId).crest };
     const active = fx.melee.pool.filter((m) => m.visible);
     const work = tail ? active.slice(-1) : active;
     const spare = zero();
@@ -233,22 +234,15 @@ export class StudioMelee {
       const { life, span, seed } = stroke.userData;
       if (life < 0.04 || span < (tail ? 0.44 : 0.09)) continue;
       const attr = stroke.geometry.attributes.position;
-      const count = action === 'melee.3' && span > 1.5 ? 2 : 1;
+      const count = span > 1.5 ? rails.length : 1;
       for (let k = 0; k < count; k++) {
         const range = tail
           ? [Math.max(0, 1 - 2.82 / span), 1]
-          : action === 'melee.3'
-            ? k
-              ? [0.55, 0.87]
-              : [0.22, 0.41]
-            : action === 'melee.2'
-              ? [0.12, 0.91]
-              : [0.22, 0.88];
+          : rails[k];
         const t = 1 - life;
-        const m = this.take(tail ? 'tail' : 'crest', t, life * (action === 'melee.3' ? 0.78 : 0.94));
+        const m = this.take(tail ? 'tail' : 'crest', t, life * alpha);
         const u = m.material.uniforms;
-        const factor =
-          (tail ? 0.92 : action === 'melee.3' ? 0.79 : action === 'melee.2' ? 1.14 : 0.98) * (0.54 + 0.46 * life);
+        const factor = rise * (0.54 + 0.46 * life);
         for (let i = 0; i <= RAIL; i++) {
           const f = range[0] + ((range[1] - range[0]) * i) / RAIL;
           const origin = railPoint(attr, f, 0, u.rail.value[i], spare);
@@ -272,7 +266,7 @@ export class StudioMelee {
           }
         }
         u.depth.value =
-          Math.min(0.13, span * 0.12) * (tail ? 0.87 : action === 'melee.3' ? 0.51 : 0.74) * life;
+          Math.min(0.13, span * 0.12) * depth * life;
         m.userData = { seed, part: k, span };
       }
     }
@@ -302,10 +296,9 @@ export class StudioMelee {
       m.rotateZ(0.46 + i * 2.4 + tick * 0.23 + 0.22 * t);
       m.rotateY(0.19 * Math.cos(i * 11 + tick));
       const radius =
-        (s.p.actionId === 'melee.5' && tick < 51 ? 0.64 : 1) *
+        (definitionOf(s.p.actionId).hitSize?.(tick) ?? 1) *
         (0.57 + 0.47 * start + 0.13 * t) *
-        (0.92 + 0.05 * Math.cos(i * 7.1)) *
-        (s.p.actionId === 'melee.4' ? 0.86 : 1);
+        (0.92 + 0.05 * Math.cos(i * 7.1));
       m.scale.set(radius, radius * 0.77, radius * 0.25);
       m.userData = { target: e.id, tick };
     }
@@ -406,11 +399,11 @@ export class StudioMelee {
     this.hits(fx, s);
     if (!frameAt || !traitsOf(action).shattersFloor) return;
     const a = s.p.attacks[0];
-    const frames = action === 'melee.5' ? a.ticks : [action === 'melee.1' ? a.frame : 17];
-    for (const [i, f] of frames.entries()) {
+    const { frames, sizes, waits } = definitionOf(action).debris;
+    for (const [i, f] of frames(a).entries()) {
       // Keep the crystals at the original floor point, but wait for their
       // storyboard cue. The 17F drag and the 27F lift do not spawn a second hit.
-      const emission = action === 'melee.3' || action === 'melee.1' ? s.p.cuts[2] : f;
+      const emission = waits ? s.p.cuts[2] : f;
       const age = s.f - emission;
       if (age < 0 || age >= 8) continue;
       const point = fx.melee.sample(fx, s, frameAt, f - 1, f, false).at(-1)?.point;
@@ -418,7 +411,7 @@ export class StudioMelee {
         this.debris(
           point.clone().setY(0.032),
           age,
-          action === 'melee.1' ? 1.25 : action === 'melee.3' ? 0.72 : i === 2 ? 1.08 : 0.79,
+          sizes[i],
           f
         );
     }

@@ -1,5 +1,5 @@
 import { only } from '/common/ports.js';
-import { actionOf, definitionOf } from '/docs/ako/actions.js';
+import { actionOf, definitionOf, traitsOf } from '/docs/ako/actions.js';
 import { bindCapture } from '/docs/ako/fx/blink-center.js';
 import { actorRadius, clamp, ease, ringPoints, drillEnvelope, visibleHitEnemies } from '/docs/ako/geometry.js';
 import { blinkStaging } from '/docs/ako/blink-staging.js';
@@ -69,7 +69,7 @@ export function createDiagramPresenter({ canvas, panel, font, $, query, trace, m
   function actorOnField(state) {
     return (
       !state.akoHidden &&
-      !(state.p.move === 'outro' && state.done) &&
+      !(traitsOf(state.p.actionId).leavesField && state.done) &&
       (blinkStaging(state)?.bodyOpacity ?? 1) > 0
     );
   }
@@ -80,7 +80,7 @@ export function createDiagramPresenter({ canvas, panel, font, $, query, trace, m
     plan.mapNames.length = 0;
     const on = actorOnField(state) && pose?.visible !== false;
     const impactPulse = plan.attackPulse(state);
-    if (p.move === 'blinkSuccess' && !route.blinkChain)
+    if (traitsOf(p.actionId).answersBlow && !route.blinkChain)
       plan.meter = Math.min(30, 560 / (Math.abs(target.z) + 1));
     ctx.setTransform(ctx.canvas.width / 840, 0, 0, ctx.canvas.height / 360, 0, 0);
     ctx.fillStyle = '#fafbfc';
@@ -131,7 +131,7 @@ export function createDiagramPresenter({ canvas, panel, font, $, query, trace, m
     plan.drawAccessories(state, pose);
     plan.drawImpacts(visibleImpacts, state);
     plan.drawBoulderContact(state);
-    if (p.move === 'liberation' && state.f >= 110 && state.f < 150) {
+    if (traitsOf(p.actionId).isCutscene && state.f >= 110 && state.f < 150) {
       const age = state.f - 110;
       plan.effectOrb(
         screen(actor),
@@ -143,13 +143,12 @@ export function createDiagramPresenter({ canvas, panel, font, $, query, trace, m
       on &&
       !form?.active &&
       (!done || swapped) &&
-      !['outro', 'heading', 'blinkWait', 'blinkExpiry', 'liberation'].includes(p.move) &&
-      p.actionId !== 'enhanced.5'
+      !traitsOf(p.actionId).hidesAim
     ) {
-      if (p.move !== 'beam' || state.f < p.attacks[0].frame) {
+      if (!traitsOf(p.actionId).firesBeam || state.f < p.attacks[0].frame) {
         const distance = Math.hypot(target.x - actor.x, target.z - actor.z);
         const aim =
-          p.move === 'beam'
+          traitsOf(p.actionId).firesBeam
             ? {
               x: actor.x + distance * Math.sin(actor.yaw),
               z: actor.z + distance * Math.cos(actor.yaw),
@@ -158,11 +157,11 @@ export function createDiagramPresenter({ canvas, panel, font, $, query, trace, m
         plan.line([screen(actor), screen(aim)], plan.swift.aim, 1.55, [5, 5]);
       }
     }
-    const blinkAttacker = state.blink?.attacker ?? (p.move === 'blinkSuccess' ? target : null);
-    if (state.blink?.success || p.move === 'blinkSuccess') plan.drawBlinkFacing(actor, blinkAttacker);
+    const blinkAttacker = state.blink?.attacker ?? (traitsOf(p.actionId).answersBlow ? target : null);
+    if (state.blink?.success || traitsOf(p.actionId).answersBlow) plan.drawBlinkFacing(actor, blinkAttacker);
     const showingHit = state.counter ? state.counter.hit : Boolean(form?.active);
     const highlighted = visibleHitEnemies(state);
-    const contacts = p.move === 'beam' ? contact.first : null;
+    const contacts = traitsOf(p.actionId).firesBeam ? contact.first : null;
     const twoQuickHits = plan.quickTripleHit(state);
     for (const e of enemies) {
       const hit = highlighted.has(e.id);
@@ -171,7 +170,7 @@ export function createDiagramPresenter({ canvas, panel, font, $, query, trace, m
       const age = state.f - (contactFrame ?? form?.latest);
       const pulse = contacts ? (contactFrame === undefined ? 0 : 1 - ease(age / 4)) : impactPulse;
       const showMiss =
-        !(form?.launch || counter?.projectile || form?.type === 'drill' || p.move === 'beam') &&
+        !(form?.launch || counter?.projectile || form?.type === 'drill' || traitsOf(p.actionId).firesBeam) &&
         showingHit &&
         (state.counter ? state.counter.active : form?.active);
       const name = hit ? e.id + ' ✓' : past ? e.id + ' ○' : showMiss ? e.id + ' ×' : e.id;
@@ -198,7 +197,7 @@ export function createDiagramPresenter({ canvas, panel, font, $, query, trace, m
         { above: true, heading: isAttacker, impact: hit ? pulse * 0.58 : 0 }
       );
     }
-    if (p.move === 'liberation' && !done) {
+    if (traitsOf(p.actionId).isCutscene && !done) {
       ctx.fillStyle = '#4a4b5012';
       ctx.fillRect(0, 0, 840, 360);
     }
@@ -216,10 +215,10 @@ export function createDiagramPresenter({ canvas, panel, font, $, query, trace, m
     plan.drawActionDetails(state, pose);
     if (state.partner) {
       plan.drawPartner(state, incoming);
-    } else if (state.entrySupport || (swapped && (state.swapAge >= 3 || p.move === 'outro'))) {
+    } else if (state.entrySupport || (swapped && (state.swapAge >= 3 || traitsOf(p.actionId).leavesField))) {
       const verina = state.pilot === 'verina';
       const color = verina ? '#657d36' : plan.swift.incoming;
-      const age = state.entrySupport ? state.f : state.swapAge - (p.move === 'outro' ? 0 : 3);
+      const age = state.entrySupport ? state.f : state.swapAge - (traitsOf(p.actionId).leavesField ? 0 : 3);
       if (age < 8) {
         ctx.save();
         ctx.globalAlpha = 0.65 * (1 - ease(age / 8));
@@ -274,7 +273,7 @@ export function createDiagramPresenter({ canvas, panel, font, $, query, trace, m
     panel.dataset.incomingVisible = String(
       arrival
         ? arrival.visible
-        : !!(state.entrySupport || (swapped && (state.swapAge >= 3 || p.move === 'outro')))
+        : !!(state.entrySupport || (swapped && (state.swapAge >= 3 || traitsOf(p.actionId).leavesField)))
     );
     panel.dataset.envelopeOwner = capture?.age < 0 ? capture.enemy.id : '';
     panel.dataset.envelopeFrame = capture?.age < 0 ? state.f : '';
@@ -287,19 +286,19 @@ export function createDiagramPresenter({ canvas, panel, font, $, query, trace, m
     panel.dataset.enemyProjectile = state.blink?.projectile
       ? JSON.stringify(state.blink.projectile.center)
       : '';
-    if (p.move === 'blinkWait') {
-      if (route.p.actionId === 'wait') markBlinkOutcome(state);
+    if (traitsOf(p.actionId).waitsForBlow) {
+      if (traitsOf(route.p.actionId).waitsForBlow) markBlinkOutcome(state);
       query('.legend .aim-line').parentElement.hidden = !state.blink?.success;
     } else if (route.blinkChain) {
-      query('.legend .aim-line').parentElement.hidden = p.move !== 'blinkSuccess';
+      query('.legend .aim-line').parentElement.hidden = !traitsOf(p.actionId).answersBlow;
     }
     panel.dataset.hitPolygon = JSON.stringify(
       form?.active ? ringPoints(form.type === 'drill' ? drillEnvelope(form) : form).map(screen) : []
     );
-    const attachedBlink = route.p.actionId === 'wait' || route.blinkChain;
+    const attachedBlink = traitsOf(route.p.actionId).waitsForBlow || route.blinkChain;
     if (attachedBlink) {
       $('blinkHostileLegend').hidden =
-        route.p.actionId !== 'wait' && !state.prelude && !state.blink?.projectile;
+        !traitsOf(route.p.actionId).waitsForBlow && !state.prelude && !state.blink?.projectile;
       panel.dataset.blinkChainFrame = Math.floor(state.chainFrame ?? state.f);
       panel.dataset.blinkLocalFrame = state.prelude ? '' : Math.floor(state.f);
       panel.dataset.blinkChainPhase = blinkChainPhase(state);

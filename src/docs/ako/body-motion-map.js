@@ -1,4 +1,4 @@
-import { definitionOf } from '/docs/ako/actions.js';
+import { definitionOf, traitsOf } from '/docs/ako/actions.js';
 import { blinkPose } from '/docs/ako/runtime/idle-clock.js';
 import { selectAttack } from '/docs/ako/skilltakes/attack-clock.js';
 import { selection } from '/docs/ako/performance/melee-clock.js';
@@ -18,37 +18,11 @@ export function bodyFrameFor(state) {
   if (imported) return imported;
   if (state.motionCycle) throw Error('Unmapped rotation action ' + state.p.page);
   const { p, f, mode } = state;
-  if (p.actionId === 'wait') return blinkPose(f, mode.branch);
-  const options = definitionOf(p.actionId).takes;
-  if (!options) return null;
-  let frame = f;
-  let take = options[0];
-  switch (p.actionId) {
-    case 'expiry':
-      take = options[mode.branch ?? 0];
-      frame += take.first;
-      break;
-    case 'counter':
-      {
-        const follow = counterPose(state);
-        if (follow) return follow;
-      }
-      if (f > 39) {
-        take = options[1];
-        frame = 39 + ((f - 39) * (take.last - 39)) / (mode.end - 39);
-      }
-      break;
-    case 'melee.1':
-      take = state.motionEnd <= p.attacks[0].cancel ? options[0] : options[1];
-      break;
-    case 'ranged.12':
-    case 'ranged.34':
-      take = options[mode.n === 2 ? 1 : 0];
-      break;
-    case 'enhanced.12':
-    case 'enhanced.34':
-      take = options[mode.n === 2 ? 0 : 1];
-      break;
-  }
-  return clipFrame(take, frame);
+  if (traitsOf(p.actionId).waitsForBlow) return blinkPose(f, mode.branch);
+  const { takes, chooseTake, clipAt } = definitionOf(p.actionId);
+  if (!takes) return null;
+  const follow = traitsOf(p.actionId).answersBlow && counterPose(state);
+  if (follow) return follow;
+  const take = takes[chooseTake?.(state) ?? 0];
+  return clipFrame(take, clipAt?.(state, take) ?? f);
 }

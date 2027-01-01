@@ -19,7 +19,7 @@ function coat(mat, coverage) {
   const before = mat.onBeforeCompile;
   const key = mat.customProgramCacheKey();
   mat.customProgramCacheKey = () => key + '-ako-blood-surface-2';
-  mat.onBeforeCompile = function (shader, ...args) {
+  mat.onBeforeCompile = function(shader, ...args) {
     before.call(this, shader, ...args);
     const vs = '#include <project_vertex>',
       fs = '#include <clipping_planes_fragment>';
@@ -315,9 +315,9 @@ export class BloodPresenter {
       const point =
         anchor === 'palms' || anchor === 'right' || anchor === 'left'
           ? view.akoRig?.sampleAuthored(state, [source], (rig) => {
-              const hand = rig.hand(anchor === 'left' ? 0 : 1, true);
-              return anchor === 'palms' ? hand.lerp(rig.hand(0, true), 0.5) : hand;
-            })?.[0]
+            const hand = rig.hand(anchor === 'left' ? 0 : 1, true);
+            return anchor === 'palms' ? hand.lerp(rig.hand(0, true), 0.5) : hand;
+          })?.[0]
           : resolve(mark, source);
       // Large props shed across the surface at release, not from the hand
       // that has since moved on. A direct seek samples the same local pose.
@@ -338,7 +338,7 @@ export class BloodPresenter {
       report = [];
     const bladeCase =
       (traitsOf(state.p.actionId).leavesBlade || state.meleeTake?.hit === 4) &&
-      (state.p.actionId !== 'counter' || state.counter?.part === 'melee');
+      (!traitsOf(state.p.actionId).answersBlow || state.counter?.part === 'melee');
     const bladeEvent = bladeCase ? this.catalog.cue(state, 'BloodSword') : null;
     let detached = 0;
     if (
