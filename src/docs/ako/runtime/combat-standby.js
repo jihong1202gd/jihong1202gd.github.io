@@ -33,7 +33,7 @@ export class CombatStandby {
     const alive = () => !canvas.dropped;
     if (!kept() || !alive()) return null;
     const arena = await build(canvas, data, alive, () => {}, null, this.stage);
-    await arena?.finish?.();
+    await arena?.finish();
     if (alive()) return arena ?? null;
     arena?.dispose();
     return null;

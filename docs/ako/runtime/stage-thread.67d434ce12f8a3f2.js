@@ -272,7 +272,7 @@ var BrokerLease = class {
 };
 
 // src/ako/bridge/thread.mjs
-var endpoint = workerURL("/docs/ako/runtime/cycle-worker.a123906cf4f0c94e.js", import.meta.url);
+var endpoint = workerURL("/docs/ako/runtime/cycle-worker.62421d02066b763d.js", import.meta.url);
 var name = "ako-stage-" + registration.digest;
 var pool, lease, dedicated;
 var links = new Set();

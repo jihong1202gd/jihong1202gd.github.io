@@ -3,6 +3,7 @@ import { arrived, joinStage, missed, stageSupported } from '/docs/ako/runtime/st
 import { makeLabels, placeLabels } from '/docs/ako/runtime/enemy-labels.js';
 import { partyFrame } from '/docs/ako/combat/party-view.js';
 import { sceneLoader } from '/docs/ako/combat/scenes.js';
+import { keeps } from '/docs/ako/combat/contract.js';
 
 let isInline = false;
 export const supported = () => !isInline && stageSupported;
@@ -155,6 +156,7 @@ function background(canvas, data, current, fatal, phase, host) {
     },
     dispose,
   };
+  keeps('surface', surface);
   function finish() {
     clearTimeout(job);
     isComplete = true;
@@ -256,19 +258,21 @@ export function openSurface(canvas, data, current, fatal, phase, host = {}) {
         e.preventDefault();
         fatal(Error('GPU context lost'));
       });
-    if (!view || !host.presented) return view;
-    return {
+    if (!view) return view;
+    return keeps('surface', {
       ...view,
       render(s, cue) {
         view.render(s, cue);
-        host.presented(view.receipt().note);
+        host.presented?.(view.receipt().note);
       },
-    };
+      // Drawn on this thread, so it is on screen as soon as it is asked for.
+      committed: async () => true,
+    });
   });
   return {
     ready,
     complete: ready.then(async (v) => {
-      await v?.finish?.();
+      await v?.finish();
       return live();
     }),
     dispose() {

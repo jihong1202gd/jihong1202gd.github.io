@@ -2,7 +2,7 @@ import { look } from '/docs/ako/solo/stage-look.1ccb344fefbad230.js';
 import { filmOf, waitingPose } from '/docs/ako/solo/cues.816c9b4d6ade4e9e.js';
 import { createCombat } from '/docs/ako/combat/index.f76c2d68f0905e43.js';
 import { renderSizing } from '/docs/ako/runtime/render-sizing.0581061d783fba02.js';
-import { loadArena } from '/docs/ako/combat/arena-view.a54f82ced1b5b305.js';
+import { loadArena } from '/docs/ako/combat/arena-view.f0469c7a8a0cfd16.js';
 import { finished } from '/docs/ako/runtime/gpu-fence.f7451c76b3bc88d5.js';
 import * as T from '/docs/ako/assets/vendor/three.module.min.17f985b34357e515.js';
 import { makeSkill } from '/docs/ako/solo/act/sk-core.89ceb5fd840e5f22.js';

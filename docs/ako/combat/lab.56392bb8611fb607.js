@@ -1,5 +1,5 @@
 import { layoutHelp } from '/docs/ako/combat/blink-rules.e2980ef73c07e71a.js';
-import { openSurface } from '/docs/ako/combat/arena-surface.81b172f302e07c8d.js';
+import { openSurface } from '/docs/ako/combat/arena-surface.b83ce22185368954.js';
 import {
   ControllerLife,
   preparation,
@@ -136,7 +136,7 @@ async function preview() {
   if ((await h.enter()) && h === host) {
     h.advance(performance.now());
     h.suspend();
-    await arena.committed?.();
+    await arena.committed();
   }
 }
 function fail(e) {

@@ -136,7 +136,7 @@ async function preview() {
   if ((await h.enter()) && h === host) {
     h.advance(performance.now());
     h.suspend();
-    await arena.committed?.();
+    await arena.committed();
   }
 }
 function fail(e) {

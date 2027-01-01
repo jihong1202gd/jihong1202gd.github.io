@@ -4,7 +4,7 @@ import { combatLook } from '/docs/ako/combat/mouse-look.7147a40cbcb13462.js';
 import { $, statusText, fatal } from '/docs/ako/solo/ui.429b6f0605e62cbe.js';
 import { createCombat } from '/docs/ako/combat/index.f76c2d68f0905e43.js';
 import { renderSizing } from '/docs/ako/runtime/render-sizing.0581061d783fba02.js';
-import { openSurface } from '/docs/ako/combat/arena-surface.81b172f302e07c8d.js';
+import { openSurface } from '/docs/ako/combat/arena-surface.b83ce22185368954.js';
 import { clamp } from '/docs/ako/geometry.4f7b3270e328f928.js';
 import { Gait, filmOf, waitingPose } from '/docs/ako/solo/cues.816c9b4d6ade4e9e.js';
 import { positionLabel } from '/docs/ako/combat/blink-rules.e2980ef73c07e71a.js';

@@ -1,4 +1,4 @@
-import { sceneLoader } from '/docs/ako/combat/scenes.e509953e110ba469.js';
+import { sceneLoader } from '/docs/ako/combat/scenes.6e0746c325d088cf.js';
 
 // While the reader is on the index, the worker builds the practice stage once
 // the first cycle is done. The practice page then takes over a finished stage,
@@ -33,7 +33,7 @@ export class CombatStandby {
     const alive = () => !canvas.dropped;
     if (!kept() || !alive()) return null;
     const arena = await build(canvas, data, alive, () => {}, null, this.stage);
-    await arena?.finish?.();
+    await arena?.finish();
     if (alive()) return arena ?? null;
     arena?.dispose();
     return null;

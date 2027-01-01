@@ -215,6 +215,9 @@ export async function loadArena(
     resize();
     return {
       view,
+      // Everything is ready once it is built, and hits are all it needs to see.
+      everyStep: false,
+      finish: async () => {},
       dispose,
       resize,
       receipt() {

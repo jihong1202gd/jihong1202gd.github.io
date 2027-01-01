@@ -48,7 +48,7 @@ export function serveCombat(port, stage, { standby, settled = () => {} } = {}) {
         canvas.dimensions = m.size;
         arena.resize();
         stage.finish('combat');
-        send({ op: 'ready', everyStep: !!kept.everyStep, more: false });
+        send({ op: 'ready', everyStep: kept.everyStep, more: false });
         settled();
         return;
       }
@@ -72,13 +72,10 @@ export function serveCombat(port, stage, { standby, settled = () => {} } = {}) {
       return;
     }
     arena = built;
-    const { finish, everyStep = false } = built;
-    send({ op: 'ready', everyStep, more: !!finish });
-    if (finish) {
-      await finish();
-      if (!isActive) return;
-      send({ op: 'complete' });
-    }
+    send({ op: 'ready', everyStep: built.everyStep, more: true });
+    await built.finish();
+    if (!isActive) return;
+    send({ op: 'complete' });
     stage.finish('combat');
     settled();
   }
