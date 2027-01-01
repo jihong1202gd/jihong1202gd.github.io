@@ -1,4 +1,4 @@
-import { actionOf } from '/docs/ako/actions.js';
+import { actionOf, definitionOf } from '/docs/ako/actions.js';
 import { clamp, ease, mix, blinkShotFrame } from '/docs/ako/geometry.js';
 
 // CPU-side positions for the diagram. The scene adapter supplies its native
@@ -39,31 +39,7 @@ export function createImpactModel(point) {
   // Use only the action portion. Lifting the sword after contact, and the change
   // of direction on the return to idle, never extend an existing trail.
   function meleeWindows(page, attack) {
-    const a = attack.frame,
-      ticks = attack.ticks;
-    switch (actionOf(page)) {
-      case 'melee.1':
-        return [[a - 6, a, 3.8, 0.46, 6.4]];
-      case 'melee.2':
-        return [[a - 4, attack.cancel - 1, 4.5, 0.57, 9.4]];
-      case 'melee.3':
-        return [[a - 10, a, 4.5, 0.64, 9]];
-      case 'melee.4':
-        return [
-          [ticks[0] - 7, ticks[0], 3.2, 0.32, 4.5],
-          [ticks[1] - 3, ticks[1], 3.5, 0.36, 2.8],
-        ];
-      case 'melee.5':
-        return ticks.map((t, i) => [
-          t - (i === 2 ? 6 : 3),
-          t,
-          i === 2 ? 3.6 : 2.65,
-          i === 2 ? 0.56 : 0.35,
-          i === 2 ? 6.2 : 3.1,
-        ]);
-      default:
-        return [];
-    }
+    return definitionOf(actionOf(page)).strikeWindows?.(attack) ?? [];
   }
   function whipHead(s) {
     const { actor, target, f, p } = s;

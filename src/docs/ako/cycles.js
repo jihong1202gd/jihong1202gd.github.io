@@ -1,4 +1,4 @@
-import { actionOf, firstHit, traitsOf } from '/docs/ako/actions.js';
+import { actionOf, definitionOf, traitsOf } from '/docs/ako/actions.js';
 import { partnerSeat, partnerPlan } from '/docs/ako/combat/partner-seat.js';
 import { pages } from '/docs/ako/pages-data.js';
 import { ease, enemiesAt, frameState, storyboardState, modesFor } from '/docs/ako/geometry.js';
@@ -335,7 +335,7 @@ function basicAttackOf(state) {
   const { actionId } = state.p;
   const second =
     traitsOf(actionId).throwsPair && state.mode.n === 2 && state.f >= state.p.attacks[0].cancel;
-  return firstHit[actionId] + Number(second);
+  return definitionOf(actionId).firstHit + Number(second);
 }
 
 function matchingRange(mode, frame) {

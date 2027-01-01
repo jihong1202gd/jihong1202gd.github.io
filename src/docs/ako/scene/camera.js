@@ -1,4 +1,4 @@
-import { shots, traitsOf } from '/docs/ako/actions.js';
+import { definitionOf, traitsOf } from '/docs/ako/actions.js';
 import { entryCue, partnerLens } from '/docs/ako/partner.js';
 import * as THREE from '/docs/ako/assets/vendor/three.module.min.js';
 import { clamp, ease, mix } from '/docs/ako/geometry.js';
@@ -502,7 +502,7 @@ export class SceneCamera {
         profile.height = height;
         // Reserve the rightmost lane for the two swap portraits.
         profile.sightline = enemies;
-        Object.assign(profile, shots[p.actionId]);
+        Object.assign(profile, definitionOf(p.actionId).camera);
         profile.framing = 0.935;
         // Use a stable set across pre-contact, contact and recovery.
         // Include the close cluster, without instantaneous hit-based pulls.

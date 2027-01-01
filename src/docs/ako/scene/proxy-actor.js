@@ -1,4 +1,4 @@
-import { actionOf, traitsOf } from '/docs/ako/actions.js';
+import { actionOf, definitionOf, traitsOf } from '/docs/ako/actions.js';
 import { bodyFill } from '/docs/ako/fx/dissolve.js';
 import * as THREE from '/docs/ako/assets/vendor/three.module.min.js';
 import { blinkStaging } from '/docs/ako/blink-staging.js';
@@ -159,14 +159,6 @@ function rangedPose(state, fallback) {
   );
 }
 // Display proportions estimated from the storyboard cuts, in metres.
-const diagramSwordSizes = {
-  counter: [1.6, 0.37],
-  expiry: [1.66, 0.33],
-  'melee.1': [1.82, 0.35],
-  'melee.2': [1.82, 0.35],
-  'melee.3': [1.7, 0.43],
-  'melee.5': [1.91, 0.52],
-};
 
 // The simple body that stands in for the rig, and the poses the top view reads.
 export class ProxyActor {
@@ -175,7 +167,7 @@ export class ProxyActor {
   }
   diagramBladePoint(page, [x, y]) {
     const { weapon } = this.view;
-    const [length, width] = diagramSwordSizes[actionOf(page)] ?? [1.19, 0.22];
+    const [length, width] = definitionOf(actionOf(page)).diagram?.sword ?? [1.19, 0.22];
     const growth = actionOf(page) === 'expiry' ? weapon.scale.y : (this.diagramGrowth ?? 1);
     return weapon.localToWorld(
       new THREE.Vector3(

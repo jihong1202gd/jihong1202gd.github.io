@@ -1,6 +1,7 @@
 import { actionOf, traitsOf } from '/docs/ako/actions.js';
 import { legacyFormation } from '/docs/ako/runtime/formation-options.js';
-import { incomingRanged, bladeSize } from '/docs/ako/blood-action-catalog.js';
+import { incomingRanged } from '/docs/ako/actions/material.js';
+import { bladeSize } from '/docs/ako/blood-action-catalog.js';
 import * as T from '/docs/ako/assets/vendor/three.module.min.js';
 import { whipReach, bombSpray, closingJets } from '/docs/ako/impact-tools.js';
 import { clamp, ease } from '/docs/ako/geometry.js';

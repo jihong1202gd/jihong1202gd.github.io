@@ -1,4 +1,4 @@
-import { actionOf, firstHit, traitsOf } from '/docs/ako/actions.js';
+import { actionOf, definitionOf, traitsOf } from '/docs/ako/actions.js';
 import { bloodFocus } from '/docs/ako/fx/blink-center.js';
 import { movementAt, waitPoint } from '/docs/ako/runtime/preview-travel.js';
 export const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
@@ -14,26 +14,6 @@ const offset = (point, yaw, forward, side = 0) => ({
 });
 export const actorRadius = 0.36;
 const origin = { x: 0, z: 0 };
-const targetDistances = {
-  wait: 4.2,
-  expiry: 4.2,
-  intro: 7,
-  resonance: 4,
-  stance: 2.15,
-  'melee.1': 2.65,
-  'melee.2': 1.75,
-  'melee.3': 1.2,
-  'melee.4': 2.9,
-  'melee.5': 0.96,
-  'ranged.12': 5.45,
-  'ranged.34': 5.45,
-  'ranged.5': 6.95,
-  liberation: 4.4,
-  'enhanced.12': 5.05,
-  'enhanced.34': 1.75,
-  'enhanced.5': 3.35,
-  outro: 1.35,
-};
 // The accepted page 19 formation, in metres relative to A's start.
 // +X is the actor's left when looking towards +Z.
 const formation = [
@@ -56,7 +36,7 @@ export function enemiesAt(source, f) {
   const { page, field } = typeof source === 'number' ? { page: source } : source;
   if (field) return typeof field === 'function' ? field(f) : field;
   const action = actionOf(page);
-  const z = targetDistances[action] ?? 4.2;
+  const z = definitionOf(action).distance ?? 4.2;
   const depthScale = action === 'melee.5' ? 1.08 : 1;
   const entry = action === 'intro';
   const targetX = entry ? 0 : action === 'resonance' ? 0.4 - f / 45 : 0.34 - 0.82 * (1 - Math.exp(-f / 58));
@@ -176,7 +156,7 @@ export function modesFor(p) {
   const [soloEnd, performance] = p.solo;
   const from = p.segments.find((s) => s.performance)?.start ?? p.end;
   const attacks = { end: soloEnd + performance, n: 1, soloEnd, from, performance };
-  const number = firstHit[p.actionId];
+  const number = definitionOf(p.actionId).firstHit;
   return [
     { id: 'normal', title: '연계 재생', end: p.end, n: 2 },
     { id: 'solo', title: number + '타 후 복귀', ...attacks },

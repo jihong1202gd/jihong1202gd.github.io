@@ -1,0 +1,44 @@
+import { held, mark, swordId } from '/docs/ako/actions/material.js';
+
+export const meleeHit4 = {
+  id: 'melee.4',
+  sheet: 24,
+  traits: ['melee', 'glintsAlongCut', 'framesAction', 'closeRange', 'sideLens', 'marksTip', 'rigDrawsBlade'],
+  firstHit: 4,
+  // metres to the first opponent at the start
+  distance: 2.9,
+  // frame at which the hand lets go of the sword
+  swordHeldUntil: 10,
+  // how the action camera places the pair
+  camera: { nearScale: 1.29, anchorX: 0.287, anchorY: 0.618 },
+  // body clips, and the source frames they cover
+  takes: [{ "label": "근거리 4타 · 왕복 타격", "first": 0, "last": 132, "origin": 0, "fps": 60, "clip": 13 }],
+  // [from, to, fade, memory, hold] of each cutting trail
+  strikeWindows: (attack) => [
+    [attack.ticks[0] - 7, attack.ticks[0], 3.2, 0.32, 4.5],
+    [attack.ticks[1] - 3, attack.ticks[1], 3.5, 0.36, 2.8],
+  ],
+  // [strength, x, y] of the kick in the lens on contact
+  recoil: (tick, attack) => (tick === attack.frame ? [0.55, -1, -0.38] : [0.73, 1, -0.29]),
+  // when blood gathers into a weapon and when it scatters
+  material: {
+    blade: (s) =>
+      s.meleeTake
+        ? s.f < 30
+          ? held(s.f, null, [0, 10])
+          : held(Math.min(s.f, 60) + Math.max(0, s.f - 72), [31, 42], [68, 79])
+        : held(s.f, null, [0, 10]),
+    residue: (s) =>
+      s.meleeTake || s.motionEnd === 30 ? [] : [mark('BloodWhip', swordId, 36, 13, 'lash', 0.42)],
+  },
+  // the top view
+  diagram: {
+    captions: [[0, '채찍 연성'], [21, '첫 채찍질'], [26, '반대 방향 채찍질'], [42, '피 털기'], [87, '복귀']],
+    scale: 30,
+  },
+  // frames to draw before the reader can press play
+  warm: {
+    samples: [5, 21, 27],
+    fullPasses: [5],
+  },
+};

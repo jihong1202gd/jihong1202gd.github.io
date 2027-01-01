@@ -1,22 +1,8 @@
+import { definitionOf } from '/docs/ako/actions.js';
 import { blinkShotFrame } from '/docs/ako/geometry.js';
 
 // The caption that names the moment.
 export function createCues(plan) {
-  const pageCues = {
-    intro: [[0, '공중 등장'], [25, '발밟기'], [27, '혈액 비산'], [54, '뒤로 턴'], [69, '착지·복귀']],
-    resonance: [[0, '하트 형성'], [18, '응축·조준 고정'], [41, '후반 연출']],
-    stance: [[0, '손하트'], [20, '태세 전환 · 혈액 연성'], [30, '원형 타격'], [38, '복귀']],
-    'melee.1': [[0, '혈검 형성'], [20, '내려치기'], [22, '바닥 파편'], [30, '기상'], [75, '복귀']],
-    'melee.2': [[0, '회전축'], [21, '대회전 타격'], [23, '회전 잔광'], [36, '관성'], [81, '복귀']],
-    'melee.3': [[0, '칼 끌기'], [19, '올려 베기'], [30, '얼음 결정'], [42, '어깨 풀기'], [87, '복귀']],
-    'melee.4': [[0, '채찍 연성'], [21, '첫 채찍질'], [26, '반대 방향 채찍질'], [42, '피 털기'], [87, '복귀']],
-    'melee.5': [[0, '혈검 준비'], [27, '첫 타격'], [30, '혈검 되돌림'], [33, '두 번째 타격'], [36, '막타 준비'], [51, '막타·간헐천'], [60, '정돈·복귀']],
-    'ranged.5': [[0, '혈액구 응축'], [15, '뒤젖힘'], [56, '혈액구 투척'], [66, '왕관형 분출'], [70, '후속 타격'], [75, '복귀']],
-    'enhanced.12': [[0, '발톱 전개'], [28, '발톱 내려치기'], [36, '바위 구속·후퇴'], [56, '바위 투척·전진'], [68, '바위 충돌'], [74, '바위 폭발'], [78, '복귀']],
-    'enhanced.34': [[0, '드릴 응축'], [30, '드릴 관통'], [40, '전방에 혈액 확산'], [73, '첫 X자 타격'], [83, '두 번째 X자 타격'], [94, '복귀']],
-    'enhanced.5': [[0, '개화'], [33, '장미 폭발'], [56, '마무리 포즈'], [66, '전투 대기']],
-    outro: [[0, '목인사'], [18, '커트시'], [45, '회전 타격'], [46, '꽃잎 산란'], [51, '회전 타격'], [52, '꽃잎 산란'], [57, '회전 타격'], [58, '꽃잎 산란']],
-  };
   function diagramCue(state) {
     const {
       p,
@@ -78,7 +64,7 @@ export function createCues(plan) {
       return '접촉 · ' + ordered.join(' · ');
     }
     if (p.move === 'outro' && f >= p.cuts.at(-1)) return '퇴장';
-    const cues = pageCues[p.actionId];
+    const cues = definitionOf(p.actionId).diagram?.captions;
     const phase =
       mode.n === 1 && p.attacks.length > 1 ? Math.min(f, p.attacks[0].cancel - 0.001) : f;
     return cues?.findLast(([start]) => phase >= start)?.[1] ?? section.replace(/\s+\d+f.*$/i, '');

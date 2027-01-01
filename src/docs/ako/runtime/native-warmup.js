@@ -1,12 +1,6 @@
+import { definitionOf } from '/docs/ako/actions.js';
 // Representative local frames for first-use programs in either full rotation.
 // Nothing here advances the route or submits a bitmap to the document.
-const entryPoses = new Map([
-  ['intro', [4, 6]],
-  ['resonance', [3]],
-  ['melee.4', [5]],
-  ['enhanced.12', [38]],
-  ['outro', [75]],
-]);
 
 export class NativeWarmup {
   constructor(view, valid, drain) {
@@ -19,7 +13,7 @@ export class NativeWarmup {
     // Before submitting each full pass, give in-flight input and the next
     // page paint priority. The channel wakes even during continuous scrolling.
     for (const { state, read, impacts } of batch) {
-      if (!entryPoses.get(state.p.actionId)?.includes(state.f)) continue;
+      if (!definitionOf(state.p.actionId).warm?.fullPasses?.includes(state.f)) continue;
       if (!this.valid()) return;
       await this.view.canvas.turn();
       if (!this.valid()) return;

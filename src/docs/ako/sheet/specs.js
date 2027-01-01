@@ -1,4 +1,4 @@
-import { actionOf, chapterOf, firstHit, traitsOf } from '/docs/ako/actions.js';
+import { actionOf, chapterOf, definitionOf, traitsOf } from '/docs/ako/actions.js';
 import { portfolioCopy } from '/docs/ako/pages-data.js';
 import { eventsFor } from '/docs/ako/frame-source.js';
 
@@ -206,7 +206,7 @@ export function createSpecs(sheet) {
         });
         for (const item of mode.list.filter(({ page }) => traitsOf(actionOf(page)).enhanced)) {
           item.base.attacks.forEach((attack, i) => {
-            const number = firstHit[actionOf(item.page)] + i;
+            const number = definitionOf(actionOf(item.page)).firstHit + i;
             const start = item.start + (i ? item.base.attacks[i - 1].cancel : 0);
             const end =
               item.start + (i === item.base.attacks.length - 1 ? item.duration : attack.cancel);

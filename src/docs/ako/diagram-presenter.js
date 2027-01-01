@@ -1,4 +1,4 @@
-import { actionOf } from '/docs/ako/actions.js';
+import { actionOf, definitionOf } from '/docs/ako/actions.js';
 import { bindCapture } from '/docs/ako/fx/blink-center.js';
 import { actorRadius, clamp, ease, ringPoints, drillEnvelope, visibleHitEnemies } from '/docs/ako/geometry.js';
 import { blinkStaging } from '/docs/ako/blink-staging.js';
@@ -353,28 +353,9 @@ export function createDiagramPresenter({ canvas, panel, font, $, query, trace, m
 
   return {
     setPage(page) {
-      plan.meter =
-        {
-          rotation: 25,
-          wait: 30,
-          counter: 30,
-          expiry: 30,
-          intro: 30,
-          resonance: 38,
-          stance: 30,
-          'melee.3': 32,
-          'melee.4': 30,
-          'melee.5': 32,
-          'ranged.12': 30,
-          'ranged.34': 28,
-          'ranged.5': 26,
-          liberation: 30,
-          'enhanced.12': 28,
-          'enhanced.34': 29,
-          'enhanced.5': 20,
-        }[actionOf(page)] ?? 36;
-      plotX =
-        { rotation: 165, intro: 234, resonance: 141, stance: 340, 'melee.2': 278, 'ranged.5': 280, 'enhanced.5': 386, outro: 312 }[actionOf(page)] ?? 250;
+      const { scale = 36, origin = 250 } = definitionOf(actionOf(page)).diagram ?? {};
+      plan.meter = scale;
+      plotX = origin;
     },
     cue: plan.diagramCue,
     present(packet, { state, pose, trails, impacts, interpolating }) {

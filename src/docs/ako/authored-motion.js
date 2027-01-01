@@ -1,4 +1,4 @@
-import { swordHeldUntil, traitsOf } from '/docs/ako/actions.js';
+import { definitionOf, traitsOf } from '/docs/ako/actions.js';
 import { registerBody } from '/docs/ako/runtime/body-passes.js';
 import { positionKey, headingOf, shift } from '/docs/ako/runtime/trajectory.js';
 import { trimSkin, plainMap } from '/docs/ako/runtime/skin-inputs.js';
@@ -327,9 +327,10 @@ export function makeAuthoredPlayback(
       }
       const { actionId } = state.p;
       const lift = actionId === 'melee.3';
-      if (swordHeldUntil[actionId]) {
+      const { swordHeldUntil } = definitionOf(actionId);
+      if (swordHeldUntil) {
         const { f } = state;
-        if (f < 0 || f >= swordHeldUntil[actionId])
+        if (f < 0 || f >= swordHeldUntil)
           return { visible: false };
         const support = lift ? ease((f - 4) / 8) * (1 - ease((f - 28) / 7)) : 0;
         const size = swordSize * scale;

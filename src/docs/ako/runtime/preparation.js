@@ -1,4 +1,4 @@
-import { actionOf, traitsOf } from '/docs/ako/actions.js';
+import { actionOf, definitionOf, traitsOf } from '/docs/ako/actions.js';
 import { renderSizing } from '/docs/ako/runtime/render-sizing.js';
 import {finished} from '/docs/ako/runtime/gpu-fence.js';
 import {mirrorTarget} from '/docs/ako/runtime/mirror-target.js';
@@ -9,27 +9,6 @@ import * as T3 from "/docs/ako/assets/vendor/three.module.min.js";
 // src/ako/gpu/samples.mjs
 import { FrameSource, ImpactHistory } from "/docs/ako/frame-source.js";
 import { toSceneImpacts } from "/docs/ako/attack-effects.js";
-var cues = {
-  wait: [0, 5, 18, 40, 65],
-  counter: [0, 13, 18, 30, 52, 54, 65],
-  expiry: [12, 16, 40],
-  intro: [4, 5, 6, 7, 8, 26, 30, 36],
-  resonance: [0, 3, 25, 26, 27, 30, 42],
-  stance: [10, 19, 30],
-  'melee.1': [9, 16, 20, 26, 48],
-  'melee.2': [9, 21, 27],
-  'melee.3': [15, 16, 17, 26, 27, 28],
-  'melee.4': [5, 21, 27],
-  'melee.5': [16, 29, 52, 56],
-  'ranged.12': [0, 6, 20, 28, 30, 38],
-  'ranged.34': [0, 6, 40, 43, 46, 52, 53, 101],
-  'ranged.5': [0, 30, 66, 71],
-  liberation: [8, 12, 18, 47, 88, 110],
-  'enhanced.12': [5, 17, 29, 38, 69, 74],
-  'enhanced.34': [8, 15, 24, 30, 72],
-  'enhanced.5': [10, 18, 19, 24, 33, 57],
-  outro: [18, 45, 54, 75]
-};
 function* samples(scope) {
   const route = scope?.route;
   if (!route) throw new Error("A selected playback route is required for warm-up");
@@ -50,7 +29,7 @@ function* samples(scope) {
       for (const left of [24, 23, 22, 20]) include(step.duration - left);
     }
     if (traitsOf(actionOf(action.page)).warmsAfterCancel) include(action.attacks[0].cancel + 1);
-    for (const offset of cues[actionOf(step.page)] ?? []) {
+    for (const offset of definitionOf(actionOf(step.page)).warm?.samples ?? []) {
       if (offset <= step.duration && step.start + offset <= route.last) times.add(step.start + offset);
     }
   }

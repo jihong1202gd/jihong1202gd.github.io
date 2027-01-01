@@ -1,4 +1,4 @@
-import { actionOf } from '/docs/ako/actions.js';
+import { actionOf, definitionOf } from '/docs/ako/actions.js';
 import {
   visibleHitEnemies,
   ringPoints,
@@ -10,61 +10,9 @@ import {
 // Screen-space punctuation for confirmed contacts. No wall clock, previous-frame
 // buffer or animation time scaling: a seek and a replay sample the same pulse.
 // Direction is in view space (positive y up). Opposite cuts have opposite recoil.
+const still = [0, 0, 0];
 function accent(page, tick, attack, counter) {
-  switch (actionOf(page)) {
-    case 'counter':
-      return counter.part === 'rupture'
-        ? [0.79, 0, 0.6]
-        : counter.part === 'melee'
-          ? [0.63, 0.54, 0.92]
-          : [0.45, 0.84, 0.26];
-    case 'intro':
-      return [0.59, 0, -1];
-    case 'resonance':
-      return [0.38, 0.52, 0.13];
-    case 'stance':
-      return [0.73, 0, -1];
-    case 'melee.1':
-      return [0.65, 0.12, -1];
-    case 'melee.2':
-      return [0.55, 1, 0.13];
-    case 'melee.3':
-      return [0.65, 0.61, 0.86];
-    case 'melee.4':
-      return tick === attack.frame ? [0.55, -1, -0.38] : [0.73, 1, -0.29];
-    case 'melee.5':
-      return tick === attack.frame
-        ? [0.38, -0.85, -0.54]
-        : tick === attack.ticks[1]
-          ? [0.42, 0.85, 0.54]
-          : [1, 0, -1];
-    case 'ranged.12':
-      return [0.28, attack.frame === 20 ? 0.86 : -0.86, 0.12];
-    case 'ranged.34':
-      return [0.37, attack.frame === 39 ? 0.91 : -0.91, 0.18];
-    case 'ranged.5':
-      return tick === attack.frame ? [0.49, 0.13, -0.8] : [0.99, 0, 0.89];
-    case 'enhanced.12':
-      return attack.type === 'v'
-        ? [0.79, 0.26, -0.85]
-        : tick === attack.frame
-          ? [0.58, 0.61, -0.41]
-          : [0.94, 0.14, -1];
-    case 'enhanced.34':
-      return attack.type === 'drill'
-        ? [0.32, 0.9, -0.1]
-        : tick === attack.frame
-          ? [0.65, -0.72, 0.65]
-          : [0.81, 0.87, -0.74];
-    case 'enhanced.5':
-      return [0.93, 0, 0.95];
-    case 'outro':
-      return tick === attack.ticks.at(-1)
-        ? [0.88, 0, 0.73]
-        : [0.45, tick === attack.frame ? -0.62 : 0.62, 0.41];
-    default:
-      return [0, 0, 0];
-  }
+  return definitionOf(actionOf(page)).recoil?.(tick, attack, counter) ?? still;
 }
 
 const clamp = (a, lo, hi) => Math.max(lo, Math.min(hi, a));
