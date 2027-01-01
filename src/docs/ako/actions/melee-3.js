@@ -24,6 +24,7 @@ export const meleeHit3 = {
   },
   // the top view
   diagram: {
+    crystalReach: 0.94,
     sword: [1.7, 0.43],
     captions: [[0, '칼 끌기'], [19, '올려 베기'], [30, '얼음 결정'], [42, '어깨 풀기'], [87, '복귀']],
     scale: 32,
@@ -31,5 +32,9 @@ export const meleeHit3 = {
   // frames to draw before the reader can press play
   warm: {
     samples: [15, 16, 17, 26, 27, 28],
+  },
+  // marks it leaves, on the frame they appear
+  impacts: ({ p, f, actor }, { emit, at }) => {
+    if (f === p.cuts[2]) emit('shards', at(actor, -0.4, 0.13, 1.45), 1.25);
   },
 };

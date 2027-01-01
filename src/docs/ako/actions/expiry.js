@@ -17,6 +17,8 @@ export const expiry = {
   },
   // the top view
   diagram: {
+    caption: ({ f }, { section }) =>
+      f < 15 ? section : f < 35 ? '무기 재결합' : f < 70 ? section : '전투 대기 복귀',
     sword: [1.66, 0.33],
     scale: 30,
   },

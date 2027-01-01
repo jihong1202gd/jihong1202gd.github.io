@@ -18,11 +18,26 @@ export const counter = {
   },
   // the top view
   diagram: {
+    caption: ({ f, counter, target }, { section, blinkShotFrame }) => {
+      if (counter?.part === 'catch') return '혈액구 포획';
+      if (counter?.part === 'compress') return '압축';
+      if (counter?.part === 'rupture') return '파열';
+      if (counter?.part !== 'ranged') return section;
+      if (f < blinkShotFrame) return '투사체 발사 준비';
+      if (f === blinkShotFrame) return '투사체 발사';
+      if (counter.hit) return '투사체 접촉 · ' + target.id;
+      return counter.projectile ? '투사체 비행' : '복귀';
+    },
     sword: [1.6, 0.37],
     scale: 30,
   },
   // frames to draw before the reader can press play
   warm: {
     samples: [0, 13, 18, 30, 52, 54, 65],
+  },
+  // marks it leaves, on the frame they appear
+  impacts: ({ p, f, counter }, { emit, position }) => {
+    if (f !== p.attacks[0].frame) return;
+    emit('pressure', position(counter.focus, counter.focus.y), 1.7);
   },
 };

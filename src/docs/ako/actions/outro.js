@@ -1,3 +1,4 @@
+import { ease } from '/docs/ako/actions/ease.js';
 import { mark } from '/docs/ako/actions/material.js';
 
 export const outro = {
@@ -18,6 +19,8 @@ export const outro = {
   },
   // the top view
   diagram: {
+    petalTurn: 0.66,
+    caption: ({ p, f }) => (f >= p.cuts.at(-1) ? '퇴장' : null),
     captions: [[0, '목인사'], [18, '커트시'], [45, '회전 타격'], [46, '꽃잎 산란'], [51, '회전 타격'], [52, '꽃잎 산란'], [57, '회전 타격'], [58, '꽃잎 산란']],
     origin: 312,
   },
@@ -26,4 +29,15 @@ export const outro = {
     samples: [18, 45, 54, 75],
     fullPasses: [75],
   },
+  // [ahead, aside] of the member who takes over
+  partnerSpot: [0.75, -1.45],
+  // marks it leaves, on the frame they appear
+  impacts: ({ p, f, actor }, { emit, at }) => {
+    if (f === p.cuts[3]) emit('petals', at(actor, 0, 0.6, 0.32), 1.9);
+  },
+  // marks that stay while it lasts
+  lingering: ({ p, f, actor }, { at, event }) =>
+    f >= p.cuts[3] && f < 100
+      ? [event('pool', at(actor, 0, 0.065, 0.36), 1.52, 0.36 + 0.63 * ease((f - 75) / 25))]
+      : [],
 };

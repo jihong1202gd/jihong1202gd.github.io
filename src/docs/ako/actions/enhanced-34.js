@@ -1,3 +1,4 @@
+import { ease, mix } from '/docs/ako/actions/ease.js';
 import { mark } from '/docs/ako/actions/material.js';
 
 export const enhancedHit34 = {
@@ -29,5 +30,23 @@ export const enhancedHit34 = {
   // frames to draw before the reader can press play
   warm: {
     samples: [8, 15, 24, 30, 72],
+  },
+  // metres from her to the middle of the crossed cut
+  boxAhead: 1,
+  // marks it leaves, on the frame they appear
+  impacts: ({ p, f, actor, form }, { emit, point, position, direction }) => {
+    if (f !== p.cuts[1] || form?.type !== 'drill') return;
+    const { center, axis, depth } = form;
+    const tail = position(center, center.y).addScaledVector(
+      point(axis.x, axis.y, axis.z),
+      -depth * 0.42
+    );
+    emit('rings', tail, 1.72, direction(actor, center));
+  },
+  // marks that stay while it lasts
+  lingering: ({ p, f, actor, mode }, { at, event }) => {
+    if (mode.n !== 2 || f < p.cuts[2] || f >= 94) return [];
+    const size = mix(0.7, 4.55, ease((f - p.cuts[2]) / 24));
+    return [event('pool', at(actor, 0, 0.065, 0), size, 0.12 + 0.6 * ease((f - 83) / 11))];
   },
 };

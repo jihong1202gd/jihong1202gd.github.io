@@ -29,4 +29,9 @@ export const meleeHit1 = {
   warm: {
     samples: [9, 16, 20, 26, 48],
   },
+  // marks it leaves, on the frame they appear
+  impacts: ({ p, f, actor, form }, { emit, at, slamContact }) => {
+    if (f !== p.cuts[2]) return;
+    emit('shards', at(form?.caster ?? actor, slamContact.side, 0.045, slamContact.forward), 1.65);
+  },
 };

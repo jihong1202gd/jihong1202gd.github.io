@@ -15,6 +15,7 @@ export const liberation = {
   },
   // the top view
   diagram: {
+    caption: ({ done }) => (done ? '전투 복귀' : '전투 시간 정지'),
     scale: 30,
   },
   // frames to draw before the reader can press play

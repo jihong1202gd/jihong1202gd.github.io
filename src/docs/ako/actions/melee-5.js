@@ -44,4 +44,13 @@ export const meleeHit5 = {
   warm: {
     samples: [16, 29, 52, 56],
   },
+  // where the opponents stand
+  field: { spread: 1.08 },
+  // marks it leaves, on the frame they appear
+  impacts: ({ p, f, actor, attack }, { emit, at }) => {
+    if (!attack?.ticks?.includes(f)) return;
+    const finishing = f === p.cuts[2];
+    const center = at(actor, finishing ? 0.03 : -0.21, 0.08, finishing ? 1.24 : 0.78);
+    emit(finishing ? 'geyser' : 'splash', center, finishing ? 2.4 : 0.74);
+  },
 };

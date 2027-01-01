@@ -1,3 +1,4 @@
+import { clamp, mix } from '/docs/ako/actions/ease.js';
 import { held, mark, swordId } from '/docs/ako/actions/material.js';
 
 export const meleeHit4 = {
@@ -40,5 +41,16 @@ export const meleeHit4 = {
   warm: {
     samples: [5, 21, 27],
     fullPasses: [5],
+  },
+  // the whip tosses the opponent
+  field: { y: (f) => 0.65 * Math.sin(Math.PI * clamp((f - 5) / 32)) },
+  // marks it leaves, on the frame they appear
+  impacts: ({ p, f, actor, target }, { emit, at, whipPhase }) => {
+    if (!p.attacks[0].ticks.includes(f)) return;
+    const { progress, reverse } = whipPhase(f, p.attacks[0].ticks);
+    const sweep = (reverse ? -1 : 1) * mix(1.08, -1.08, progress);
+    const height = (target.y ?? 0) + target.h * 0.73;
+    const tip = at(actor, Math.sin(sweep) * 4, height, Math.cos(sweep) * 4);
+    emit('thorns', tip, 1.16, actor.yaw + sweep);
   },
 };

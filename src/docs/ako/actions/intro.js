@@ -25,4 +25,23 @@ export const intro = {
     samples: [4, 5, 6, 7, 8, 26, 30, 36],
     fullPasses: [4, 6],
   },
+  // where the opponents stand
+  field: {
+    x: () => 0,
+    closing: (f) => -0.25 * (1 - Math.exp(-(Math.min(f, 25) + Math.max(0, f - 69)) / 58)),
+    others: [
+      ['B', 1.52, 3.85],
+      ['C', -1.72, 8.35],
+      ['D', -1.27, 2.55],
+      ['E', 1.62, 9.65],
+      ['F', 0.7, 6.15],
+      ['G', -0.54, 1.25],
+    ],
+  },
+  // marks it leaves, on the frame they appear
+  impacts: ({ p, f, target }, { emit, position }) => {
+    if (f === p.cuts[2]) emit('splash', position(target, (target.y ?? 0) + target.h), 1.62);
+  },
+  // true once it has earned a blood drop
+  earnsDrop: (s) => s.f >= 25 && s.hits.size > 0,
 };

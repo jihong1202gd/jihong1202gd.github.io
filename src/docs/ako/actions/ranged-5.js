@@ -17,6 +17,7 @@ export const rangedHit5 = {
   },
   // the top view
   diagram: {
+    launchWords: [' 응집 준비', ' 투척'],
     captions: [[0, '혈액구 응축'], [15, '뒤젖힘'], [56, '혈액구 투척'], [66, '왕관형 분출'], [70, '후속 타격'], [75, '복귀']],
     scale: 26,
     origin: 280,
@@ -24,5 +25,15 @@ export const rangedHit5 = {
   // frames to draw before the reader can press play
   warm: {
     samples: [0, 30, 66, 71],
+  },
+  // the shape of its reach
+  volume: 'blast-sphere',
+  // marks it leaves, on the frame they appear
+  impacts: ({ p, f, form }, { emit, events, position }) => {
+    if (f !== p.cuts[2] || !form) return;
+    emit('geyser', position(form.center, 0.1), form.radius * 0.86);
+    const burst = events.at(-1);
+    burst.burstRadius = form.radius;
+    burst.burstDelay = p.attacks[0].ticks[1] - f;
   },
 };

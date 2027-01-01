@@ -142,78 +142,18 @@ export function createImpactModel(point) {
 
   const position = (center, y) => point(center.x, y, center.z);
   const direction = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
+  // What a definition needs to place its marks.
+  const tools = { at, point, position, direction, slamContact, whipPhase };
 
   function impactEvents({ p, f, actor, target, form, attack, counter }) {
     const events = [];
     const emit = (kind, center, size, yaw = actor.yaw) => events.push({ kind, center, size, yaw });
-    const cut = p.cuts;
-    if (p.move === 'stomp' && f === cut[2]) {
-      emit('splash', position(target, (target.y ?? 0) + target.h), 1.62);
-    }
-    if (p.actionId === 'melee.1' && f === cut[2]) {
-      emit('shards', at(form?.caster ?? actor, slamContact.side, 0.045, slamContact.forward), 1.65);
-    }
-    if (p.actionId === 'melee.3' && f === cut[2]) {
-      emit('shards', at(actor, -0.4, 0.13, 1.45), 1.25);
-    }
-    if (p.actionId === 'melee.4' && p.attacks[0].ticks.includes(f)) {
-      const { progress, reverse } = whipPhase(f, p.attacks[0].ticks);
-      const sweep = (reverse ? -1 : 1) * mix(1.08, -1.08, progress);
-      const tip = at(
-        actor,
-        Math.sin(sweep) * 4,
-        (target.y ?? 0) + target.h * 0.73,
-        Math.cos(sweep) * 4
-      );
-      emit('thorns', tip, 1.16, actor.yaw + sweep);
-    }
-    if (p.actionId === 'melee.5' && attack?.ticks?.includes(f)) {
-      const finishing = f === cut[2];
-      const center = at(actor, finishing ? 0.03 : -0.21, 0.08, finishing ? 1.24 : 0.78);
-      emit(finishing ? 'geyser' : 'splash', center, finishing ? 2.4 : 0.74);
-    }
-    if (p.move === 'beam' && f === cut[2]) {
-      emit('launch', at(actor, 0, 1.42, 0.62), 0.7);
-    }
+    const { impacts } = definitionOf(p.actionId);
+    impacts?.({ p, f, actor, target, form, attack, counter }, { ...tools, emit, events });
     if (form?.launch && f === attack.frame) {
       const launch = position(form.launch, form.altitude);
-      const thrown = p.move === 'pitch';
-      emit(thrown ? 'rings' : 'launch', launch, thrown ? 1.44 : 0.71, direction(launch, target));
-    }
-    if (p.move === 'bomb' && f === cut[2] && form) {
-      emit('geyser', position(form.center, 0.1), form.radius * 0.86);
-      const burst = events.at(-1);
-      burst.burstRadius = form.radius;
-      burst.burstDelay = p.attacks[0].ticks[1] - f;
-    }
-    if (p.actionId === 'enhanced.12' && f === cut[1]) {
-      emit('splash', at(actor, 0, 0.08, 1.1), 1.78);
-    }
-    if (p.actionId === 'enhanced.12' && f === cut[3] && form) {
-      const center = position(form.center, 0.04);
-      emit('stone', center, 1.48, direction(actor, center));
-    }
-    if (p.actionId === 'enhanced.12' && form?.type === 'boulder' && f === p.attacks[1].ticks[1]) {
-      const center = position(form.center, 0.04);
-      emit('stone', center, form.radius * 1.6, direction(actor, center));
-      emit('shards', position(form.center, 0.65), form.radius * 1.1, actor.yaw);
-    }
-    if (p.actionId === 'enhanced.34' && f === cut[1] && form?.type === 'drill') {
-      const { center, axis, depth } = form;
-      const tail = position(center, center.y).addScaledVector(
-        point(axis.x, axis.y, axis.z),
-        -depth * 0.42
-      );
-      emit('rings', tail, 1.72, direction(actor, center));
-    }
-    if (p.actionId === 'enhanced.5' && f === cut[1]) {
-      emit('petals', at(actor, 0, 0.4, 0), 3.55);
-    }
-    if (p.move === 'outro' && f === cut[3]) {
-      emit('petals', at(actor, 0, 0.6, 0.32), 1.9);
-    }
-    if (p.move === 'blinkSuccess' && f === p.attacks[0].frame) {
-      emit('pressure', position(counter.focus, counter.focus.y), 1.7);
+      const { kind = 'launch', size = 0.71 } = definitionOf(p.actionId).release ?? {};
+      emit(kind, launch, size, direction(launch, target));
     }
     if (counter?.projectile && f === blinkShotFrame) {
       const { launch } = counter.projectile;
@@ -223,25 +163,8 @@ export function createImpactModel(point) {
   }
 
   function heldImpacts({ p, f, actor, mode }) {
-    const { cuts } = p;
     const event = (kind, center, size, age) => ({ kind, center, size, age, yaw: actor.yaw });
-    if (p.actionId === 'enhanced.12' && f < cuts[2]) {
-      return [event('mist', at(actor, 0, 0.1, 0.04), 2.04, ease(f / 12) * 0.37 + 0.09)];
-    }
-    if (p.actionId === 'enhanced.34' && mode.n === 2 && f >= cuts[2] && f < 94) {
-      return [
-        event(
-          'pool',
-          at(actor, 0, 0.065, 0),
-          mix(0.7, 4.55, ease((f - cuts[2]) / 24)),
-          0.12 + 0.6 * ease((f - 83) / 11)
-        ),
-      ];
-    }
-    if (p.move === 'outro' && f >= cuts[3] && f < 100) {
-      return [event('pool', at(actor, 0, 0.065, 0.36), 1.52, 0.36 + 0.63 * ease((f - 75) / 25))];
-    }
-    return [];
+    return definitionOf(p.actionId).lingering?.({ p, f, actor, mode }, { ...tools, event }) ?? [];
   }
 
   function impactMarks(event) {

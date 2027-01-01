@@ -1,0 +1,279 @@
+import { actionOf, definitionOf } from '/docs/ako/actions.4e2439afa1e7c65c.js';
+import { clamp, ease, mix, blinkShotFrame } from '/docs/ako/geometry.56b6da59b7253094.js';
+
+// CPU-side positions for the diagram. The scene adapter supplies its native
+// vector type to this same model without making the diagram depend on WebGL.
+class ImpactPoint {
+  constructor(x = 0, y = 0, z = 0) {
+    Object.assign(this, { x, y, z });
+  }
+  clone() {
+    return new ImpactPoint(this.x, this.y, this.z);
+  }
+  setY(y) {
+    this.y = y;
+    return this;
+  }
+  addScaledVector(v, t) {
+    this.x += v.x * t;
+    this.y += v.y * t;
+    this.z += v.z * t;
+    return this;
+  }
+  add(v) {
+    return this.addScaledVector(v, 1);
+  }
+  sub(v) {
+    return this.addScaledVector(v, -1);
+  }
+  lerp(v, t) {
+    this.x += (v.x - this.x) * t;
+    this.y += (v.y - this.y) * t;
+    this.z += (v.z - this.z) * t;
+    return this;
+  }
+}
+
+export function createImpactModel(point) {
+  const slamContact = { side: 0.2, forward: 0.55 };
+  // Use only the action portion. Lifting the sword after contact, and the change
+  // of direction on the return to idle, never extend an existing trail.
+  function meleeWindows(page, attack) {
+    return definitionOf(actionOf(page)).strikeWindows?.(attack) ?? [];
+  }
+  function whipHead(s) {
+    const { actor, target, f, p } = s;
+    const { reverse, progress } = whipPhase(f, p.attacks[0].ticks);
+    const yaw = actor.yaw + (reverse ? -1 : 1) * 1.08 * (1 - 2 * progress);
+    const r = p.attacks[0].radius;
+    return point(
+      actor.x + r * Math.sin(yaw),
+      (target.y ?? 0) + target.h * 0.73,
+      actor.z + r * Math.cos(yaw)
+    );
+  }
+  function closingJets(form, contact, age) {
+    if (!form?.caster) return [];
+    return [
+      [0, 0, 1.04],
+      [-0.68, 0.41, 0.81],
+      [0.66, 0.63, 0.97],
+      [-0.18, 0.88, 0.78],
+    ].flatMap(([side, depth, h], j) => {
+      const phase = age - j * 0.16;
+      if (phase < 0) return [];
+      const base = j
+        ? at({ ...form.caster, yaw: form.yaw }, form.width * 0.5 * side, 0.025, form.depth * depth)
+        : contact.clone().setY(0.025);
+      return [{ base, h, phase: clamp(phase / (1 - j * 0.16)), lean: side * 10 }];
+    });
+  }
+  // 66f is a compact strike. Only the second tick fans out into the crown.
+  // Both views use the same world-space bases, independent of the playback route.
+  function bombSpray(event) {
+    const { center, size, yaw, age } = event;
+    const dt = age * impactStyle.geyser.duration - event.burstDelay;
+    if (dt < 0)
+      return [
+        {
+          point: center.clone().setY(0.035),
+          width: size * 0.63,
+          height: size * 0.47,
+          phase: 0.19 + 0.135 * age * 10,
+        },
+      ];
+    const radius = event.burstRadius;
+    const jets = [
+      {
+        point: center.clone().setY(0.035),
+        width: radius * 0.82,
+        height: radius * 1.19,
+        phase: 0.25 + dt * 0.126,
+      },
+    ];
+    for (let i = 0; i < 8; i++) {
+      const a = yaw + (i * Math.PI) / 4 + 0.085 * Math.cos(i * 7.6);
+      const r = radius * (0.72 + 0.096 * Math.sin(i * 2.4)) * (0.92 + 0.08 * ease(dt / 2));
+      const point = center.clone().setY(0.025);
+      point.x += Math.sin(a) * r;
+      point.z += Math.cos(a) * r;
+      const k = 0.5 + 0.5 * Math.cos(i * 4.15);
+      jets.push({
+        point,
+        width: radius * (0.39 + 0.16 * k),
+        height: radius * (0.59 + 0.44 * k),
+        phase: 0.16 + 0.12 * k + dt * 0.128,
+      });
+    }
+    return jets;
+  }
+  function whipPhase(frame, [first, second]) {
+    const reverse = frame >= second - 3;
+    return {
+      reverse,
+      progress: ease(reverse ? (frame - second + 3) / 3 : (frame - first + 7) / 7),
+    };
+  }
+
+  function whipReach(f) {
+    return ease((f - 4) / 10) * (1 - ease((f - 31) / 11));
+  }
+
+  function at(actor, side, height, forward) {
+    return point(
+      actor.x + Math.cos(actor.yaw) * side + Math.sin(actor.yaw) * forward,
+      actor.y + height,
+      actor.z - Math.sin(actor.yaw) * side + Math.cos(actor.yaw) * forward
+    );
+  }
+  const impactStyle = {
+    splash: { duration: 8, color: '#b92e5c', rays: 9 },
+    shards: { duration: 9, color: '#9b2857', rays: 10 },
+    thorns: { duration: 6, color: '#925137', rays: 7 },
+    geyser: { duration: 10, color: '#b12f59', rays: 13 },
+    launch: { duration: 4, color: '#c12c59', rays: 5 },
+    rings: { duration: 8, color: '#ad3264', rays: 3 },
+    pressure: { duration: 8, color: '#b34065', rays: 10 },
+    stone: { duration: 8, color: '#865167', rays: 9 },
+    petals: { duration: 10, color: '#b12550', rays: 12 },
+    pool: { color: '#843248', rays: 0 },
+    mist: { color: '#a25779', rays: 0 },
+  };
+
+  const position = (center, y) => point(center.x, y, center.z);
+  const direction = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
+  // What a definition needs to place its marks.
+  const tools = { at, point, position, direction, slamContact, whipPhase };
+
+  function impactEvents({ p, f, actor, target, form, attack, counter }) {
+    const events = [];
+    const emit = (kind, center, size, yaw = actor.yaw) => events.push({ kind, center, size, yaw });
+    const { impacts } = definitionOf(p.actionId);
+    impacts?.({ p, f, actor, target, form, attack, counter }, { ...tools, emit, events });
+    if (form?.launch && f === attack.frame) {
+      const launch = position(form.launch, form.altitude);
+      const { kind = 'launch', size = 0.71 } = definitionOf(p.actionId).release ?? {};
+      emit(kind, launch, size, direction(launch, target));
+    }
+    if (counter?.projectile && f === blinkShotFrame) {
+      const { launch } = counter.projectile;
+      emit('rings', position(launch, launch.y), 1.38, direction(launch, target));
+    }
+    return events;
+  }
+
+  function heldImpacts({ p, f, actor, mode }) {
+    const event = (kind, center, size, age) => ({ kind, center, size, age, yaw: actor.yaw });
+    return definitionOf(p.actionId).lingering?.({ p, f, actor, mode }, { ...tools, event }) ?? [];
+  }
+
+  function impactMarks(event) {
+    const { center, kind, size, yaw, age } = event;
+    const { rays: count } = impactStyle[kind];
+    const radius = size * mix(0.48, 1.03, ease(age));
+    const local = (side, height, forward) => at({ ...center, yaw }, side, height, forward);
+    const strength = (1 - age) * (1 - 0.36 * age);
+    const loop = (fn) => Array.from({ length: 35 }, (_, i) => fn((i * Math.PI) / 17));
+    if (kind === 'rings') {
+      const rays = Array.from({ length: count }, (_, i) => {
+        const progress = age * 0.86 + i * 0.24;
+        const r = size * mix(0.25, 0.78, ease(progress));
+        return loop((a) => local(Math.cos(a) * r, Math.sin(a) * r, progress * size));
+      });
+      return { center, kind, radius, strength, ring: [], rays };
+    }
+    if (kind === 'pool') {
+      const ring = loop((a) => {
+        const ripple = 1 + Math.sin(a * 5 + 0.3) * 0.13 + Math.cos(a * 8) * 0.06;
+        return local(
+          Math.cos(a) * ripple * (0.34 + size * 0.1),
+          0,
+          (1 + Math.sin(a)) * ripple * size * 0.5
+        );
+      });
+      return { center, kind, radius, strength: strength * 0.72, ring, rays: [] };
+    }
+    if (kind === 'mist') {
+      const outline = [
+        [-1.3, 1.73],
+        [-1.15, 2.33],
+        [-0.77, 2.77],
+        [-0.64, 2.45],
+        [0, 2.34],
+        [0.64, 2.45],
+        [0.77, 2.77],
+        [1.15, 2.33],
+        [1.3, 1.73],
+      ];
+      const rays = [
+        outline.map(([side, y]) => local(side, y, 0.25)),
+        ...[-1, 1].map((sign) =>
+          loop((a) =>
+            local(
+              sign * (1.04 + Math.cos(a) * 0.55),
+              0.48 + 0.34 * Math.sin(a),
+              0.18 + Math.sin(a) * 0.5
+            )
+          )
+        ),
+      ];
+      return { center, kind, radius, strength: strength * 0.48, ring: [], rays };
+    }
+    const ring =
+      kind === 'launch' ? [] : loop((a) => local(Math.cos(a) * radius, 0, Math.sin(a) * radius));
+    const rays = Array.from({ length: count }, (_, i) => {
+      const a = (i * 2 * Math.PI) / count + 0.17;
+      const reach = radius * (0.75 + (i % 3) * 0.24);
+      const side = Math.cos(a) * reach,
+        forward = Math.sin(a) * reach;
+      const height = reach * (kind === 'geyser' ? 1.25 + (i % 4) * 0.29 : 0.22 + (i % 3) * 0.17);
+      const tip = local(side, height, forward + (kind === 'launch' ? radius * 0.57 : 0));
+      const base = local(side * (kind === 'geyser' ? 0.66 : 0.5), height * 0.24, forward * 0.48);
+      if (kind === 'shards' || kind === 'petals' || kind === 'thorns') {
+        const width = radius * (kind === 'petals' ? 0.11 : 0.061) * (1 - age * 0.48);
+        const mid = base.clone().lerp(tip, 0.58);
+        const dx = Math.cos(a + yaw + Math.PI / 2) * width,
+          dz = Math.sin(a - yaw + Math.PI / 2) * width;
+        return [
+          base,
+          mid.clone().add(point(dx, width * 0.42, dz)),
+          tip,
+          mid.clone().sub(point(dx, width * 0.42, dz)),
+          base,
+        ];
+      }
+      return [base, tip];
+    });
+    return { center, kind, radius, strength, ring, rays };
+  }
+
+  return {
+    at,
+    position,
+    direction,
+    slamContact,
+    meleeWindows,
+    whipHead,
+    closingJets,
+    bombSpray,
+    whipPhase,
+    whipReach,
+    impactStyle,
+    impactEvents,
+    heldImpacts,
+    impactMarks,
+  };
+}
+export const {
+  slamContact,
+  meleeWindows,
+  whipHead,
+  closingJets,
+  bombSpray,
+  whipPhase,
+  whipReach,
+  impactStyle,
+  impactEvents,
+  heldImpacts,
+  impactMarks,
+} = createImpactModel((x, y, z) => new ImpactPoint(x, y, z));

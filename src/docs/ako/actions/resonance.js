@@ -19,6 +19,13 @@ export const resonance = {
   },
   // the top view
   diagram: {
+    caption: ({ p, f, form, contact }) => {
+      if (!form || f >= p.cuts[3]) return null;
+      if (f < form.frame + 1) return '빔 시작';
+      if (!contact.current.size) return form.active ? '빔 진행' : '빔 종료';
+      const first = (id) => contact.first.get(id) ?? f;
+      return '접촉 · ' + [...contact.current].sort((a, b) => first(a) - first(b)).join(' · ');
+    },
     captions: [[0, '하트 형성'], [18, '응축·조준 고정'], [41, '후반 연출']],
     scale: 38,
     origin: 141,
@@ -28,4 +35,14 @@ export const resonance = {
     samples: [0, 3, 25, 26, 27, 30, 42],
     fullPasses: [3],
   },
+  // where the opponents stand
+  field: { x: (f) => 0.4 - f / 45 },
+  // [ahead, aside] of the member who takes over
+  partnerSpot: [4 / 3, -2],
+  // marks it leaves, on the frame they appear
+  impacts: ({ p, f, actor }, { emit, at }) => {
+    if (f === p.cuts[2]) emit('launch', at(actor, 0, 1.42, 0.62), 0.7);
+  },
+  // true once it has earned a blood drop
+  earnsDrop: (s) => s.contact.current.size > 0 || s.contact.past.size > 0,
 };

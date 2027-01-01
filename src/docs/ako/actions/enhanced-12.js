@@ -1,3 +1,4 @@
+import { ease } from '/docs/ako/actions/ease.js';
 import { mark } from '/docs/ako/actions/material.js';
 
 export const enhancedHit12 = {
@@ -36,4 +37,20 @@ export const enhancedHit12 = {
     samples: [5, 17, 29, 38, 69, 74],
     fullPasses: [38],
   },
+  // marks it leaves, on the frame they appear
+  impacts: ({ p, f, actor, form }, { emit, at, position, direction }) => {
+    if (f === p.cuts[1]) emit('splash', at(actor, 0, 0.08, 1.1), 1.78);
+    if (f === p.cuts[3] && form) {
+      const center = position(form.center, 0.04);
+      emit('stone', center, 1.48, direction(actor, center));
+    }
+    if (form?.type === 'boulder' && f === p.attacks[1].ticks[1]) {
+      const center = position(form.center, 0.04);
+      emit('stone', center, form.radius * 1.6, direction(actor, center));
+      emit('shards', position(form.center, 0.65), form.radius * 1.1, actor.yaw);
+    }
+  },
+  // marks that stay while it lasts
+  lingering: ({ p, f, actor }, { at, event }) =>
+    f < p.cuts[2] ? [event('mist', at(actor, 0, 0.1, 0.04), 2.04, ease(f / 12) * 0.37 + 0.09)] : [],
 };

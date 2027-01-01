@@ -228,9 +228,7 @@ export class StoryboardView extends AkoBackView {
         e.yaw ??
         (state.blink?.attacker.id === e.id
           ? state.blink.attacker.yaw
-          : state.pursuit
-            ? Math.PI
-            : Math.PI + actor.yaw);
+          : Math.PI + actor.yaw);
       if (e.id === 'A') {
         const stride = p.move === 'beam' ? Math.sin((f * Math.PI) / 20) * 0.1 : 0;
         dummy.limbs[0].rotation.x = stride;

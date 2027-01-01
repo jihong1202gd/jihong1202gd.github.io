@@ -32,4 +32,6 @@ export const meleeHit2 = {
   warm: {
     samples: [9, 21, 27],
   },
+  // the shape of its reach
+  volume: 'forward-dome',
 };

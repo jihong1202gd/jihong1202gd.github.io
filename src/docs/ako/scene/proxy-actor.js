@@ -2,7 +2,7 @@ import { actionOf, definitionOf, traitsOf } from '/docs/ako/actions.js';
 import { bodyFill } from '/docs/ako/fx/dissolve.js';
 import * as THREE from '/docs/ako/assets/vendor/three.module.min.js';
 import { blinkStaging } from '/docs/ako/blink-staging.js';
-import { boulderFlightFrames, clamp, ease, mix, rangedWrist } from '/docs/ako/geometry.js';
+import { boulderFlightFrames, clamp, ease, mix } from '/docs/ako/geometry.js';
 import { slamContact, whipPhase } from '/docs/ako/impact-tools.js';
 import { vertical, swordOutline, swordRidge } from '/docs/ako/scene/lenses.js';
 
@@ -43,10 +43,10 @@ const poses = {
   flipTuck: [[-0.24, 1.19, 0.39], [0.24, 1.19, 0.39], 0.13, 0.28],
   stompLand: [[-0.31, 1.09, 0.27], [0.31, 1.09, 0.27], 0.24, 0.01],
   shotReady: [[-0.25, 1.06, 0.16], [0.29, 1.55, 0.3], -0.09, 0.08],
-  shotRight: [[-0.18, 1.1, 0.19], rangedWrist.shot, -0.09, 0],
+  shotRight: [[-0.18, 1.1, 0.19], definitionOf('ranged.12').wrist, -0.09, 0],
   blow: [[-0.17, 1.08, 0.1], [0.07, 1.65, 0.31], 0, 0],
   pitchReady: [[-0.27, 1.31, 0.19], [0.4, 1.67, -0.4], -0.16, 0.04],
-  pitch: [[-0.37, 1.21, 0.16], rangedWrist.pitch, 0.28, 0.1],
+  pitch: [[-0.37, 1.21, 0.16], definitionOf('ranged.34').wrist, 0.28, 0.1],
   pitchLeft: [[-0.14, 1.28, 0.75], [0.38, 1.03, 0.13], 0.16, 0.09],
   curtsy: [[-0.32, 0.88, 0.08], [0.31, 0.88, 0.08], 0.11, 0.01],
   adjust: [[-0.24, 1.76, 0.21], [0.24, 1.76, 0.21], 0.05, 0],
@@ -487,7 +487,7 @@ export class ProxyActor {
         f <= hit ? ease((f - hit + lead) / lead) : 1 - ease((f - hit) / (hit === 51 ? 9 : 3));
       pose = interpolate(poses.heavyReady, poses.heavyDrop, slash);
     }
-    if (Object.hasOwn(rangedWrist, p.move)) pose = rangedPose(state, pose);
+    if (definitionOf(p.actionId).wrist) pose = rangedPose(state, pose);
     if (p.move === 'bomb' && state.f < 75) {
       const f = state.f;
       pose =

@@ -1,12 +1,8 @@
+import { clamp, ease, mix } from '/docs/ako/actions/ease.js';
 import { actionOf, definitionOf, traitsOf } from '/docs/ako/actions.js';
 import { bloodFocus } from '/docs/ako/fx/blink-center.js';
 import { movementAt, waitPoint } from '/docs/ako/runtime/preview-travel.js';
-export const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
-export const mix = (a, b, t) => a + (b - a) * t;
-export const ease = (t) => {
-  const u = clamp(t);
-  return u * u * (3 - 2 * u);
-};
+export { clamp, mix, ease };
 const radians = (degrees) => (degrees * Math.PI) / 180;
 const offset = (point, yaw, forward, side = 0) => ({
   x: point.x + Math.sin(yaw) * forward + Math.cos(yaw) * side,
@@ -24,37 +20,28 @@ const formation = [
   ['F', 1.56, 5.78],
   ['G', -0.95, 2.2],
 ];
-const entryFormation = [
-  ['B', 1.52, 3.85],
-  ['C', -1.72, 8.35],
-  ['D', -1.27, 2.55],
-  ['E', 1.62, 9.65],
-  ['F', 0.7, 6.15],
-  ['G', -0.54, 1.25],
-];
+// Unless an action says otherwise, the first opponent drifts past on the ground.
+const drift = (f) => 0.34 - 0.82 * (1 - Math.exp(-f / 58));
+const ground = () => 0;
 export function enemiesAt(source, f) {
   const { page, field } = typeof source === 'number' ? { page: source } : source;
   if (field) return typeof field === 'function' ? field(f) : field;
   const action = actionOf(page);
-  const z = definitionOf(action).distance ?? 4.2;
-  const depthScale = action === 'melee.5' ? 1.08 : 1;
-  const entry = action === 'intro';
-  const targetX = entry ? 0 : action === 'resonance' ? 0.4 - f / 45 : 0.34 - 0.82 * (1 - Math.exp(-f / 58));
-  const entryMotionFrame = Math.min(f, 25) + Math.max(0, f - 69);
-  const targetZ = entry ? z - 0.25 * (1 - Math.exp(-entryMotionFrame / 58)) : z;
+  const { distance: z = 4.2, field: own = {} } = definitionOf(action);
+  const { x = drift, y = ground, closing = ground, spread = 1, others = formation } = own;
   return [
     {
       id: 'A',
-      x: targetX,
-      z: targetZ,
+      x: x(f),
+      z: z + closing(f),
       r: 0.5,
       h: 1.8,
-      y: action === 'melee.4' ? 0.65 * Math.sin(Math.PI * clamp((f - 5) / 32)) : 0,
+      y: y(f),
     },
-    ...(entry ? entryFormation : formation).map(([id, x, depth]) => ({
+    ...others.map(([id, x, depth]) => ({
       id,
       x: id === 'E' && (traitsOf(action).branchesOnWait) ? x + 1.6 : x,
-      z: z + depth * depthScale,
+      z: z + depth * spread,
       r: id === 'F' ? 1.5 : 0.5,
       h: id === 'F' ? 3.7 : 1.8,
     })),
@@ -193,7 +180,7 @@ export const boulderFlightFrames = 12;
 export const boulderLiftFrames = 10;
 const boulderGroundCenter = 0.95;
 function moveAt(p, mode, frame) {
-  if (['blinkInput', 'blinkTrack', 'blinkSuccess'].includes(p.move))
+  if (p.move === 'blinkSuccess')
     return blinkMotion(p, mode, frame);
   if (p.move === 'blinkWait') {
     const { contact, to, attacker } = p.blinkPreview ?? {};
@@ -220,12 +207,8 @@ function moveAt(p, mode, frame) {
   return { x: anchor.x, y: 0, z: anchor.z, yaw: aimFrom(anchor, enemiesAt(p, frame)[0]) };
 }
 // Match the release pose used by the back-view rig. Local x is handedness.
-export const rangedWrist = {
-  shot: [0.2, 1.46, 0.76],
-  pitch: [0.23, 1.35, 0.79],
-};
 function rangedAction(p, mode, frame) {
-  if (!Object.hasOwn(rangedWrist, p.move)) return null;
+  if (!definitionOf(p.actionId).wrist) return null;
   const first = p.attacks[0],
     following = mode.n === 2 && frame >= first.cancel;
   const attack = following ? p.attacks[1] : first,
@@ -328,7 +311,7 @@ export function formAt(p, mode, attack, f) {
   const action = travelling ? rangedAction(p, mode, at) : null;
   if (action) {
     hand = action.hand;
-    const [side, height, forward] = rangedWrist[p.move];
+    const [side, height, forward] = definitionOf(p.actionId).wrist;
     launch = offset(caster, yaw, forward, hand === 'left' ? side : -side);
     const flightYaw = Math.atan2(target.x - launch.x, target.z - launch.z);
     const distance = Math.hypot(target.x - launch.x, target.z - launch.z) + 0.5;
@@ -337,7 +320,8 @@ export function formAt(p, mode, attack, f) {
   } else if (type === 'drill') {
     ({ center, axis } = drillAt(caster, age));
   }
-  if (p.actionId === 'enhanced.34' && type === 'box') center = offset(caster, yaw, 1.0);
+  const { boxAhead } = definitionOf(p.actionId);
+  if (boxAhead && type === 'box') center = offset(caster, yaw, boxAhead);
   return {
     ...attack,
     type,
@@ -523,7 +507,7 @@ function blinkCounter(frame, mode, actor, target) {
   }
   if (part !== 'ranged' || frame < blinkShotFrame) return counter;
   const impact = blinkShotFrame + 12;
-  const [side, height, forward] = rangedWrist.pitch;
+  const [side, height, forward] = definitionOf('ranged.34').wrist;
   const launch = { ...offset(actor, actor.yaw, forward, -side), y: actor.y + height };
   const chest = { ...focus, y: y + Math.min(1.4, target.h * 0.8) };
   const progress = clamp((frame - blinkShotFrame) / (impact - blinkShotFrame));
@@ -669,10 +653,8 @@ export function frameState(p, mode, f) {
   const swapped = mode.swap !== undefined && f >= mode.swap;
   const swapAge = swapped ? f - mode.swap : -1;
   const anchor = mode.swap === undefined ? actor : moveAt(p, mode, mode.swap);
-  const incoming =
-    p.move === 'beam' || p.actionId === 'enhanced.5'
-      ? offset(anchor, anchor.yaw, 4 / 3, -2)
-      : offset(anchor, anchor.yaw, p.move === 'outro' ? 0.75 : -0.55, -1.45);
+  const [ahead, side] = definitionOf(p.actionId).partnerSpot ?? [-0.55, -1.45];
+  const incoming = offset(anchor, anchor.yaw, ahead, side);
   incoming.yaw = Math.atan2(target.x - incoming.x, target.z - incoming.z);
   const { phaseFrame, cut, ranged } = storyboardState(p, mode, f);
   const bomb = bombAt(p, mode, f);
@@ -692,7 +674,6 @@ export function frameState(p, mode, f) {
         ? form
         : formAt(p, mode, drill, Math.max(drill.frame, Math.min(f, drill.cancel - 1)))
       : null;
-  const pursuit = p.move === 'blinkTrack' ? pursuitFor(mode) : null;
   const preview = p.blinkPreview;
   const blink = preview
     ? {
@@ -737,7 +718,6 @@ export function frameState(p, mode, f) {
     impact,
     drillProjection,
     outroAlpha,
-    pursuit,
     blink,
     counter,
     poseFrom,
@@ -745,59 +725,11 @@ export function frameState(p, mode, f) {
   };
 }
 
-function pursuitFor(mode) {
-  const distance = mode.distance ?? 12,
-    height = mode.height ?? 0;
-  const direction =
-    distance > 40
-      ? 'stay'
-      : height > 10
-        ? 'floor'
-        : (mode.blocked ?? (distance > 20 ? 'front' : 'rear'));
-  const anchor =
-    direction === 'stay'
-      ? { x: 0, z: 0 }
-      : direction === 'floor'
-        ? { x: 0, z: distance }
-        : direction === 'side'
-          ? { x: 3.5, z: distance }
-          : direction === 'front'
-            ? { x: 0, z: distance - 3.5 }
-            : { x: 0, z: distance + 3.5 };
-  return { distance, height, direction, anchor, projectile: Boolean(mode.projectile) };
-}
 function blinkEnemies(p, mode) {
-  if (p.move === 'blinkTrack') {
-    const q = pursuitFor(mode);
-    return [
-      { id: q.projectile ? '오너' : '공격자', x: 0, z: q.distance, y: q.height, r: 0.5, h: 1.8 },
-    ];
-  }
   if (p.move === 'blinkSuccess') return p.field ?? [blinkAttacker];
-  if (p.move === 'blinkInput') return [{ id: 'A', x: 0, z: 4.2, y: 0, r: 0.5, h: 1.8 }];
   return null;
 }
 function blinkMotion(p, mode, f) {
-  if (p.move === 'blinkTrack') {
-    const q = pursuitFor(mode);
-    const point = f >= 24 ? q.anchor : { x: 0, z: 0 };
-    return { ...point, y: 0, yaw: Math.atan2(-point.x, q.distance - point.z) };
-  }
-  if (p.move === 'blinkInput') {
-    if (mode.input === 'air')
-      return {
-        x: 0,
-        z: 2.1 * ease(f / 22),
-        y: 1.25 * Math.sin(Math.PI * clamp((f + 6) / 36)),
-        yaw: 0,
-      };
-    if (mode.input === 'renew' && f >= 36) return { ...blinkWaitingPosition(f), y: 0, yaw: 0 };
-    if (mode.input === 'direction')
-      return { x: 1.6 * ease(f / 23), z: 0.7 * ease(f / 23), y: 0, yaw: 0.9 };
-    const a = blinkWaitingPosition(mode.input === 'cancel' ? Math.min(f, 24) : f);
-    const exit = mode.input === 'cancel' ? ease((f - 24) / 14) : 0;
-    return { ...a, x: a.x + exit, y: 0, yaw: 0 };
-  }
   const target = blinkEnemies(p, mode)[0];
   const rear = blinkRearAnchor(target);
   const yaw = aimFrom(rear, target);

@@ -25,4 +25,14 @@ export const enhancedHit5 = {
   warm: {
     samples: [10, 18, 19, 24, 33, 57],
   },
+  // [ahead, aside] of the member who takes over
+  partnerSpot: [4 / 3, -2],
+  // the shape of its reach
+  volume: 'dome',
+  // marks it leaves, on the frame they appear
+  impacts: ({ p, f, actor }, { emit, at }) => {
+    if (f === p.cuts[1]) emit('petals', at(actor, 0, 0.4, 0), 3.55);
+  },
+  // true once it has earned a blood drop
+  earnsDrop: (s) => s.f >= 56 && s.hits.size > 0,
 };

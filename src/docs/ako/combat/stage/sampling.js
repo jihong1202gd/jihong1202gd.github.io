@@ -163,7 +163,6 @@ export function sample(s, instance, data, hits, offset = 0, lensOnly = false) {
           contact: 0,
         }
       : null,
-    pursuit: null,
     poseFrom: null,
   };
 }

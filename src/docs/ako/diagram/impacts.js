@@ -1,4 +1,4 @@
-import { actionOf } from '/docs/ako/actions.js';
+import { actionOf, definitionOf } from '/docs/ako/actions.js';
 import { ease, mix } from '/docs/ako/geometry.js';
 import { impactMarks, bombSpray, closingJets } from '/docs/ako/impact-model.js';
 
@@ -37,7 +37,7 @@ export function createImpacts(plan) {
   function drawCrystalFragments({ rays }, age, page) {
     for (const [i, ray] of rays.entries()) {
       const [root, side, tip, other] = ray.map(plan.screen);
-      const scale = actionOf(page) === 'melee.3' ? 0.94 : 1.3;
+      const scale = definitionOf(actionOf(page)).diagram?.crystalReach ?? 1.3;
       const left = [mix(root[0], side[0], 0.92), mix(root[1], side[1], 0.92)];
       const peak = [mix(root[0], tip[0], scale), mix(root[1], tip[1], scale)];
       const right = [mix(root[0], other[0], 1.13), mix(root[1], other[1], 1.13)];
@@ -55,7 +55,7 @@ export function createImpacts(plan) {
     for (const [i, ray] of rays.entries()) {
       const [x, y] = plan.screen(ray[2]);
       const angle = Math.atan2(y - cy, x - cx),
-        turn = actionOf(page) === 'outro' ? age * 0.66 : age * 0.16;
+        turn = age * (definitionOf(actionOf(page)).diagram?.petalTurn ?? 0.16);
       const rx = cx + (x - cx) * Math.cos(turn) - (y - cy) * Math.sin(turn);
       const ry = cy + (x - cx) * Math.sin(turn) + (y - cy) * Math.cos(turn);
       const palette = [plan.fxInk, plan.fxRose, plan.fxLight];

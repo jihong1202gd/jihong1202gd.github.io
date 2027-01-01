@@ -1,8 +1,8 @@
-import { traitsOf } from '/docs/ako/actions.js';
+import { definitionOf, traitsOf } from '/docs/ako/actions.js';
 import { bindCapture } from '/docs/ako/fx/blink-center.js';
 import { updateGeometry } from '/docs/ako/runtime/geometry-stream.js';
 import * as THREE from '/docs/ako/assets/vendor/three.module.min.js';
-import { ease, mix, rangedWrist } from '/docs/ako/geometry.js';
+import { ease, mix } from '/docs/ako/geometry.js';
 import { at, position, meleeWindows, impactStyle, impactMarks } from '/docs/ako/impact-tools.js';
 import { ink, tint, strokes } from '/docs/ako/effects/strokes.js';
 
@@ -240,23 +240,24 @@ export class AttackEffects {
     if (form?.active && form.type !== 'target') {
       const r = form.radius;
       const strength = 0.035 + 0.08 * form.alpha;
-      if (traitsOf(p.actionId).dome) {
-        const node = p.actionId === 'melee.2' ? this.dome : this.fullDome;
+      const { volume } = definitionOf(p.actionId);
+      if (volume === 'dome' || volume === 'forward-dome') {
+        const node = volume === 'dome' ? this.fullDome : this.dome;
         this.show(node, vec(form.center, 0), [r, r, r], strength);
         node.rotation.y = form.yaw + Math.PI / 2;
-        kind = p.actionId === 'melee.2' ? 'forward-dome' : 'dome';
+        kind = volume;
       } else if (form.type === 'circle' && form.height) {
         this.show(this.cylinder, vec(form.center, form.height / 2), [r, form.height, r], strength);
         kind = 'cylinder';
-      } else if (p.actionId === 'ranged.5' || form.type === 'shot') {
+      } else if (volume || form.type === 'shot') {
         this.show(this.sphere, vec(form.center, form.altitude), [r, r, r], strength);
-        kind = p.actionId === 'ranged.5' ? 'blast-sphere' : 'moving-sphere';
+        kind = volume ?? 'moving-sphere';
       } else if (form.type === 'cube') {
         kind = 'cube';
       }
     }
     if (p.move === 'shot' && form?.active && form.launch && f < attack.frame + 8) {
-      const muzzle = position(form.launch, form.caster.y + rangedWrist[p.move][1]);
+      const muzzle = position(form.launch, form.caster.y + definitionOf(p.actionId).wrist[1]);
       const tip = position(form.center, form.altitude);
       const tail = muzzle.clone().lerp(tip, ease((f - attack.frame) / 8) * 0.58);
       if (tail.distanceToSquared(tip) > 0.005) {
@@ -269,16 +270,6 @@ export class AttackEffects {
           0xf277a5
         );
       }
-    }
-    if (p.guide && f >= 25 && f <= 32) {
-      const v = 1 - ease((f - 25) / 7);
-      this.show(
-        this.flash,
-        vec(target, target.h + (target.y ?? 0)),
-        [0.3 + 0.15 * (1 - v), 0.18, 0.3],
-        v * 0.85
-      );
-      this.path(0, [vec(target, target.h + 0.7), vec(target, target.h)], v * 0.85, 0xd4466e);
     }
     this.swordTrails(state, rig, frameAt);
     strokes[p.actionId]?.(this, state, { rig, frameAt, volumeOnly: display?.volumeOnly });
@@ -306,34 +297,6 @@ export class AttackEffects {
         const { point } = projectile;
         this.show(this.glimmer, vec(point, point.y), [0.24, 0.24, 0.24], 0.86);
       }
-    }
-    if (state.pursuit?.direction === 'side') {
-      const z = state.pursuit.distance + 2.25;
-      this.path(
-        2,
-        [
-          new THREE.Vector3(-1.2, 0.04, z),
-          new THREE.Vector3(-1.2, 1.75, z),
-          new THREE.Vector3(1.2, 1.75, z),
-          new THREE.Vector3(1.2, 0.04, z),
-          new THREE.Vector3(-1.2, 0.04, z),
-        ],
-        0.78,
-        0x687384
-      );
-    }
-    if (state.pursuit?.height > 0 && f >= 12) {
-      this.path(0, [vec(target, 0.08), vec(target, state.pursuit.height + 0.08)], 0.72, 0x967444);
-      this.show(this.glimmer, vec(target, 0.06), [0.57, 0.045, 0.57], 0.62);
-    }
-    if (state.pursuit?.projectile && f < 12) {
-      const t = 1 - f / 12;
-      this.show(
-        this.glimmer,
-        vec({ x: 0, z: state.pursuit.distance * t }, 1.08),
-        [0.16, 0.16, 0.16],
-        0.9
-      );
     }
     const part = state.incomingAction ?? 0;
     if (part > 0 && part < 1) {

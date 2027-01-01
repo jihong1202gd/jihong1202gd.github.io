@@ -158,7 +158,7 @@ function introPage32(view, state, read) {
   });
 }
 
-// Every camera of the storyboard: the cutscene, the blink field, the pursuit and the action pair.
+// Every camera of the storyboard: the cutscene, the blink field and the action pair.
 export class SceneCamera {
   constructor(view) {
     this.view = view;
@@ -370,19 +370,6 @@ export class SceneCamera {
       !this.view.hooks.camera
     ) {
       this.blinkField(state.blink);
-    } else if (state.pursuit) {
-      const h = state.pursuit.height,
-        d = state.pursuit.distance;
-      const center = new THREE.Vector3(actor.x / 2, h * 0.48 + 0.52, d / 2);
-      const spread = Math.max(10, d * 0.74, h * 1.65);
-      this.view.camera.clearViewOffset();
-      this.view.camera.position
-        .copy(center)
-        .add(new THREE.Vector3(-spread, spread * 0.27, -spread * 0.34));
-      this.view.camera.lookAt(center);
-      this.view.camera.updateMatrixWorld();
-      this.view.canvas.dataset.cameraOwner = 'ako';
-      this.view.canvas.dataset.cameraShot = 'pursuit';
     } else {
       this.pair(state, bounds, parasol);
     }
@@ -434,7 +421,7 @@ export class SceneCamera {
       ? { side: -2.15, back: -3.35, height: 2.35, yaw: actor.yaw }
       : state.cycleFrame !== undefined
         ? { side: -3.85, back: -2.8, height: 2.4 }
-        : p.actionId === 'intro' || p.guide
+        : p.actionId === 'intro'
           ? { side: -4.05, back: -1.65, height: 2.75 }
           : portrait
             ? { side: -3.9, back: 2.8, height: 1.99 }
@@ -459,7 +446,7 @@ export class SceneCamera {
         new THREE.Box3(new THREE.Vector3(x - r, 0, z - r), new THREE.Vector3(x + r, h, z + r))
       );
     }
-    const melee = traitsOf(p.actionId).closeRange || p.guide;
+    const melee = traitsOf(p.actionId).closeRange;
     const showsEntryLine = p.actionId === 'intro' || (p.actionId === 'resonance' && state.cycleFrame !== undefined);
     let cameraBounds = showsEntryLine
       ? bounds

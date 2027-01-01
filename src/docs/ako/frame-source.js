@@ -1,4 +1,4 @@
-import { actionOf } from '/docs/ako/actions.js';
+import { actionOf, definitionOf } from '/docs/ako/actions.js';
 import { pages } from '/docs/ako/pages-data.js';
 import {
   frameState,
@@ -264,11 +264,7 @@ export class FrameSource {
                 ? 'swap'
                 : 'frame'));
     const pilotId = state.pilot ?? (state.swapped ? 'sanhua' : 'ako');
-    const gained =
-      (actionId === 'intro' && state.f >= 25 && state.hits.size > 0) ||
-      (actionId === 'resonance' &&
-        (state.contact.current.size > 0 || state.contact.past.size > 0)) ||
-      (actionId === 'enhanced.5' && state.f >= 56 && state.hits.size > 0);
+    const gained = definitionOf(actionId).earnsDrop?.(state) ?? false;
     const resources = frozen({
       akoForte: state.akoForte,
       display: state.swapped ? 0 : (state.akoForte ?? Number(gained)),

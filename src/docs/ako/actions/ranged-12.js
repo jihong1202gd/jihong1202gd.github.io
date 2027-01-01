@@ -19,10 +19,13 @@ export const rangedHit12 = {
   },
   // the top view
   diagram: {
+    launchWords: [' 발사 준비', ' 발사'],
     scale: 30,
   },
   // frames to draw before the reader can press play
   warm: {
     samples: [0, 6, 20, 28, 30, 38],
   },
+  // [side, height, ahead] of the firing hand
+  wrist: [0.2, 1.46, 0.76],
 };

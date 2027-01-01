@@ -13,10 +13,15 @@ export const rangedHit34 = {
   recoil: (tick, attack) => ([0.37, attack.frame === 39 ? 0.91 : -0.91, 0.18]),
   // the top view
   diagram: {
+    launchWords: [' 응집 준비', ' 투척'],
     scale: 28,
   },
   // frames to draw before the reader can press play
   warm: {
     samples: [0, 6, 40, 43, 46, 52, 53, 101],
   },
+  // [side, height, ahead] of the throwing hand
+  wrist: [0.23, 1.35, 0.79],
+  // the mark where the orb leaves the hand
+  release: { kind: 'rings', size: 1.44 },
 };
