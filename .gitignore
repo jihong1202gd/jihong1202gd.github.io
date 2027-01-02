@@ -9,6 +9,9 @@
 !/src/**
 !/tools/
 !/tools/build.py
+!/tools/bundle.mjs
+!/tools/package.json
+!/tools/package-lock.json
 !/assets/fonts/
 !/assets/fonts/**
 !/docs/profile/

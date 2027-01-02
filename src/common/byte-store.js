@@ -587,11 +587,16 @@ function createPreload({ catalog: catalog2, store: store2, requestBytes: request
       return false;
     }
   }
+  // Assets beyond the queue above, for a page the reader may open next.
+  async function warmPaths2(paths) {
+    if (!canWarm2()) return;
+    await Promise.all(paths.map((path) => hint(resourceURL2(path))));
+  }
   function stopHints2() {
     lease.abort();
     lease = new AbortController();
   }
-  return { canWarm: canWarm2, warmCycle: warmCycle2, warmBody, preferCycle: preferCycle2, warmQueue: warmQueue2, stopHints: stopHints2 };
+  return { canWarm: canWarm2, warmCycle: warmCycle2, warmBody, preferCycle: preferCycle2, warmQueue: warmQueue2, warmPaths: warmPaths2, stopHints: stopHints2 };
 }
 
 // src/shared/transfer/body-reader.mjs
@@ -784,7 +789,7 @@ function unpackRank(url) {
 function preparationPorts() {
   return { primary: checker, make: () => new ByteChecker(), emit: record, spec: (url) => catalog.get(String(url)), priorityFor: unpackRank };
 }
-var { canWarm, warmCycle, warmBody: warmAko, preferCycle, warmQueue, stopHints } = createPreload({
+var { canWarm, warmCycle, warmBody: warmAko, preferCycle, warmQueue, warmPaths, stopHints } = createPreload({
   catalog,
   store,
   requestBytes,
@@ -814,5 +819,6 @@ export {
   stopHints,
   warmAko,
   warmCycle,
+  warmPaths,
   warmQueue
 };

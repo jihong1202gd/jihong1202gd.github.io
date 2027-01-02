@@ -8,16 +8,28 @@ The build adds the content hash to the name, points every reference at it and
 removes the previous version. The root HTML pages are edited directly; only
 the hashed names inside them are kept in step. Images, models and fonts keep
 the hashed name they were added with.
+
+The entries in BUNDLES are published as one file together with everything they
+import. A first visit then waits for a few files instead of hundreds. This step
+uses esbuild: run `npm ci --prefix tools` once.
 """
 import hashlib
 import json
 import os
 import posixpath
 import re
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FOLDERS = ('common', 'index', 'docs', 'assets')
+# Entry and the modules that stay outside it. Every page shares common/. The
+# worker has to hear its first message before anything else is evaluated. The
+# page only draws by itself where no worker can, so it loads those stages then.
+BUNDLES = {
+    'docs/ako/runtime/cycle-worker.js': ('common/', 'docs/ako/runtime/worker-inbox'),
+    'docs/ako/solo/start.js': ('common/', 'docs/ako/solo/arena', 'docs/ako/combat/arena-view'),
+}
 HASHED = re.compile(r'\.[0-9a-f]{16}\.(js|css|json)$')
 # A file name without a folder is prose, not a reference.
 PLAIN = re.compile(r'(?<![\w./%-])((?:\.{0,2}/|[\w%-]+/)(?:[\w%-]+/)*[\w-]+(?:\.[\w-]+)*\.(?:json|js|css))(?![\w])')
@@ -85,8 +97,24 @@ class Build:
         self.open.append(name)
         text = self.stamp(self.include(self.text[name]), name)
         self.open.pop()
+        if name in BUNDLES:
+            text = self.bundle(name, text)
         self.done[name] = text, digest(text)
         return self.done[name]
+
+    def bundle(self, name, text):
+        # Stamping the entry has resolved everything it refers to.
+        files = {self.path(n): t for n, (t, _) in self.done.items() if n.endswith('.js')}
+        job = json.dumps({'entry': name, 'files': {**files, name: text}, 'outside': BUNDLES[name]})
+        try:
+            run = subprocess.run(['node', os.path.join(ROOT, 'tools', 'bundle.mjs')], input=job,
+                                 capture_output=True, encoding='utf8')
+        except FileNotFoundError:
+            raise SystemExit('Bundling needs Node.js')
+        if run.returncode:
+            hint = "Run: npm ci --prefix tools\n" if "'esbuild'" in run.stderr else ''
+            raise SystemExit(f'{hint}Bundling {name} failed\n{run.stderr[-800:]}')
+        return run.stdout
 
     def path(self, name):
         stem, ext = name.rsplit('.', 1)

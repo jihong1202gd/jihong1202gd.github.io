@@ -6,6 +6,7 @@ import { createCombat } from '/docs/ako/combat/index.js';
 import { renderSizing } from '/docs/ako/runtime/render-sizing.js';
 import { loadArena } from '/docs/ako/combat/arena-view.js';
 import { finished } from '/docs/ako/runtime/gpu-fence.js';
+import { linked, submit, submitModel } from '/docs/ako/runtime/program-queue.js';
 import * as T from '/docs/ako/assets/vendor/three.module.min.js';
 import { makeSkill } from '/docs/ako/solo/act/sk-core.js';
 import * as S from '/docs/ako/solo/act/sk6.js';
@@ -16,6 +17,17 @@ import { makeFx as nearFx } from '/docs/ako/fx/idle-near.js';
 import { makeFx as farFx } from '/docs/ako/fx/idle-far.js';
 import { makeView } from '/docs/ako/solo/act/lib-core.js';
 
+// Frames that between them use every material of the movie, of the claws and
+// of the enhanced string.
+const filmTakes = [2, 17, 48, 55, 82, 102, 122, 137];
+const clawTakes = [11, 26, 51, 65, 73, 93, 112, 128, 147, 157, 162, 195, 207, 219, 226];
+const enhancedTakes = [
+  [1, [15, 28]],
+  [2, [10, 26, 35]],
+  [3, [26, 37]],
+  [4, [6, 14, 24, 31, 35, 43]],
+  [5, [9, 29, 36, 49]],
+];
 const atRest = {
   menu: false,
   menuTick: 0,
@@ -40,11 +52,6 @@ export async function loadSolo(
 ) {
   const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const turn = async () => canvas.turn?.();
-  // The last samples share one small drawing size. Pause between them only while
-  // no page can ask for a picture.
-  const giveWay = async () => {
-    if (canvas.unattended) await turn();
-  };
   const waits = {};
   let movie,
     layer,
@@ -55,7 +62,8 @@ export async function loadSolo(
     shown = null,
     before = null,
     aim = null,
-    cue = atRest;
+    cue = atRest,
+    isFighting = false;
   function size() {
     if (canvas.dimensions) return { w: canvas.dimensions[0], h: canvas.dimensions[1] };
     return renderSizing.solo(canvas.clientWidth, canvas.clientHeight);
@@ -239,15 +247,16 @@ export async function loadSolo(
       p = { ...p, id: take, clip: clip.id, clipFrame: clip.offset + p.frame };
       s = { ...s, combat: { ...s.combat, [s.combat.motion ? 'motion' : 'outgoing']: p } };
     }
-    film = filmOf(s);
+    // Until the movie is ready the arena shows its own liberation.
+    film = movie ? filmOf(s) : null;
     if (film) {
       const { w, h } = size();
-      movie?.draw(film.frame, w, h);
+      movie.draw(film.frame, w, h);
       return;
     }
     staged = null;
     modePose = waitingPose(s, { menu: cue.menu, ticks: cue.menu ? cue.menuTick : cue.resting });
-    if (moveDoes(p?.id).enhanced) {
+    if (layer && moveDoes(p?.id).enhanced) {
       const { at, active } = actionById(p.id).sequence;
       staged = {
         pose: p,
@@ -277,79 +286,92 @@ export async function loadSolo(
     keep: ['BloodBlinkVeil'],
   });
   if (!arena) return;
-  // The menu can already show while the rest is being prepared.
+  // A fight can already start while the rest is being prepared. Nothing below
+  // changes the size of the drawing buffer: that waits for the whole GPU queue.
   async function finish() {
+    const { view } = arena,
+      { renderer } = view;
+    const { w, h } = size();
     progress('cut');
-    movie = await makeView(filmCanvas, provider);
-    for (const f of [2, 17, 48, 55, 82, 102, 122, 137]) {
-      movie.draw(f, 320, 180);
-      await turn();
-    }
+    const cut = await makeView(filmCanvas, provider);
+    // The movie takes its full set of pictures only once it plays.
+    const rehearse = (f) => cut.draw(f, w, h, undefined, 1, Math.min(1, 320 / w));
+    const claws = await makeSkill(null, S, makeFx, ['Boulder', 'BloodDrill', 'BloodRose']);
     if (!current()) return;
+    view.scene.add(claws.holder);
+    claws.hide();
+    // First only hand over the programs, then draw once all of them are linked.
+    for (const f of filmTakes) {
+      submit(cut.renderer, () => rehearse(f));
+      await turn();
+      if (!current()) return;
+    }
     progress('claw');
-    layer = await makeSkill(null, S, makeFx, ['Boulder', 'BloodDrill', 'BloodRose']);
-    arena.view.scene.add(layer.holder);
-    for (const f of [11, 26, 51, 65, 73, 93, 112, 128, 147, 157, 162, 195, 207, 219, 226]) {
-      layer.show(f, arena.view.camera, { x: 0, y: 0, z: 0, yaw: 0 }, { x: 0, z: 3 }, 320);
-      arena.view.renderer.compile(layer.holder, arena.view.camera, arena.view.scene);
+    for (const f of clawTakes) {
+      pose(claws, f, () => submitModel(renderer, claws.holder, view));
       await turn();
+      if (!current()) return;
     }
-    layer.hide();
-    if (!current()) return;
     for (const [id, stage, fx] of [
       ['melee', near, nearFx],
       ['ranged', far, farFx],
     ]) {
       const wait = await makeSkill(null, stage, fx, ['BloodOrbIdle']);
+      if (!current()) return;
+      view.scene.add(wait.holder);
+      pose(wait, 0, () => submitModel(renderer, wait.holder, view));
       waits[id] = wait;
-      arena.view.scene.add(wait.holder);
-      wait.show(0, arena.view.camera, { x: 0, y: 0, z: 0, yaw: 0 }, { x: 0, z: 3 }, 320);
-      wait.hide();
     }
-    // Shader linking alone doesn't exercise every material/pass in the first
-    // full fight. Draw to the same WebGL context before handing over control.
-    // No gameplay clock is started and the menu is restored before presentation.
-    async function prepareStage() {
-      const view = arena.view;
-      view.resize(256, 144);
-      const s = createCombat(data, {
-        auto: false,
-        enemies: [{ id: 'A', x: 0, z: 4, h: 1.9 }],
-      }).session.step();
-      const [scenery, was] = [shown, cue];
+    layer = claws;
+    await linked(renderer, current);
+    await linked(cut.renderer, current);
+    for (const f of filmTakes) {
+      if (!current()) return;
+      rehearse(f);
+      await turn();
+    }
+    movie = cut;
+    // Linking alone does not exercise every material and pass in the first full
+    // fight. Draw them once to the same WebGL context.
+    await samples();
+    if (!current()) return;
+    await finished(renderer.getContext(), { limit: 60000 });
+  }
+  // Shows a skill for as long as `use` needs it. A menu may be on screen.
+  function pose(skill, f, use = () => { }) {
+    skill.show(f, arena.view.camera, { x: 0, y: 0, z: 0, yaw: 0 }, { x: 0, z: 3 }, 320);
+    use();
+    skill.hide();
+  }
+  // Private pictures of the waits and the enhanced string. They borrow the live
+  // arena for a moment, so none is taken once a fight is running. Take them only
+  // once: each one moves the pools of the effects on, and with them the order in
+  // which overlapping pieces are drawn.
+  async function samples() {
+    const rest = createCombat(data, {
+      auto: false,
+      enemies: [{ id: 'A', x: 0, z: 4, h: 1.9 }],
+    }).session.step();
+    const states = [
+      ...['melee', 'ranged'].map((stance) => ({ stance })),
+      ...enhancedTakes.flatMap(([n, frames]) =>
+        frames.map((frame) => ({ motion: { id: 'enhanced.' + n, frame, target: 'A' } }))
+      ),
+    ];
+    for (const state of states) {
+      if (!current()) return;
+      if (isFighting) return;
+      const was = [shown, cue];
       cue = atRest;
       try {
-        for (const id of ['melee', 'ranged']) {
-          scene({ ...s, combat: { ...s.combat, stance: id } });
-          await giveWay();
-        }
-        for (const [n, frames] of [
-          [1, [15, 28]],
-          [2, [10, 26, 35]],
-          [3, [26, 37]],
-          [4, [6, 14, 24, 31, 35, 43]],
-          [5, [9, 29, 36, 49]],
-        ]) {
-          for (const frame of frames) {
-            scene({
-              ...s,
-              combat: { ...s.combat, motion: { id: 'enhanced.' + n, frame, target: 'A' } },
-            });
-            await giveWay();
-          }
-        }
+        scene({ ...rest, combat: { ...rest.combat, ...state } });
       } finally {
-        cue = was;
+        [shown, cue] = was;
         staged = modePose = null;
-        shown = scenery;
-        // The page asks for the menu next. Do not paint the last sample full size.
         arena.clear();
-        arena.resize();
       }
+      await turn();
     }
-    await prepareStage();
-    if (!current()) return;
-    await finished(arena.view.renderer.getContext(), { limit: 60000 });
   }
   return {
     // Follow and gait need every step, not only the ones that hit.
@@ -364,6 +386,7 @@ export async function loadSolo(
     },
     render(s, next = atRest) {
       cue = next;
+      isFighting = !next.menu;
       scene(s);
     },
     resize() {

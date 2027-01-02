@@ -46,15 +46,39 @@ const firstCycle = [
   'BloodPetalBurst',
   'BloodFade',
 ];
+// What the practice page needs on top of that, in the order its stage asks.
+const practice = [
+  'idle-near-acting',
+  'idle-far-acting',
+  'v67-stance-to-near',
+  'v67-stance-to-far',
+  'm64-melee-1-finish',
+  'v67-ranged-1',
+  'v67-ranged-1-2',
+  'v67-ranged-3',
+  'v67-ranged-3-4',
+  'v67-ranged-5',
+  'blink-entry',
+  'blink-counter',
+  'blink-recovery',
+  'BloodOrbIdle',
+  'BloodSonicRing',
+  'BloodOrbThrown',
+  'BloodBlinkVeil',
+];
+// Its document and its code, for the same reason.
+export const practicePage = ['/ako-combat.html', '/docs/ako/solo/start.js'];
 const assetId = (key) =>
   key
     .slice(key.lastIndexOf('/') + 1)
     .replace(/(?:-[a-f0-9]{16})?\.(?:glb|json|bin|png)(?:\.gz)?$/i, '');
 
-export function orderedPaths(files) {
+function pick(files, ids) {
   const paths = new Map(Object.keys(files).map(path => [assetId(path), path]));
-  return firstCycle.map(id => paths.get(id)).filter(Boolean);
+  return ids.map(id => paths.get(id)).filter(Boolean);
 }
+export const orderedPaths = (files) => pick(files, firstCycle);
+export const practicePaths = (files) => pick(files, practice);
 export function cycleReadiness() {
   const remaining = new Set(firstCycle);
   return (path) => remaining.delete(assetId(path)) && remaining.size === 0;

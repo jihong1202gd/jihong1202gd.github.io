@@ -1,6 +1,8 @@
 import { renderSizing } from '/docs/ako/runtime/render-sizing.js';
 // src/ako/bridge/controller.mjs
-import { cycleReadiness } from "/docs/ako/ako-order.js";
+import { cycleReadiness, practicePage, practicePaths } from "/docs/ako/ako-order.js";
+import { registration } from "/common/document-resources.js";
+import { warmPaths } from "/common/byte-store.js";
 
 // src/ako/bridge/port.mjs
 import { joinStage, refuseShared, sharedPossible, stageSupported as supported } from "/docs/ako/runtime/stage-thread.js";
@@ -141,10 +143,23 @@ var cycleWorkers = {
     return makeChannel(false, "reader");
   }
 };
+// The practice page opens in a window like this one. A stage that already has
+// that size needs no new drawing buffer when the page takes it over.
+var practiceView = () => renderSizing.solo(innerWidth, innerHeight);
+// Fetch the rest of the practice page while the cycle is being built, so that
+// its stage can follow at once. A phone builds no stage here and stays with the
+// cycle.
+function fetchPractice() {
+  if (renderSizing.mobile || !window.portfolioHints?.allowed()) return;
+  void warmPaths(practicePaths(registration.files)).catch(() => {});
+  for (const url of practicePage)
+    void fetch(url, { priority: "low" }).then((r) => r.blob()).catch(() => {});
+}
 function indexPrimer() {
   if (!supported || !sharedPossible()) return;
   const complete = cycleReadiness();
-  let lane, wanted = false;
+  let lane, wanted = false, resized;
+  const prime = () => lane?.send({ op: "prime", view: practiceView() });
   function stop() {
     wanted = false;
     lane?.close();
@@ -159,6 +174,10 @@ function indexPrimer() {
     else if (lane) lane.send({ op: "stay" });
     else if (wanted) start();
   });
+  addEventListener("resize", () => {
+    clearTimeout(resized);
+    resized = setTimeout(() => lane?.send({ op: "view", view: practiceView() }), 300);
+  });
   function start() {
     if (lane?.closed) lane = null;
     if (lane) return;
@@ -168,7 +187,7 @@ function indexPrimer() {
       lane.message = (m) => {
         if (m.op === "unsupported" || m.op === "failed") stop();
       };
-      lane.send({ op: "prime" });
+      prime();
     } catch {
       stop();
     }
@@ -178,7 +197,9 @@ function indexPrimer() {
     start,
     received(path) {
       if (path.startsWith("Models/ako-body-")) start();
-      if (complete(path)) lane?.send({ op: "prime" });
+      if (!complete(path)) return;
+      prime();
+      fetchPractice();
     }
   };
 }

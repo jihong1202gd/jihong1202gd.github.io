@@ -14,8 +14,9 @@ export function serveCombat(port, stage, { standby, settled = () => { } } = {}) 
     isActive = false;
     stage.meleeBusy(false);
     stage.finish('combat');
-    if (arena) arena.dispose();
-    else adopted?.abandon();
+    // A stage that is still being completed disposes of itself once it notices.
+    if (adopted) adopted.abandon();
+    else arena?.dispose();
     arena = adopted = null;
   }
   function fail(error, unsupported = false, lost = false) {
@@ -41,15 +42,24 @@ export function serveCombat(port, stage, { standby, settled = () => { } } = {}) 
     if (adopted) {
       watch(adopted.canvas);
       send({ op: 'phase', name: 'programs' });
-      const kept = await adopted.arena;
+      const kept = await adopted.basis;
       if (!isActive) return;
       if (kept) {
         arena = kept;
         canvas.unattended = false;
-        canvas.dimensions = m.size;
-        arena.resize();
+        if (String(canvas.dimensions) !== String(m.size)) {
+          canvas.dimensions = m.size;
+          arena.resize();
+        }
+        const more = !adopted.isWhole();
+        send({ op: 'ready', everyStep: kept.everyStep, more });
+        if (more) {
+          const whole = await adopted.arena;
+          if (!isActive) return;
+          if (!whole) throw Error('The stage was not completed');
+          send({ op: 'complete' });
+        }
         stage.finish('combat');
-        send({ op: 'ready', everyStep: kept.everyStep, more: false });
         settled();
         return;
       }

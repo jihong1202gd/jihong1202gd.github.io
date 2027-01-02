@@ -525,7 +525,7 @@ export async function mountPractice() {
     try {
       await open();
       unveil();
-      await channel.complete;
+      await channel.playable;
     } catch (e) {
       if (attempt === 3) throw e;
       console.warn('[load] retry', e.message);
@@ -540,12 +540,24 @@ export async function mountPractice() {
     desk.preview(false);
     body.classList.add('ready');
   }
-  await settle();
-  desk.preview(false);
-  $('loading').hidden = true;
-  desk.isReady = true;
-  $('start').disabled = false;
-  desk.syncMenu();
+  // The movie and the enhanced string may still be on their way. Should they
+  // fail, prepare again behind the menu, but never in the middle of a fight.
+  async function play() {
+    await settle();
+    desk.preview(false);
+    $('loading').hidden = true;
+    desk.isReady = true;
+    $('start').disabled = false;
+    desk.syncMenu();
+    channel.complete.catch((e) => {
+      if (desk.mode !== 'home') return lost(e);
+      desk.isReady = false;
+      $('start').disabled = true;
+      renew();
+      play().catch(lost);
+    });
+  }
+  await play();
   // Leave the shared worker with the page. A restored page starts clean.
   window.addEventListener('pagehide', () => channel.dispose());
   window.addEventListener('pageshow', (e) => {

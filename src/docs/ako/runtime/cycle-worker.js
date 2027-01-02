@@ -639,7 +639,11 @@ function connect(port) {
         case "body":
           await body();
           break;
+        case "view":
+          standby.fit(m.view);
+          break;
         case "prime":
+          standby.fit(m.view);
           if (!active) select({ page: 8, stance: "melee", modeId: "rotation", branch: 0 });
           // Phones keep one scene in memory at a time.
           if (port === index && !renderSizing.mobile)

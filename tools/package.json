@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "Build tools. Nothing here is loaded by the published pages.",
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

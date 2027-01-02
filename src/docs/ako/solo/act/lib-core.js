@@ -182,7 +182,8 @@ export async function makeView(canvas, provider) {
     sizeH = H;
     sizeRatio = ratio;
   }
-  function draw(f, W, H, view, ratio = 1) {
+  // detail: size of the pictures behind the last one, for a take nobody sees.
+  function draw(f, W, H, view, ratio = 1, detail = 1) {
     f = Math.max(0, Math.min(END, f));
     const u = pose(f),
       v = view?.from ? view : look(f, view),
@@ -192,7 +193,7 @@ export async function makeView(canvas, provider) {
     const w = Math.round(W * ratio),
       h = Math.round(H * ratio),
       asp = W / H;
-    stage.size(w, h);
+    stage.size(Math.ceil(w * detail), Math.ceil(h * detail));
     cam.aspect = asp;
     cam.fov =
       asp < 16 / 9 ? (2 * Math.atan((Math.tan((v.fov * R) / 2) * (16 / 9)) / asp)) / R : v.fov;
@@ -281,5 +282,5 @@ export async function makeView(canvas, provider) {
     lease.present?.();
     return u;
   }
-  return { a, base, rig, scene, cam, pose, look, draw, T, state, path, dispose: () => lease.release() };
+  return { renderer: r, a, base, rig, scene, cam, pose, look, draw, T, state, path, dispose: () => lease.release() };
 }

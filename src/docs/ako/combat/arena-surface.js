@@ -25,6 +25,8 @@ function bounds(canvas, size = 'combat') {
 //   labels     the coordinate system its enemy labels are laid out in
 //   film       a second canvas for the full-screen movie
 //   presented  receives what came with each picture
+// The result resolves in three steps: `ready` with the first picture possible,
+// `playable` once a fight may start, `complete` when nothing is left to prepare.
 function background(canvas, data, current, fatal, phase, host) {
   const link = joinStage({
     kind: 'combat',
@@ -235,7 +237,9 @@ function background(canvas, data, current, fatal, phase, host) {
   } catch (e) {
     fail(e, true);
   }
-  return { ready, complete: whole, dispose };
+  // A phone keeps its one GPU for the fight, so it completes the stage first.
+  const playable = renderSizing.mobile ? whole : ready;
+  return { ready, playable, complete: whole, dispose };
 }
 
 export function openSurface(canvas, data, current, fatal, phase, host = {}) {
@@ -270,12 +274,15 @@ export function openSurface(canvas, data, current, fatal, phase, host = {}) {
       committed: async () => true,
     });
   });
+  // The rest is prepared on this thread too, and would hold up a running fight.
+  const complete = ready.then(async (v) => {
+    await v?.finish();
+    return live();
+  });
   return {
     ready,
-    complete: ready.then(async (v) => {
-      await v?.finish();
-      return live();
-    }),
+    playable: complete,
+    complete,
     dispose() {
       isClosed = true;
       view?.dispose();
